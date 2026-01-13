@@ -1,0 +1,116 @@
+{
+  "_": "Ingatan semula",
+  "info": "Maklumat ingatan semula",
+  "none": "Tiada ingatan semula sedang berjalan buat masa ini.",
+  "startedAt": "Ingatan semula bermula pada: {startedAt}.",
+  "finishedAt": "Ingatan semula selesai pada: {finishedAt}.",
+  "submittedAt": "Dihantar pada",
+  "limitReached": {
+    "daily": "Anda telah mencapai had harian ingatan semula.",
+    "total": "Anda telah mencapai jumlah had ingatan semula."
+  },
+  "rating": {
+    "_": "Rate your experience",
+    "title": "How would you rate the recall?",
+    "comment": "Tell us more about the rating you gave the recall",
+    "send": "Send feedback",
+    "sent": "Feedback sent, thank you!"
+  },
+  "survey": "Kajian: {name}",
+  "submissions": {
+    "_": "Hari ingatan semula",
+    "title": "Hari ingatan semula",
+    "all": "Semua",
+    "past": "Ingatan semula yang lepas",
+    "none": "Anda belum mempunyai sebarang ingatan semula yang lepas.",
+    "count": "Nombor recall: {count}"
+  },
+  "start": {
+    "_": "Mula",
+    "another": "Mulakan yang lain"
+  },
+  "continue": "Teruskan",
+  "abort": {
+    "_": "Batal",
+    "label": "Batalkan ingatan semula",
+    "confirm": "Batalkan ingatan semula semasa anda?"
+  },
+  "surveyInfo": {
+    "recall": "Recall: {number}"
+  },
+  "menu": {
+    "title": "Review panel",
+    "mealSuggested": "Hidangan ini dicadangkan oleh sistem tetapi anda masih belum mengesahkan bahawa anda telah mengambilnya",
+    "food": {
+      "delete": "Padam makanan",
+      "deleteConfirm": "Adakah anda mahu memadam {item}?",
+      "change": "Tukar makanan",
+      "free-text": {
+        "_": "Makanan ini masih belum dipadankan dengan makanan daripada pangkalan data kami.",
+        "incomplete": "Saiz porsi untuk makanan ini belum diketahui.",
+        "edit": "Sunting carian"
+      },
+      "encoded-food": {
+        "_": "Makanan ini telah dipadankan dengan makanan daripada pangkalan data kami.",
+        "complete": "Anggaran saiz porsi untuk makanan ini sudah lengkap.",
+        "incomplete": "Saiz porsi untuk makanan ini belum diketahui.",
+        "edit": "Sunting saiz porsi"
+      },
+      "missing-food": {
+        "_": "Makanan ini telah ditandakan sebagai as missing dalam database kami.",
+        "complete": "Maklumat yang hilang bagi makanan ini telah lengkap.",
+        "incomplete": "Maklumat yang hilang bagi makanan ini tidak lagi diketahui.",
+        "edit": "Sunting makanan hilang"
+      },
+      "recipe-builder": {
+        "_": "Makanan ini padan dengan resipi yang sedia ada dalam database kami.",
+        "complete": "Langkah-langkah resipi bagi makanan ini telah lengkap.",
+        "incomplete": "Langkah-langkah resipi bagi makanan ini masih belum lengkap.",
+        "edit": "Sunting bahan-bahan"
+      }
+    },
+    "meal": {
+      "add": "Tambah hidangan",
+      "delete": "Padam hidangan",
+      "deleteConfirm": "Anda bakal memadam semua ambilan anda bagi {item}.",
+      "editFoods": "Sunting/ubah makanan",
+      "editTime": "Sunting/ubah masa"
+    }
+  },
+  "contextMenu": {
+    "close": "Tutup",
+    "select": "Teruskan dengan {name}",
+    "editMeal": "Semak semula makanan",
+    "delete": "Padam {name}",
+    "confirmDeletion": "Adakah anda pasti mahu padam '{name}' ini?",
+    "confirm": "Sahkan {name}",
+    "changeTime": "Ubah masa"
+  },
+  "actions": {
+    "feedback": "Pergi ke maklum balas",
+    "next": "Teruskan",
+    "submit": "Hantar ingatan semula",
+    "addMeal": "Tambah hidangan",
+    "deleteFood": "Padam makanan",
+    "deleteMeal": "Padam hidangan",
+    "editFood": "Sunting makanan",
+    "editMeal": "Tambah makanan",
+    "mealTime": "Ubah masa hidangan",
+    "nav": {
+      "cancel": "Batal",
+      "confirm": "Sahkan",
+      "feedback": "Maklum balas",
+      "next": "Teruskan",
+      "redirect": "Bersambung",
+      "remove": "Buang",
+      "review": "Semak",
+      "submit": "Hantar",
+      "addMeal": "Tambah hidangan",
+      "deleteFood": "Padam makanan",
+      "deleteMeal": "Padam hidangan",
+      "editFood": "Sunting makanan",
+      "editMeal": "Tambah makanan",
+      "mealTime": "Masa hidangan"
+    }
+  }
+}

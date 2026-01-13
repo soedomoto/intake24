@@ -1,0 +1,804 @@
+{
+  "_": "Survey scheme",
+  "title": "Survey schemes",
+  "all": "All schemes",
+  "read": "Survey scheme detail",
+  "create": "Add survey scheme",
+  "edit": "Edit survey scheme",
+  "delete": "Delete survey scheme",
+  "load": "Load from scheme",
+  "none": "No survey scheme found",
+
+  "copy": {
+    "_": "Copy",
+    "title": "Copy survey scheme",
+    "name": "New survey scheme name"
+  },
+
+  "settings": {
+    "_": "Setting",
+    "title": "Settings",
+    "types": {
+      "_": "Type",
+      "default": "Default"
+    },
+    "flows": {
+      "_": "Flow",
+      "title": "Flows",
+      "1-pass": "1-pass",
+      "2-pass": "2-pass"
+    },
+    "help": {
+      "_": "Help options",
+      "enabled": "Enable help button",
+      "available": "Available fields",
+      "required": "Required fields",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "email|phone": "Email or phone",
+      "message": "Message"
+    },
+    "recallDate": "Recall date offset",
+    "languages": "Allowed languages"
+  },
+
+  "meals": {
+    "_": "Meal",
+    "title": "Default meals",
+    "create": "New meal",
+    "edit": "Edit meal",
+    "remove": "Remove meal",
+    "name": "Meal name",
+    "defaultTime": "Default time",
+    "flags": {
+      "title": "Meal flags",
+      "add": "Add flag",
+      "edit": "Edit flag",
+      "remove": "Remove flag",
+      "standard": "Standard",
+      "custom": "Custom"
+    },
+    "reset": {
+      "_": "Reset meals",
+      "text": "Reset meals to default list"
+    },
+    "validation": {
+      "required": "Meal name must be filled in.",
+      "unique": "Meal name already exists in current list."
+    }
+  },
+
+  "actions": {
+    "_": "Action",
+    "title": "Actions",
+    "add": "New action",
+    "remove": "Remove action",
+    "enable": "Enable custom prompt actions",
+    "both": "Display both layout actions in mobile UI",
+    "icon": "Icon",
+    "label": "Label",
+    "text": "Text",
+    "parameters": "Parameters",
+    "types": {
+      "_": "Action type",
+      "title": "Action types",
+      "next": "Next",
+      "no-more-information": "No More Information",
+      "review": "Review",
+      "addFood": "Add food",
+      "addMeal": "Add meal",
+      "changeFood": "Change food",
+      "deleteFood": "Delete food",
+      "deleteMeal": "Delete meal",
+      "editFood": "Edit food",
+      "editMeal": "Edit meal",
+      "mealTime": "Meal time",
+      "selectFood": "Select food",
+      "selectMeal": "Select meal"
+    }
+  },
+  "conditions": {
+    "_": "Condition",
+    "title": "Conditions",
+    "add": "New condition",
+    "remove": "Remove condition",
+    "object": {
+      "_": "Condition object",
+      "title": "Condition object",
+      "food": "Current food",
+      "meal": "Current meal",
+      "survey": "Current recall"
+    },
+    "property": {
+      "_": "Condition property",
+      "title": "Condition properties",
+      "drinks": "Drinks reported",
+      "energy": "Energy value",
+      "flag": "Flag",
+      "tag": "Tag",
+      "foodTopLevel": "Is top level",
+      "foodCategory": "Food category",
+      "numberOfFoods": "Number of foods",
+      "numberOfMeals": "Number of meals",
+      "promptAnswer": "Prompt answer",
+      "property": "Property value",
+      "recallNumber": "Recall number",
+      "userField": "User field",
+      "mealCompletion": "Completion state",
+      "foodCompletion": "Completion state",
+      "externalSource": "External source"
+    },
+    "foodCompletion": {
+      "freeEntryComplete": "Free text entry complete",
+      "searchComplete": "Identification complete",
+      "portionSizeComplete": "Portion size estimation complete",
+      "complete": "Associated food prompts complete"
+    },
+    "category": {
+      "_": "Category",
+      "id": "Category ID",
+      "includeIfSet": "Include if set"
+    },
+    "flag": {
+      "_": "Flag",
+      "id": "Flag ID",
+      "includeIfSet": "Include if set"
+    },
+    "tag": {
+      "_": "Tag",
+      "id": "Tag ID",
+      "includeIfSet": "Include if tagged"
+    },
+    "summary": {
+      "value": "<em><strong>{property}</strong></em> &nbsp;of&nbsp; <em><strong>{object}</strong></em>",
+      "entityValue": "<em><strong>{property}</strong></em> &nbsp;of&nbsp; <em><strong>{object}</strong></em>",
+      "boolean": "<em><strong>{property}</strong></em> &nbsp;in&nbsp; <em><strong>{object}</strong></em>: {value}",
+      "mealCompletion": {
+        "freeEntryComplete": "<em><strong>free text entry</em></strong> &nbsp;of&nbsp; foods for the <em><strong>{object}</strong></em> is complete",
+        "searchComplete": "<em><strong>identification</em></strong> &nbsp;of&nbsp; foods in the <em><strong>{object}</strong></em> is complete",
+        "portionSizeComplete": "<em><strong>portion size estimation</em></strong> &nbsp;of foods in the <em><strong>{object}</strong></em> is complete",
+        "complete": "<em><strong>associated food prompts</em></strong> &nbsp;in the&nbsp; <em><strong>{object}</strong></em> are complete"
+      },
+      "foodCompletion": {
+        "freeEntryComplete": "<em><strong>free text entry</em></strong> &nbsp;for the&nbsp; <em><strong>{object}</strong></em> is complete",
+        "searchComplete": "<em><strong>identification</em></strong> &nbsp;of the&nbsp; <em><strong>{object}</strong></em> is complete",
+        "portionSizeComplete": "<em><strong>portion size estimation</em></strong> &nbsp;for the&nbsp; <em><strong>{object}</strong></em> is complete",
+        "complete": "<em><strong>associated food prompts</em></strong> &nbsp;for the&nbsp; <em><strong>{object}</strong></em> are complete"
+      },
+      "externalSource": "<em><strong>External source ({provider})</strong></em> &nbsp;for&nbsp; <em><strong>{object}</strong></em> &nbsp;{value}&nbsp; <em><strong>{state}</strong></em>",
+      "flag": {
+        "set": "flag <em><strong>{id}</strong></em> &nbsp;set in&nbsp; <em><strong>{object}</strong></em>",
+        "notSet": "flag <em><strong>{id}</strong></em> &nbsp;not set in&nbsp; <em><strong>{object}</strong></em>"
+      },
+      "tag": {
+        "present": "<em><strong>{object}</strong></em> &nbsp;is tagged with&nbsp; <em><strong>{id}</strong></em>",
+        "absent": "<em><strong>{object}</strong></em> &nbsp;is&nbsp; <strong>NOT</strong> &nbsp;tagged with&nbsp; <em><strong>{id}</strong></em>"
+      },
+      "promptAnswer": "<em><strong>{property} ({promptId})</strong></em> &nbsp;for&nbsp; <em><strong>{object}</strong></em>",
+      "userField": "<em><strong>{property} ({field})</strong></em> &nbsp;for&nbsp; <em><strong>{object}</strong></em>",
+      "notRequired": "<strong>OR</strong> &nbsp;not set"
+    },
+    "promptAnswer": {
+      "promptId": "Prompt ID",
+      "required": "Prompt answer is required (uncheck if this prompt should trigger if the answer is not known)"
+    },
+    "userField": {
+      "field": "Field"
+    },
+    "ops": {
+      "_": "Operation",
+      "eq": "equal",
+      "setEq": "same set of values",
+      "ne": "not equal",
+      "in": "is in",
+      "notIn": "is not in",
+      "gte": "greater than or equal to",
+      "gt": "greater than",
+      "lte": "less than or equal to",
+      "lt": "less than"
+    },
+    "value": "Condition value",
+    "showIf": "Show prompt if: ",
+    "showIfTrue": "Show if true",
+    "showIfSet": "Show if set",
+    "orPrevious": "Or previous",
+    "is": "is",
+    "isNot": "is not"
+  },
+  "data-export": {
+    "_": "Data export",
+    "tab": "Data export",
+    "title": "Data export fields",
+    "current": "Current export fields",
+    "available": "Available export fields",
+    "add": "Add section",
+    "edit": "Edit section",
+    "remove": "Remove section",
+    "fields": {
+      "_": "Edit field label",
+      "id": "Field ID",
+      "label": "Field label",
+      "custom": "Add custom"
+    },
+    "sections": {
+      "_": "Data export sections",
+      "user": "User record fields",
+      "userCustom": "User custom fields",
+      "survey": "Survey record fields",
+      "submission": "Submission fields",
+      "submissionCustom": "Submission custom fields",
+      "meal": "Meal record fields",
+      "mealCustom": "Meal custom fields",
+      "food": "Food record fields",
+      "foodCustom": "Food custom fields",
+      "foodFields": "Food composition fields",
+      "foodNutrients": "Food nutrient fields",
+      "portionSizes": "Portion size fields",
+      "externalSources": "External source fields"
+    }
+  },
+  "i18n": {
+    "_": "Prompt translation",
+    "title": "Prompt translations",
+    "core": "Default translations for field '{key}'",
+    "custom": "Custom translations for field '{key}'",
+    "init": "Initialize translation field",
+    "none": "No translation"
+  },
+  "overrides": {
+    "_": "Scheme override",
+    "title": "Scheme overrides",
+    "subtitle": "Override parts of the survey scheme",
+    "meals": {
+      "title": "Scheme meals overrides",
+      "subtitle": "Override scheme meal list. If left empty, scheme list is used. If any item added, whole list is used."
+    },
+    "prompts": {
+      "title": "Scheme prompts overrides",
+      "subtitle": "Override specific scheme prompt. Changes will get merged by Prompts ID."
+    },
+    "settings": {
+      "title": "Scheme settings overrides",
+      "subtitle": "Override specific scheme setting."
+    }
+  },
+  "prompts": {
+    "_": "Scheme prompt",
+    "tab": "Prompts",
+    "title": "Scheme prompts",
+    "create": "New prompt",
+    "edit": "Edit prompt",
+    "copy": "Copy prompt",
+    "move": "Move prompt",
+    "remove": "Remove prompt",
+    "section": "Prompts section",
+    "preMeals": {
+      "title": "Pre-recall prompts",
+      "subtitle": "General prompts asked before the dietary recall, including personal prompts and the initial instructions."
+    },
+    "postMeals": {
+      "title": "Post-recall prompts",
+      "subtitle": "General prompts asked after the dietary recall."
+    },
+    "submission": {
+      "title": "Submission prompts",
+      "subtitle": "Final prompts asked before the submission."
+    },
+    "preFoods": {
+      "title": "Pre-foods meal prompts",
+      "subtitle": "Prompts asked about meals before foods are entered, such as the meal time."
+    },
+    "foods": {
+      "title": "Food prompts",
+      "subtitle": "Prompts asked about foods, including food database search and portion size estimation."
+    },
+    "postFoods": {
+      "title": "Post-foods meal prompts",
+      "subtitle": "Prompts asked about meals after the portion size estimation is complete for all foods in the meal."
+    },
+    "foodsDeferred": {
+      "title": "Deferred food prompts",
+      "subtitle": "Additional questions asked about foods after the post-food meal prompts have been completed."
+    },
+    "internal": {
+      "_": "Internal identifiers",
+      "id": {
+        "_": "Prompt ID",
+        "hint": "Internal unique identifier, used e.g. in data-exports as header"
+      },
+      "name": {
+        "_": "Prompt name",
+        "hint": "Internal descriptive name for better orientation"
+      },
+      "group": {
+        "_": "Prompt group",
+        "hint": "Group ID to collate prompts together"
+      }
+    },
+    "type": "Prompt type",
+    "component": "Prompt component",
+    "name": {
+      "_": "Prompt Name",
+      "hint": "Short prompt name (e.g. for breadcrumbs)",
+      "required": "Prompt name is required."
+    },
+    "text": {
+      "_": "Prompt text",
+      "hint": "Main prompt text",
+      "required": "Prompt text is required."
+    },
+    "description": {
+      "_": "Prompt description",
+      "hint": "Additional prompt information",
+      "required": "Prompt description is required."
+    },
+    "custom": {
+      "_": "Custom",
+      "noPrompts": "No custom prompts available for this section"
+    },
+    "standard": {
+      "_": "Standard",
+      "noPrompts": "No standard prompts available for this section"
+    },
+    "portion-size": {
+      "_": "Portion size",
+      "noPrompts": "No portion size prompts available for this section"
+    },
+    "badges": "Show quantity badges",
+    "barcodes": {
+      "_": "Barcode scanner",
+      "title": "Barcode scanner options",
+      "providers": {
+        "_": "Provider",
+        "title": "Providers",
+        "none": "None",
+        "quagga": "Quagga2",
+        "strich": "Strich"
+      },
+      "readers": {
+        "_": "Reader",
+        "title": "Readers"
+      },
+      "feedback": {
+        "_": "Feedback",
+        "audio": "Audio",
+        "vibration": "Vibration"
+      }
+    },
+    "externalSources": {
+      "_": "External source",
+      "title": "External source settings",
+      "sources": {
+        "_": "Source",
+        "title": "Sources",
+        "open-food-facts": "Open Food Facts"
+      },
+      "states": {
+        "_": "State",
+        "title": "States",
+        "false": "Not present",
+        "true": "Present (@:survey-schemes.prompts.externalSources.states.selected or @:survey-schemes.prompts.externalSources.states.missing)",
+        "selected": "Selected",
+        "missing": "Missing"
+      },
+      "countries": {
+        "_": "Country",
+        "title": "Countries",
+        "world": "World",
+        "uk": "United Kingdom",
+        "fr": "France"
+      }
+    },
+    "foodBrowser": {
+      "_": "Food browser settings",
+      "categoriesFirst": {
+        "_": "Show categories first in the list",
+        "browse": "Food browse list",
+        "search": "Food search list"
+      }
+    },
+    "imageMap": {
+      "_": "Image map settings",
+      "labels": {
+        "_": "Labels",
+        "true": "Always show labels",
+        "false": "Never show labels",
+        "null": "Portion size method setting"
+      },
+      "pinchZoom": "Show PinchZoom for mobile UI"
+    },
+    "multiple": "Allow multiple items to be selected",
+    "label": "Options list label",
+    "leftovers": "Allow leftovers",
+    "linkedQuantity": {
+      "title": "Linked quantity settings",
+      "subtitle": "Allows to trigger quantity prompt for linked parent food",
+      "auto": "Automatically apply linked quantity",
+      "parent": "Parent categories to link",
+      "source": "Source categories to trigger"
+    },
+    "other": "Allow custom other option",
+    "orientation": {
+      "_": "Orientation",
+      "column": "Column",
+      "row": "Row"
+    },
+    "carousel": {
+      "_": "Carousel",
+      "title": "Carousel settings",
+      "required": "Carousel is required to be finished",
+      "slides": {
+        "_": "Slide",
+        "title": "Carousel slides",
+        "add": "Add slide",
+        "edit": "Edit slide",
+        "remove": "Remove slide",
+        "text": "Text",
+        "image": "Image"
+      }
+    },
+    "counter": {
+      "_": "Counter",
+      "title": "Counter settings",
+      "current": "Current value",
+      "min": "Minimum value",
+      "max": "Maximum value",
+      "confirm": "Require confirmation",
+      "fraction": "Use fractions",
+      "whole": "Use whole numbers"
+    },
+    "slider": {
+      "_": "Slider",
+      "title": "Slider settings",
+      "current": {
+        "label": "Current label",
+        "value": "Current value",
+        "size": "Label size"
+      },
+      "min": {
+        "label": "Minimum label",
+        "value": "Minimum value"
+      },
+      "max": {
+        "label": "Maximum label",
+        "value": "Maximum value"
+      },
+      "confirm": "Require confirmation",
+      "step": "Step increment"
+    },
+    "timePicker": {
+      "_": "Time picker",
+      "title": "Time picker options",
+      "allowedMinutes": {
+        "_": "Allowed minutes",
+        "item": "Every {item} minutes"
+      },
+      "amPmToggle": "AM/PM toggle",
+      "format": {
+        "_": "Time format",
+        "ampm": "AM/PM",
+        "24hr": "24-hour"
+      },
+      "ui": {
+        "_": "Time picker UI",
+        "digital": "Digital Picker",
+        "md-clock": "Material Design Clock"
+      }
+    },
+    "validation": {
+      "required": "Prompt is required to be filled in",
+      "message": "Error message to be displayed",
+      "limits": {
+        "_": "Answer limits",
+        "min": "Minimum number of answers",
+        "max": "Maximum number of answers"
+      }
+    },
+    "video": {
+      "_": "Video",
+      "youtube": {
+        "_": "Youtube video",
+        "videoId": "Youtube video ID",
+        "height": "Video height",
+        "width": "Video width",
+        "autoContinue": "Continue on video end",
+        "autoplay": "Autoplay video",
+        "required": "Video is required to be played"
+      }
+    },
+    "templates": {
+      "_": "Prompt Template",
+      "title": "Prompt Templates",
+      "add": "Load from template",
+      "alreadyExists": "Prompt with ID '{promptId}' already exists in scheme",
+      "none": "No prompt template found",
+      "saveAs": {
+        "_": "Save as template",
+        "title": "Save prompt as template"
+      }
+    },
+    "addon-foods-prompt": {
+      "title": "Add-on foods",
+      "subtitle": "Suggest foods typically consumed with this food",
+      "add": "Add add-on",
+      "remove": "Remove add-on",
+      "name": "Add-on name",
+      "entity": "Entity",
+      "code": "Code",
+      "filter": "Only ask for certain foods"
+    },
+    "associated-foods-prompt": {
+      "title": "Associated foods (food-specific)",
+      "subtitle": "Suggest foods typically consumed together. Suggested foods are defined at the food level in the food database.",
+      "multiple": "Allow multiple foods to be selected",
+      "skipFollowUpPrompts": "Skip follow-up prompts for newly added foods"
+    },
+    "general-associated-foods-prompt": {
+      "title": "Associated foods (general)",
+      "subtitle": "Suggest foods typically consumed together. Suggested foods are defined at the prompt level, and its relevance is determined by conditions.",
+      "multiple": "Allow multiple foods to be selected",
+      "skipPortionSize": "Skip portion size estimation for selected foods",
+      "categoryCode": "Associated foods category",
+      "promptText": "Prompt text",
+      "genericName": "Placeholder name for associated foods"
+    },
+    "edit-meal-prompt": {
+      "title": "Food list",
+      "subtitle": "List or edit foods in this meal as free text descriptions",
+      "separateDrinks": "Separate drinks list",
+      "inputAutoFocus": "Automatically set focus to the food entry text field"
+    },
+    "external-source-prompt": {
+      "title": "External source",
+      "subtitle": "Prompt for external source of food matching"
+    },
+    "final-prompt": {
+      "title": "Final",
+      "subtitle": "Final page after submission",
+      "rating": {
+        "_": "Enable survey rating collection",
+        "title": "Survey rating"
+      }
+    },
+    "food-selection-prompt": {
+      "title": "Food selection",
+      "subtitle": "Select foods from a meal using a checkbox list",
+      "filter": "Only ask for certain foods",
+      "useFlag": "Set a flag on selected foods instead of a custom prompt answer",
+      "flag": "Flag"
+    },
+    "food-search-prompt": {
+      "title": "Food database search",
+      "subtitle": "Choose a food from the database that best matches the description",
+      "allowBrowsing": "Allow respondents to search for foods by freely browsing food categories",
+      "dualLanguage": "Display alternative food names in another language",
+      "allowThumbnails": "Show food thumbnail images if available",
+      "enableGrid": "Allow grid layout",
+      "gridThreshold": "Use grid layout if at least {percent}% of foods have thumbnails"
+    },
+    "meal-add-prompt": {
+      "title": "Add meal",
+      "subtitle": "Add a new meal to the meal list",
+      "custom": "Allow custom meal names",
+      "unique": "Allow only unique meal names"
+    },
+    "meal-duration-prompt": {
+      "title": "Meal duration",
+      "subtitle": "Ask about meal duration"
+    },
+    "meal-gap-prompt": {
+      "title": "Meal time gap",
+      "subtitle": "Check time gap between meals",
+      "gap": "Time gap between meals (minutes)",
+      "startTime": "Day start time",
+      "endTime": "Day end time"
+    },
+    "meal-time-prompt": {
+      "title": "Meal time",
+      "subtitle": "Confirm the time of the meal or remove the meal"
+    },
+    "ready-meal-prompt": {
+      "title": "Ready meal",
+      "subtitle": "Ask about ready meals"
+    },
+    "recall-date-prompt": {
+      "title": "Recall date",
+      "subtitle": "Ask to nominate recall date",
+      "current": "Current date offset",
+      "min": "Number of days before today to allow",
+      "max": "Number of days after today to allow"
+    },
+    "redirect-prompt": {
+      "title": "Redirect",
+      "subtitle": "Final page for user redirect to external site",
+      "rating": {
+        "_": "Enable survey rating collection",
+        "title": "Survey rating"
+      },
+      "url": {
+        "_": "Base URL",
+        "title": "URL Options",
+        "subtitle": "Use '{identifier}' to indicate the place where user identifier should be to inserted.",
+        "hint": "https://example.com/?arg={identifier}"
+      },
+      "identifier": {
+        "_": "User identifier to embed into the URL",
+        "subtitle": "Specify which identifier to embed into the redirect URL",
+        "hint": "Custom value will be looked up in 'user custom fields'",
+        "options": {
+          "userId": "User ID",
+          "username": "Username",
+          "urlAuthToken": "Authentication token"
+        }
+      },
+      "target": {
+        "_": "Target",
+        "subtitle": "Choose where to open the URL",
+        "_self": "Open in the same window",
+        "_blank": "Open in a new window"
+      },
+      "timer": {
+        "_": "Number of seconds for redirect",
+        "title": "Timer options"
+      }
+    },
+    "review-confirm-prompt": {
+      "title": "Review and Confirm",
+      "subtitle": "Review and Confirm completion and progress of the recall"
+    },
+    "same-as-before-prompt": {
+      "title": "Same as before",
+      "subtitle": "Ask if food was same as before"
+    },
+    "split-food-prompt": {
+      "title": "Split food",
+      "subtitle": "Ask for split food description"
+    },
+    "submit-prompt": {
+      "title": "Submit",
+      "subtitle": "Confirm completion and submit recall",
+      "review": {
+        "title": "Final Review Options",
+        "subtitle": "Choose the option you want for the final review page.",
+        "false": "Do not review",
+        "scroll": "Scroll to bottom to pass review",
+        "checkbox": "Tick meal check to pass review",
+        "onecheckbox": "Tick one survey check to pass review"
+      }
+    },
+    "info-prompt": {
+      "title": "Information",
+      "subtitle": "Show a message or instructions and ask for confirmation"
+    },
+    "no-more-information-prompt": {
+      "title": "No More Information",
+      "subtitle": "Show a message that no more information needed for the current selection"
+    },
+    "date-picker-prompt": {
+      "title": "Date",
+      "subtitle": "Ask to choose a date",
+      "current": "Current date offset",
+      "min": "Number of days before today to allow",
+      "max": "Number of days after today to allow"
+    },
+    "time-picker-prompt": {
+      "title": "Time",
+      "subtitle": "Ask to choose a time of day"
+    },
+    "checkbox-list-prompt": {
+      "title": "Multiple choice",
+      "subtitle": "Ask to choose any number of items from a list"
+    },
+    "radio-list-prompt": {
+      "title": "Single choice",
+      "subtitle": "Ask to choose one item from a list"
+    },
+    "select-prompt": {
+      "title": "Select",
+      "subtitle": "Ask to choose value from select box"
+    },
+    "slider-prompt": {
+      "title": "Slider",
+      "subtitle": "Ask to choose value on slider"
+    },
+    "textarea-prompt": {
+      "title": "Free text",
+      "subtitle": "Ask to enter a free text answer or description"
+    },
+    "yes-no-prompt": {
+      "title": "Yes / No choice",
+      "subtitle": "Ask to choose yes or no",
+      "useFlag": "Set a flag instead of custom prompt answer",
+      "flag": "Flag"
+    },
+    "aggregate-choice-prompt": {
+      "title": "Aggregate choice question",
+      "subtitle": "Ask to choose an option for every reported food in a single screen",
+      "filter": "Only ask for certain foods"
+    },
+    "as-served-prompt": {
+      "title": "As served portion size",
+      "subtitle": "Use the \"as served\" method to estimate the portion size"
+    },
+    "cereal-prompt": {
+      "title": "Cereal",
+      "subtitle": "Use the \"cereal\" method to estimate the portion size"
+    },
+    "direct-weight-prompt": {
+      "title": "Direct weight",
+      "subtitle": "Direct weight"
+    },
+    "drink-scale-prompt": {
+      "title": "Drink Scale",
+      "subtitle": "Use the \"drink scale\" method to estimate the amount of liquid consumed"
+    },
+    "guide-image-prompt": {
+      "title": "Guide image",
+      "subtitle": "Use the \"guide image\" method to estimate the portion size"
+    },
+    "milk-in-a-hot-drink-prompt": {
+      "title": "Milk in a hot drink",
+      "subtitle": "Use the \"milk in a hot drink\" method to estimate the amount of milk"
+    },
+    "milk-on-cereal-prompt": {
+      "title": "Milk on cereal",
+      "subtitle": "Use the \"milk on cereal\" method to estimate the portion size"
+    },
+    "missing-food-prompt": {
+      "title": "Missing food",
+      "subtitle": "Collecting information about missing food"
+    },
+    "pizza-prompt": {
+      "title": "Pizza",
+      "subtitle": "Use the \"pizza\" method to estimate the portion size"
+    },
+    "pizza-v2-prompt": {
+      "title": "Pizza V2",
+      "subtitle": "Use the \"pizza v2\" method to estimate the portion size"
+    },
+    "parent-food-portion-prompt": {
+      "title": "Portion of parent food",
+      "subtitle": "Use the \"portion of parent food\" method to estimate the portion size",
+      "portions": "Category portions list"
+    },
+    "portion-size-option-prompt": {
+      "title": "Portion size estimation method",
+      "subtitle": "Choose which portion size method to use in case more than one is available for the food"
+    },
+    "recipe-builder-prompt": {
+      "title": "Build your own dish",
+      "subtitle": "Build your own dish from the ingredients"
+    },
+    "standard-portion-prompt": {
+      "title": "Standard portion",
+      "subtitle": "Use the \"standard portion\" method to estimate the portion size"
+    },
+    "unknown-prompt": {
+      "title": "Unknown",
+      "subtitle": "Unknown portion size"
+    }
+  },
+  "theme": {
+    "colors": {
+      "_": "Color",
+      "title": "Colors"
+    },
+    "layouts": {
+      "_": "Layout",
+      "title": "Layouts",
+      "desktop": "Desktop",
+      "mobile": "Mobile"
+    },
+    "variants": {
+      "_": "Variant",
+      "title": "Variants",
+      "elevated": "Elevated",
+      "flat": "Flat",
+      "outlined": "Outlined",
+      "plain": "Plain",
+      "tonal": "Tonal",
+      "text": "Text"
+    }
+  }
+}

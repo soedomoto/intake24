@@ -1,0 +1,1733 @@
+/**
+ * Search Pattern Matcher
+ *
+ * Configurable search pattern matching system
+ */
+
+import opensearchConfig from '@intake24/api/config/opensearch';
+import searchPatternsConfig from '@intake24/api/config/search-patterns.json';
+import { normalizeForSearch, normalizeJapaneseText, toHiragana, toKatakana } from '@intake24/api/utils/japanese-normalizer';
+
+const RICE_CANONICAL_TERMS = new Set(['ご飯', '米飯', '白飯', '飯', 'ライス']);
+const RICE_QUERY_REGEX = /ごはん|ご飯|米飯|ライス|飯|rice/i;
+const RICE_NEGATION_REGEX = /なし|無し|抜き|ぬき|without/i;
+const RICE_EXCLUSION_SUBSTRINGS = [
+  'ごはんなし',
+  'ご飯なし',
+  'ご飯無し',
+  'ごはん無し',
+  'ごはん抜き',
+  'ご飯抜き',
+  'ご飯ぬき',
+  'ごはんぬき',
+  'ライスなし',
+  'ライス無し',
+  'ライス抜き',
+  'ライスぬき',
+  'without rice',
+];
+
+export interface WildcardPattern {
+  type: 'prefix' | 'suffix' | 'contains';
+  field: string;
+  template: string;
+  boost: number;
+  comment?: string;
+}
+
+export interface SearchStrategy {
+  wildcard: {
+    enabled: boolean;
+    patterns?: WildcardPattern[];
+  };
+  minScore: number;
+  rescoreBoost: number;
+}
+
+export interface SearchPattern {
+  id: string;
+  description: string;
+  triggers: string[];
+  strategies: SearchStrategy;
+}
+
+export interface SearchPatternConfig {
+  patterns: SearchPattern[];
+  defaultStrategy: SearchStrategy;
+}
+
+export class SearchPatternMatcher {
+  private patterns: SearchPattern[];
+  private defaultStrategy: SearchStrategy;
+  private triggerMap: Map<string, SearchPattern>;
+  private readonly synonymCanonicalMap: Map<string, string>;
+  private readonly synonymFrequencyMap: Map<string, { foodCount: number; boost: number }>;
+
+  constructor(config?: SearchPatternConfig) {
+    const configToUse = config || searchPatternsConfig as SearchPatternConfig;
+    this.patterns = configToUse.patterns;
+    this.defaultStrategy = configToUse.defaultStrategy;
+
+    // Build a trigger map for fast lookup
+    this.triggerMap = new Map();
+    for (const pattern of this.patterns) {
+      for (const trigger of pattern.triggers) {
+        this.triggerMap.set(trigger, pattern);
+
+        const normalizedTrigger = normalizeJapaneseText(trigger);
+        if (normalizedTrigger && normalizedTrigger !== trigger)
+          this.triggerMap.set(normalizedTrigger, pattern);
+
+        const hiraganaTrigger = this.katakanaToHiragana(trigger);
+        if (hiraganaTrigger && !this.triggerMap.has(hiraganaTrigger))
+          this.triggerMap.set(hiraganaTrigger, pattern);
+
+        const katakanaTrigger = this.hiraganaToKatakana(trigger);
+        if (katakanaTrigger && !this.triggerMap.has(katakanaTrigger))
+          this.triggerMap.set(katakanaTrigger, pattern);
+      }
+    }
+
+    this.synonymCanonicalMap = this.buildSynonymCanonicalMap();
+    this.synonymFrequencyMap = this.loadSynonymFrequencyMap();
+  }
+
+  /**
+   * Convert hiragana to katakana for better matching with indexed content
+   * This handles cases where users type in hiragana but content is in katakana
+   */
+  private hiraganaToKatakana(text: string): string {
+    return toKatakana(text);
+  }
+
+  private katakanaToHiragana(text: string): string {
+    return toHiragana(text);
+  }
+
+  private buildSynonymCanonicalMap(): Map<string, string> {
+    const map = new Map<string, string>();
+
+    const synonymLists: string[] = (opensearchConfig as any)?.japaneseIndexSettingsSudachi?.settings?.analysis?.filter?.synonym_graph_filter?.synonyms
+      ?? (opensearchConfig as any)?.japaneseIndexSettings?.settings?.analysis?.filter?.synonym_graph_filter?.synonyms
+      ?? [];
+
+    for (const entry of synonymLists) {
+      if (!entry)
+        continue;
+
+      const variants = entry.split(',').map(token => token.trim()).filter(Boolean);
+      if (variants.length === 0)
+        continue;
+
+      const canonical = normalizeJapaneseText(variants[0]);
+
+      for (const variant of variants) {
+        const normalizedVariant = normalizeJapaneseText(variant);
+        if (normalizedVariant && !map.has(normalizedVariant))
+          map.set(normalizedVariant, canonical);
+
+        // Also register katakana/hiragana normalized forms to improve lookups
+        const kanaVariant = normalizedVariant ? this.hiraganaToKatakana(this.katakanaToHiragana(normalizedVariant)) : normalizedVariant;
+        if (kanaVariant && !map.has(kanaVariant))
+          map.set(kanaVariant, canonical);
+      }
+    }
+
+    return map;
+  }
+
+  /**
+   * Load synonym frequency map for Strategy 1: Synonym Specificity Weighting
+   * Returns a map of terms to their frequency data (how many foods share each term)
+   */
+  private loadSynonymFrequencyMap(): Map<string, { foodCount: number; boost: number }> {
+    const map = new Map<string, { foodCount: number; boost: number }>();
+
+    try {
+      // Import fs only when needed to avoid bundling issues
+      // eslint-disable-next-line ts/no-require-imports
+      const fs = require('node:fs');
+      // eslint-disable-next-line ts/no-require-imports
+      const path = require('node:path');
+
+      // Try to load the synonym frequency map generated by analyze_synonym_frequency.cjs
+      const frequencyMapPath = path.join(process.cwd(), 'synonym_frequency_map.json');
+
+      if (fs.existsSync(frequencyMapPath)) {
+        const frequencyData = JSON.parse(fs.readFileSync(frequencyMapPath, 'utf8'));
+
+        for (const [term, data] of Object.entries(frequencyData)) {
+          map.set(term, data as { foodCount: number; boost: number });
+        }
+      }
+      else {
+        // synonym_frequency_map.json not found, using baseline boosts
+      }
+    }
+    catch (error) {
+      console.error('[STRATEGY 1] Error loading synonym frequency map:', error);
+    }
+
+    return map;
+  }
+
+  /**
+   * Get synonym-specific boost based on term specificity (Strategy 1)
+   * Terms shared by fewer foods get higher boost, generic terms get lower boost
+   *
+   * @param query The search query term
+   * @param baseBoost The baseline boost value to use if term not in frequency map
+   * @returns Adjusted boost value based on specificity
+   */
+  private getSynonymSpecificityBoost(query: string, baseBoost: number): number {
+    if (!query || this.synonymFrequencyMap.size === 0) {
+      return baseBoost;
+    }
+
+    // Normalize query to match frequency map keys
+    const normalized = normalizeJapaneseText(query);
+
+    // Try direct lookup
+    let frequencyData = normalized ? this.synonymFrequencyMap.get(normalized) : null;
+
+    // Try hiragana/katakana variations if direct lookup fails
+    if (!frequencyData && normalized) {
+      const hiragana = this.katakanaToHiragana(normalized);
+      frequencyData = this.synonymFrequencyMap.get(hiragana);
+
+      if (!frequencyData) {
+        const katakana = this.hiraganaToKatakana(normalized);
+        frequencyData = this.synonymFrequencyMap.get(katakana);
+      }
+    }
+
+    // If we found frequency data, use the pre-calculated boost
+    // Otherwise use the baseline boost
+    return frequencyData ? frequencyData.boost : baseBoost;
+  }
+
+  private resolveCanonicalSynonym(query: string): string | null {
+    const normalizedQuery = normalizeJapaneseText(query);
+    const direct = normalizedQuery ? this.synonymCanonicalMap.get(normalizedQuery) : null;
+    if (direct)
+      return direct;
+
+    // Try Kuromoji reading for kanji queries
+    // This converts kanji like "林檎" to its reading "りんご"/"リンゴ" for synonym lookup
+    const searchNorm = normalizeForSearch(query);
+    if (searchNorm.hiragana !== normalizedQuery && searchNorm.hiragana) {
+      const readingHiraganaCanonical = this.synonymCanonicalMap.get(searchNorm.hiragana);
+      if (readingHiraganaCanonical)
+        return readingHiraganaCanonical;
+
+      const readingKatakanaCanonical = this.synonymCanonicalMap.get(searchNorm.katakana);
+      if (readingKatakanaCanonical)
+        return readingKatakanaCanonical;
+    }
+
+    const hiragana = this.katakanaToHiragana(normalizedQuery);
+    const hiraganaCanonical = this.synonymCanonicalMap.get(hiragana);
+    if (hiraganaCanonical)
+      return hiraganaCanonical;
+
+    const katakana = this.hiraganaToKatakana(normalizedQuery);
+    const katakanaCanonical = this.synonymCanonicalMap.get(katakana);
+    if (katakanaCanonical)
+      return katakanaCanonical;
+
+    return null;
+  }
+
+  private shouldApplyRiceExclusions(query: string, canonicalSynonym: string | null): boolean {
+    if (!query)
+      return false;
+
+    const normalized = normalizeJapaneseText(query);
+    if (!normalized || RICE_NEGATION_REGEX.test(normalized))
+      return false;
+
+    if (canonicalSynonym && RICE_CANONICAL_TERMS.has(canonicalSynonym))
+      return true;
+
+    return RICE_QUERY_REGEX.test(normalized);
+  }
+
+  /**
+   * Find matching pattern for a query
+   */
+  findPattern(query: string): SearchPattern | null {
+    const q = normalizeJapaneseText(query || '');
+    const qLower = q.toLowerCase();
+    // Direct trigger match
+    const direct = this.triggerMap.get(q);
+    if (direct)
+      return direct;
+
+    // Japanese fallback: try katakana conversion for hiragana queries
+    const katakana = this.hiraganaToKatakana(q);
+    if (katakana !== q) {
+      const directK = this.triggerMap.get(katakana);
+      if (directK)
+        return directK;
+    }
+
+    // Japanese kanji fallback: use Kuromoji reading to find patterns
+    // This allows kanji queries like 林檎 to match patterns with りんご triggers
+    const containsKanji = /[\u4E00-\u9FFF]/.test(q);
+    if (containsKanji) {
+      const normalized = normalizeForSearch(q);
+      // Try hiragana reading (e.g., 林檎 → りんご)
+      if (normalized.hiragana && normalized.hiragana !== q) {
+        const directH = this.triggerMap.get(normalized.hiragana);
+        if (directH)
+          return directH;
+        // Also try katakana version of the reading (e.g., りんご → リンゴ)
+        const readingKatakana = this.hiraganaToKatakana(normalized.hiragana);
+        if (readingKatakana !== normalized.hiragana) {
+          const directK = this.triggerMap.get(readingKatakana);
+          if (directK)
+            return directK;
+        }
+      }
+    }
+
+    // Fallback: if query contains any trigger substring (in either form, case-insensitive), use that pattern
+    for (const pattern of this.patterns) {
+      for (const trigger of pattern.triggers) {
+        const tLower = (trigger || '').toLowerCase();
+        if (
+          q === trigger ||
+          qLower === tLower ||
+          q.includes(trigger) ||
+          qLower.includes(tLower) ||
+          (katakana !== q && katakana.includes(trigger))
+        ) {
+          return pattern;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Get search strategy for a query
+   */
+  getStrategy(query: string): SearchStrategy {
+    const pattern = this.findPattern(query);
+    return pattern ? pattern.strategies : this.defaultStrategy;
+  }
+
+  /**
+   * Build wildcard clauses based on pattern configuration
+   */
+  buildWildcardClauses(query: string): any[] {
+    const strategy = this.getStrategy(query);
+
+    if (!strategy.wildcard.enabled || !strategy.wildcard.patterns) {
+      return [];
+    }
+
+    return strategy.wildcard.patterns.map((pattern) => {
+      const value = pattern.template.replace('{query}', query);
+
+      if (pattern.type === 'prefix' || pattern.type === 'suffix' || pattern.type === 'contains') {
+        // For prefix, use the prefix query type when possible
+        if (pattern.type === 'prefix' && value.endsWith('*')) {
+          return {
+            prefix: {
+              [pattern.field]: {
+                value: value.slice(0, -1), // Remove the * for prefix query
+                boost: pattern.boost,
+              },
+            },
+          };
+        }
+
+        // For suffix and contains, use wildcard
+        return {
+          wildcard: {
+            [pattern.field]: {
+              value,
+              boost: pattern.boost,
+            },
+          },
+        };
+      }
+
+      return null;
+    }).filter(clause => clause !== null);
+  }
+
+  /**
+   * Get minimum score threshold for a query
+   */
+  getMinScore(query: string): number {
+    const strategy = this.getStrategy(query);
+    return strategy.minScore;
+  }
+
+  /**
+   * Get rescore boost for a query
+   */
+  getRescoreBoost(query: string): number {
+    const strategy = this.getStrategy(query);
+    return strategy.rescoreBoost;
+  }
+
+  /**
+   * Build complete search query with pattern matching
+   */
+  buildSearchQuery(query: string, options: {
+    size?: number;
+    from?: number;
+    isJapanese?: boolean;
+    queryEmbedding?: number[] | null;
+    knnK?: number; // Tier 3: Allow query-adaptive kNN K value
+    neuralOptions?: {
+      field: string;
+      modelId: string;
+      queryText: string;
+      k?: number;
+      boost?: number;
+    } | null;
+  } = {}): any {
+    const {
+      size = 20,
+      from = 0,
+      isJapanese = false,
+      queryEmbedding = null,
+      knnK, // Tier 3: Query-adaptive kNN K
+      neuralOptions = null,
+    } = options;
+
+    const normalized = normalizeForSearch(query || '');
+
+    // For Japanese searches, also create canonical script variants of the query
+    const searchQuery = isJapanese ? normalized.normalized : (query || '').trim();
+    const katakanaQuery = isJapanese ? normalized.katakana : searchQuery;
+    const hiraganaQuery = isJapanese ? normalized.hiragana : searchQuery;
+    const compactQuery = isJapanese ? searchQuery.replace(/[\s・･·∙•◦]/g, '') : searchQuery;
+    const hasHiragana = isJapanese && searchQuery !== katakanaQuery;
+
+    // Detect if query is romaji (Latin alphabet)
+    const isRomaji = isJapanese && /^[a-z0-9\s\-/()（）%％]+$/i.test(searchQuery);
+
+    // Use kana reading length for charLen when query contains kanji
+    // This ensures 林檎 (2 kanji) gets charLen=3 based on reading りんご
+    // so it follows the same code paths as searching with りんご directly
+    const charLen = isJapanese && hiraganaQuery !== searchQuery
+      ? [...hiraganaQuery].length
+      : [...searchQuery].length;
+    const pattern = this.findPattern(searchQuery);
+    const hasKatakana = /[\u30A0-\u30FF]/.test(searchQuery);
+    const canonicalSynonym = isJapanese ? this.resolveCanonicalSynonym(searchQuery) : null;
+
+    // Base query clauses that apply to all searches
+    const baseClauses = [
+      // Priority 1: Exact match (highest boost)
+      {
+        term: {
+          // Use keyword field for true exact match (no analyzer)
+          'name.keyword': {
+            value: searchQuery,
+            boost: 100, // Very high to dominate all other matches
+          },
+        },
+      },
+      // Priority 2: Exact phrase match - balanced boost across languages
+      {
+        match_phrase: {
+          name: {
+            query: searchQuery,
+            boost: 95, // Very high for phrase matches
+          },
+        },
+      },
+      // Priority 3: All terms must match (AND) - improved boost for Japanese
+      {
+        match: {
+          name: {
+            query: searchQuery,
+            operator: 'AND',
+            boost: isJapanese ? 12 : 18, // Improved from 1 to 12 for Japanese
+          },
+        },
+      },
+      // Priority 4: Standard match - improved boost for Japanese
+      {
+        match: {
+          name: {
+            query: searchQuery,
+            minimum_should_match: '85%',
+            boost: isJapanese ? 10 : 15, // Improved from 0.5 to 10 for Japanese
+          },
+        },
+      },
+      // Priority 5: Multi-match - heavily reduced boost for Japanese due to morpheme tokenization
+      // Note: name.ngram removed from general multi_match to prevent character-level partial matches
+      // It's now only used for short queries (2-3 chars) where substring matching is beneficial
+      // For Japanese, morpheme-based fields (name, name.reading) have very low boosts to prevent single-morpheme matches
+      {
+        multi_match: {
+          query: searchQuery,
+          fields: isJapanese
+            ? ['name^2', 'name_romaji^4', 'name.reading^2', 'name.katakana^3', 'name_synonyms^6', 'name_variants^2.5', 'brand_names^1', 'description^0.5']
+            : ['name^3', 'brand_names^2', 'description'],
+          type: 'best_fields',
+          boost: isJapanese ? 2 : 10, // Heavily reduced for Japanese to prevent morpheme-level noise
+        },
+      },
+    ];
+
+    // CRITICAL FIX: For kanji queries, add high-boost kana clauses to main name.keyword field
+    // This ensures 林檎 gets the same exact-match behavior as りんご
+    // The kanji form is already in baseClauses via searchQuery; now add kana readings
+    if (isJapanese && hiraganaQuery !== searchQuery) {
+      // Add hiragana reading to main name.keyword exact match (same boost as original)
+      baseClauses.push({
+        term: {
+          'name.keyword': {
+            value: hiraganaQuery,
+            boost: 100, // Same as original exact match
+          },
+        },
+      });
+
+      // Add katakana reading to main name.keyword exact match
+      baseClauses.push({
+        term: {
+          'name.keyword': {
+            value: katakanaQuery,
+            boost: 99, // Slightly lower to prefer exact script match
+          },
+        },
+      });
+
+      // Add hiragana reading to phrase match
+      baseClauses.push({
+        match_phrase: {
+          name: {
+            query: hiraganaQuery,
+            boost: 95, // Same as original phrase match
+          },
+        },
+      });
+
+      // Add katakana reading to phrase match
+      baseClauses.push({
+        match_phrase: {
+          name: {
+            query: katakanaQuery,
+            boost: 94, // Slightly lower
+          },
+        },
+      });
+
+      // Add AND match for kana readings (priority 3 equivalent)
+      baseClauses.push({
+        match: {
+          name: {
+            query: hiraganaQuery,
+            operator: 'AND',
+            boost: 12,
+          },
+        },
+      });
+
+      baseClauses.push({
+        match: {
+          name: {
+            query: katakanaQuery,
+            operator: 'AND',
+            boost: 11,
+          },
+        },
+      });
+    }
+
+    if (isJapanese && searchQuery) {
+      baseClauses.push({
+        term: {
+          name_normalized: {
+            value: searchQuery,
+            boost: 98,
+          },
+        },
+      } as any);
+
+      baseClauses.push({
+        dis_max: {
+          tie_breaker: 0.1,
+          queries: [
+            {
+              constant_score: {
+                filter: {
+                  term: {
+                    'name_synonyms.keyword': searchQuery,
+                  },
+                },
+                boost: 80,
+              },
+            },
+            {
+              constant_score: {
+                filter: {
+                  term: {
+                    name_synonyms: searchQuery,
+                  },
+                },
+                boost: 55,
+              },
+            },
+          ],
+        },
+      } as any);
+
+      const containsKana = /[\u3040-\u30FF]/.test(searchQuery);
+      const containsKanji = /[\u4E00-\u9FFF]/.test(searchQuery);
+      const hasKanaReading = hiraganaQuery !== searchQuery; // kanji was converted to kana
+
+      // Add kana field clauses if query contains kana OR if kanji has a kana reading
+      // This ensures 林檎 gets the same exact match clauses as りんご
+      if (containsKana || (containsKanji && hasKanaReading)) {
+        baseClauses.push({
+          term: {
+            'name_hiragana.keyword': {
+              value: hiraganaQuery,
+              boost: 26,
+            },
+          },
+        } as any);
+
+        baseClauses.push({
+          term: {
+            'name_katakana.keyword': {
+              value: katakanaQuery,
+              boost: 24,
+            },
+          },
+        } as any);
+
+        baseClauses.push({
+          term: {
+            'name_variants.keyword': {
+              value: hiraganaQuery,
+              boost: 20,
+            },
+          },
+        } as any);
+
+        baseClauses.push({
+          term: {
+            'name_variants.keyword': {
+              value: katakanaQuery,
+              boost: 19,
+            },
+          },
+        } as any);
+
+        baseClauses.push({
+          term: {
+            'name_synonyms.keyword': {
+              value: hiraganaQuery,
+              boost: 21,
+            },
+          },
+        } as any);
+
+        baseClauses.push({
+          term: {
+            'name_synonyms.keyword': {
+              value: katakanaQuery,
+              boost: 21,
+            },
+          },
+        } as any);
+      }
+
+      baseClauses.push({
+        match_phrase: {
+          name_variants: {
+            query: searchQuery,
+            boost: 18,
+          },
+        },
+      } as any);
+
+      baseClauses.push({
+        match: {
+          name_variants: {
+            query: searchQuery,
+            operator: 'AND',
+            boost: 14,
+          },
+        },
+      } as any);
+
+      baseClauses.push({
+        match_phrase: {
+          name_synonyms: {
+            query: searchQuery,
+            boost: 140,
+          },
+        },
+      } as any);
+
+      baseClauses.push({
+        term: {
+          'name_synonyms.keyword': {
+            value: searchQuery,
+            boost: 150,
+          },
+        },
+      } as any);
+    }
+
+    // Add pattern-specific wildcard clauses
+    const wildcardClauses = this.buildWildcardClauses(searchQuery);
+    const allClauses = [...baseClauses, ...wildcardClauses];
+
+    // For Japanese: Add enhanced matching for better compound word support
+    if (isJapanese) {
+      // Special handling for romaji queries
+      if (isRomaji) {
+        // Boost romaji field heavily for romaji queries
+        allClauses.push({
+          match: {
+            name_romaji: {
+              query: searchQuery,
+              boost: 22, // Balanced boost for direct romaji matching (was 40)
+              operator: 'AND',
+            },
+          },
+        });
+
+        // Also try fuzzy matching for romaji (handles minor typos)
+        allClauses.push({
+          match: {
+            name_romaji: {
+              query: searchQuery,
+              boost: 18, // Reduced from 25 for better balance
+              fuzziness: 'AUTO',
+            },
+          },
+        });
+
+        // Reading field might also contain romaji-like representations
+        allClauses.push({
+          match: {
+            'name.reading': {
+              query: searchQuery,
+              boost: 15, // Reduced from 20 for better hierarchy
+            },
+          },
+        });
+
+        allClauses.push({
+          match: {
+            name_synonyms: {
+              query: searchQuery,
+              boost: 16,
+            },
+          },
+        } as any);
+      }
+      // For katakana queries, prioritize wildcard matching due to analyzer issues
+      if (hasKatakana) {
+        // CRITICAL: Add exact term match on brand_names
+        allClauses.push({
+          term: {
+            'brand_names.keyword': {
+              value: searchQuery,
+              boost: 100, // Highest boost for exact brand name matches
+            },
+          },
+        });
+
+        // Primary: Wildcard for exact substring matching (most reliable)
+        // Keep high for partial matching - exact/synonyms now boosted even higher
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${searchQuery}*`,
+              boost: 75, // High for partial matching functionality
+            },
+          },
+        });
+
+        // Secondary: Prefix matching for compounds
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${searchQuery}`,
+              boost: 32, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        // IMPROVEMENT: Add prefix wildcard for partial matching
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `${searchQuery}*`, // Prefix match for compound words
+              boost: 42, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        // IMPROVEMENT: Add kana-based prefix AND substring matches for kanji queries
+        // This ensures searches like 林檎 also match foods stored as りんご...
+        if (isJapanese && hiraganaQuery !== searchQuery) {
+          // Substring wildcard - critical for finding りんご when user types 林檎
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `*${hiraganaQuery}*`,
+                boost: 70, // Nearly as high as original substring match
+              },
+            },
+          });
+          // Prefix wildcard
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `${hiraganaQuery}*`,
+                boost: 40, // Slightly lower than original query
+              },
+            },
+          });
+        }
+        if (isJapanese && katakanaQuery !== searchQuery && katakanaQuery !== hiraganaQuery) {
+          // Substring wildcard for katakana
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `*${katakanaQuery}*`,
+                boost: 68, // Slightly lower than hiragana
+              },
+            },
+          });
+          // Prefix wildcard
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `${katakanaQuery}*`,
+                boost: 38, // Slightly lower than hiragana
+              },
+            },
+          });
+        }
+      }
+
+      // HIGH-BOOST KANA WILDCARDS FOR KANJI QUERIES
+      // For queries containing kanji (not katakana), add high-boost kana wildcards
+      // This ensures 林檎 returns same results as りんご by matching kana representations
+      // We check !hasKatakana to avoid duplicating wildcards already added above
+      if (isJapanese && !hasKatakana && hiraganaQuery !== searchQuery) {
+        // CRITICAL: Add exact term match on brand_names for kana readings
+        // This matches what the hasHiragana section does
+        allClauses.push({
+          term: {
+            'brand_names.keyword': {
+              value: hiraganaQuery,
+              boost: 100,
+            },
+          },
+        });
+
+        allClauses.push({
+          term: {
+            'brand_names.keyword': {
+              value: katakanaQuery,
+              boost: 100,
+            },
+          },
+        });
+
+        // Primary: High-boost substring match using hiragana reading
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${hiraganaQuery}*`,
+              boost: 72, // High boost, matching katakana query wildcards
+            },
+          },
+        });
+
+        // Suffix match for hiragana (matches hasHiragana section)
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${hiraganaQuery}`,
+              boost: 30,
+            },
+          },
+        });
+
+        // Prefix match using hiragana reading
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `${hiraganaQuery}*`,
+              boost: 42,
+            },
+          },
+        });
+
+        // Also add katakana wildcards if different from hiragana
+        if (katakanaQuery !== hiraganaQuery) {
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `*${katakanaQuery}*`,
+                boost: 70, // Slightly lower than hiragana
+              },
+            },
+          });
+
+          // Suffix match for katakana (matches hasHiragana section)
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `*${katakanaQuery}`,
+                boost: 32,
+              },
+            },
+          });
+
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `${katakanaQuery}*`,
+                boost: 40,
+              },
+            },
+          });
+        }
+
+        // Add exact term match on brand_names for kanji queries too
+        allClauses.push({
+          term: {
+            'brand_names.keyword': {
+              value: searchQuery,
+              boost: 100, // Highest boost for exact brand name matches
+            },
+          },
+        });
+
+        // Search katakana field with katakana query (matches hasHiragana section)
+        allClauses.push({
+          match: {
+            'name.katakana': {
+              query: katakanaQuery,
+              boost: 18,
+            },
+          },
+        });
+
+        // Fuzzy matching for long kanji queries (matches hasHiragana section)
+        if (charLen > 6) {
+          allClauses.push({
+            match: {
+              name: {
+                query: hiraganaQuery,
+                fuzziness: 'AUTO',
+                boost: 10,
+              },
+            },
+          });
+
+          allClauses.push({
+            match: {
+              'name.katakana': {
+                query: katakanaQuery,
+                fuzziness: 'AUTO',
+                boost: 12,
+              },
+            },
+          });
+        }
+      }
+
+      if (canonicalSynonym) {
+        // Ensure canonical term gets high weight in substring matches as well
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${canonicalSynonym}*`,
+              boost: 20, // Reduced from 32 for consistency
+            },
+          },
+        });
+
+        allClauses.push({
+          term: {
+            'name_synonyms.keyword': {
+              value: canonicalSynonym,
+              boost: 24,
+            },
+          },
+        } as any);
+      }
+
+      // Add katakana field search if available (after reindexing)
+      allClauses.push({
+        match: {
+          'name.katakana': {
+            query: searchQuery,
+            boost: 15, // Keep at 15 for standard katakana field matching
+            // No analyzer specified - use the field's configured analyzer
+          },
+        },
+      });
+
+      // For BEER queries, narrow multi_match fields to reduce noise from description/others
+      if (pattern?.id === 'beer') {
+        const mmIndex = allClauses.findIndex((c: any) => c?.multi_match?.fields);
+        if (mmIndex >= 0) {
+          allClauses[mmIndex] = {
+            multi_match: {
+              query: searchQuery,
+              fields: ['name^4', 'name_romaji^4.5', 'name.reading^3.5', 'name.katakana^3', 'brand_names^2'],
+              type: 'best_fields',
+              boost: 2,
+              // Don't specify analyzer - let the field's configured search_analyzer be used
+            },
+          } as any;
+        }
+      }
+
+      // IMPROVEMENT (Priority 2A & 2B): Bidirectional kana matching with fuzzy support
+      if (hasHiragana) {
+        // CRITICAL: Add exact term match on brand_names for foods with alternative spellings
+        // Example: "みそしる" query matches brand_name "みそしる" in instant miso soup
+        allClauses.push({
+          term: {
+            'brand_names.keyword': {
+              value: hiraganaQuery,
+              boost: 100, // Highest boost for exact brand name matches
+            },
+          },
+        });
+
+        // Also match katakana version in brand_names
+        allClauses.push({
+          term: {
+            'brand_names.keyword': {
+              value: katakanaQuery,
+              boost: 100,
+            },
+          },
+        });
+
+        // Preserve wildcard matches for the original hiragana input to support mixed-script documents
+        // Keep high for partial matching - exact/synonyms now boosted even higher
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${hiraganaQuery}*`,
+              boost: 35, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${hiraganaQuery}`,
+              boost: 30, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        // Add prefix wildcard for compound words
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `${hiraganaQuery}*`, // Prefix match
+              boost: 38, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        // Add wildcard search for the katakana version (most reliable)
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${katakanaQuery}*`,
+              boost: 40, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        // Also try prefix matching for katakana
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `*${katakanaQuery}`,
+              boost: 32, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        // Add prefix wildcard for katakana compounds
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `${katakanaQuery}*`, // Prefix match
+              boost: 42, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        // Also search katakana field with katakana query (after reindexing)
+        allClauses.push({
+          match: {
+            'name.katakana': {
+              query: katakanaQuery,
+              boost: 18, // Reduced from 20
+            },
+          },
+        });
+
+        // NEW: Add fuzzy matching for long hiragana queries (handles typos like "おうるすぱいす")
+        if (charLen > 6) {
+          allClauses.push({
+            match: {
+              name: {
+                query: hiraganaQuery,
+                fuzziness: 'AUTO', // Allows 1-2 character differences
+                boost: 10,
+              },
+            },
+          });
+
+          // Also try fuzzy matching with katakana conversion
+          allClauses.push({
+            match: {
+              'name.katakana': {
+                query: katakanaQuery,
+                fuzziness: 'AUTO',
+                boost: 12,
+              },
+            },
+          });
+        }
+      }
+
+      // IMPROVEMENT (Priority 1A): N-gram for short queries only (3 chars ONLY)
+      // Note: Disabled for 2-char queries to prevent false positives from synonym expansion
+      // For 4+ character queries, wildcard substring matching is more accurate
+      if (charLen === 3) {
+        // Use ngram field for substring matching - critical for very short partial matching
+        allClauses.push({
+          match: {
+            'name.ngram': {
+              query: compactQuery,
+              boost: 6, // Reduced from 12/10 to prevent single-char morpheme noise
+            },
+          },
+        });
+
+        allClauses.push({
+          wildcard: {
+            name_compact: {
+              value: `*${compactQuery}*`,
+              boost: 18,
+            },
+          },
+        });
+
+        // IMPROVEMENT (Priority 1C): Enhanced prefix matching for all short queries
+        allClauses.push({
+          prefix: {
+            'name.keyword': {
+              value: searchQuery,
+              boost: charLen <= 3 ? 15 : 12, // Higher boost for very short queries
+            },
+          },
+        });
+
+        // Also add wildcard prefix for better compound matching
+        allClauses.push({
+          wildcard: {
+            'name.keyword': {
+              value: `${searchQuery}*`,
+              boost: charLen <= 3 ? 15 : 12, // Reduced to prevent multi-clause accumulation
+            },
+          },
+        });
+
+        allClauses.push({
+          prefix: {
+            'name_variants.keyword': {
+              value: searchQuery,
+              boost: charLen <= 3 ? 14 : 12,
+            },
+          },
+        } as any);
+
+        allClauses.push({
+          prefix: {
+            'name_synonyms.keyword': {
+              value: searchQuery,
+              boost: charLen <= 3 ? 16 : 13,
+            },
+          },
+        } as any);
+
+        // IMPROVEMENT: Add kana-based prefix matches for kanji queries (short query section)
+        // This ensures short kanji searches also get prefix matches in their kana forms
+        if (isJapanese && hiraganaQuery !== searchQuery) {
+          allClauses.push({
+            prefix: {
+              'name.keyword': {
+                value: hiraganaQuery,
+                boost: charLen <= 3 ? 14 : 11,
+              },
+            },
+          });
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `${hiraganaQuery}*`,
+                boost: charLen <= 3 ? 14 : 11,
+              },
+            },
+          });
+        }
+        if (isJapanese && katakanaQuery !== searchQuery && katakanaQuery !== hiraganaQuery) {
+          allClauses.push({
+            prefix: {
+              'name.keyword': {
+                value: katakanaQuery,
+                boost: charLen <= 3 ? 13 : 10,
+              },
+            },
+          });
+          allClauses.push({
+            wildcard: {
+              'name.keyword': {
+                value: `${katakanaQuery}*`,
+                boost: charLen <= 3 ? 13 : 10,
+              },
+            },
+          });
+        }
+      }
+    }
+
+    // Include substring field for compound word matching when available
+    // Note: Requires 'name.substring' field to be indexed
+    if (!isJapanese && charLen >= 3) {
+      allClauses.push({
+        match: {
+          'name.substring': {
+            query: searchQuery,
+            boost: 8,
+          },
+        },
+      });
+    }
+
+    const phraseMustClauses: any[] = [];
+    const seenPhraseClauses = new Set<string>();
+    const registerPhraseClause = (clause: Record<string, any>) => {
+      const key = JSON.stringify(clause);
+      if (seenPhraseClauses.has(key))
+        return;
+
+      seenPhraseClauses.add(key);
+      phraseMustClauses.push(clause);
+    };
+
+    const registerMatchPhrase = (field: string, phrase: string, boost: number) => {
+      const normalizedPhrase = (phrase || '').trim();
+
+      if (!normalizedPhrase)
+        return;
+
+      registerPhraseClause({
+        match_phrase: {
+          [field]: {
+            query: normalizedPhrase,
+            boost,
+          },
+        },
+      });
+    };
+
+    const enforcePhraseGate = !isJapanese
+      ? true
+      : (isRomaji || charLen >= 4 || !!canonicalSynonym);
+
+    if (enforcePhraseGate) {
+      if (isJapanese) {
+        if (isRomaji)
+          registerMatchPhrase('name_romaji', searchQuery, 22);
+        else
+          registerMatchPhrase('name', hiraganaQuery, 15);
+
+        const hasKanaCharacters = hasHiragana || hasKatakana;
+        // Kanji queries with Kuromoji readings should also use reading-based phrase gate
+        const hasKanaReading = hiraganaQuery !== searchQuery;
+
+        if (hasKanaCharacters || hasKanaReading) {
+          registerMatchPhrase('name.reading', katakanaQuery, 16);
+          registerMatchPhrase('name.katakana', katakanaQuery, 16);
+        }
+
+        // Also add phrase gate for katakana in name field (for kanji queries)
+        // This ensures kanji queries match documents with katakana in name field
+        if ((hasHiragana || hasKanaReading) && katakanaQuery !== hiraganaQuery)
+          registerMatchPhrase('name', katakanaQuery, 12);
+
+        // Include name_synonyms in phrase gate
+        registerMatchPhrase('name_synonyms', searchQuery, 140);
+        if (hasKanaCharacters || hasKanaReading) {
+          registerMatchPhrase('name_synonyms', hiraganaQuery, 140);
+          registerMatchPhrase('name_synonyms', katakanaQuery, 140);
+        }
+
+        if (canonicalSynonym) {
+          registerMatchPhrase('name', canonicalSynonym, 22);
+          registerMatchPhrase('name_synonyms', canonicalSynonym, 24);
+          const canonicalKatakana = this.hiraganaToKatakana(canonicalSynonym);
+          registerMatchPhrase('name.katakana', canonicalKatakana, 18);
+          registerMatchPhrase('name.reading', canonicalKatakana, 18);
+          registerMatchPhrase('name_synonyms', canonicalKatakana, 20);
+        }
+      }
+      else {
+        registerMatchPhrase('name', searchQuery, 30);
+      }
+    }
+
+    // Explicitly promote 中華まん when searching for 中華
+    const p = this.findPattern(searchQuery);
+    if (p?.id === 'chinese') {
+      allClauses.push({
+        match_phrase: {
+          name: {
+            query: '中華まん',
+            boost: 20,
+          },
+        },
+      });
+    }
+
+    const rescoreBoost = this.getRescoreBoost(searchQuery);
+
+    // Pattern-specific hard constraints for beer to guarantee relevance
+    let beerMust: any | null = null;
+    let beerMustNot: any[] = [];
+    if (pattern?.id === 'beer') {
+      beerMust = {
+        bool: {
+          should: [
+            { wildcard: { 'name.keyword': { value: '*ビール*' } } },
+            { wildcard: { 'name.keyword': { value: '*麦酒*' } } },
+            { wildcard: { 'name.keyword': { value: '*発泡酒*' } } },
+            { wildcard: { 'name.keyword': { value: '*ビア*' } } },
+          ],
+          minimum_should_match: 1,
+        },
+      };
+      const notBeerTerms = [
+        '*ビーフ*',
+        '*コンビーフ*',
+        '*ビーフン*',
+        '*ビーンズ*',
+        '*ベイクドビーンズ*',
+        '*ゼリービーンズ*',
+        '*ビーツ*',
+        '*ピーナッツ*',
+        '*ベビー*',
+        '*ビーガン*',
+        '*ビーノ*',
+      ];
+      beerMustNot = notBeerTerms.map(value => ({ wildcard: { 'name.keyword': { value } } }));
+    }
+
+    // Build function_score functions with optional dev-only penalties
+    // Popularity neutralized - not using field_value_factor to avoid multiply by 0
+    const functions: any[] = [];
+
+    if (isJapanese && charLen <= 2 && searchQuery) {
+      functions.push({
+        filter: {
+          prefix: {
+            'name.keyword': searchQuery,
+          },
+        },
+        weight: 25,
+      });
+
+      functions.push({
+        filter: {
+          prefix: {
+            'name_synonyms.keyword': searchQuery,
+          },
+        },
+        weight: 20,
+      });
+    }
+
+    // Boost adjustments for Chinese query relevance
+    // NOTE: OpenSearch doesn't support negative weights in function_score
+    // Instead, we boost relevant items and rely on relative scoring
+    if (pattern?.id === 'chinese') {
+      // Boost authentic Chinese dishes to improve relevance
+      const boostTerms = [
+        { value: '冷やし中華', weight: 10.0 }, // Explicitly boost hiyashi chuka
+        { value: '中華まん', weight: 8.0 }, // Boost Chinese steamed buns
+        { value: '麻婆', weight: 6.0 }, // Boost mapo dishes
+        { value: '餃子', weight: 5.0 }, // Boost gyoza/dumplings
+        { value: '炒飯', weight: 5.0 }, // Boost fried rice
+        { value: '担々麺', weight: 5.0 }, // Boost tantanmen
+      ];
+
+      for (const b of boostTerms) {
+        functions.push({
+          filter: { wildcard: { 'name.keyword': { value: `*${b.value}*` } } },
+          weight: b.weight,
+        });
+      }
+    }
+
+    // Build the core bool query
+    const mustClauses: any[] = [];
+
+    if (phraseMustClauses.length > 0) {
+      mustClauses.push({
+        bool: {
+          should: phraseMustClauses,
+          minimum_should_match: 1,
+        },
+      });
+    }
+
+    if (beerMust)
+      mustClauses.push(beerMust);
+
+    const coreBool: any = { should: allClauses, minimum_should_match: 1 };
+
+    if (mustClauses.length > 0)
+      coreBool.must = mustClauses;
+
+    if (beerMustNot.length > 0)
+      coreBool.must_not = beerMustNot;
+
+    if (isJapanese && this.shouldApplyRiceExclusions(searchQuery, canonicalSynonym)) {
+      // Suppress items explicitly labelled as "without rice" when the user is looking for rice
+      // (unless they asked for the exclusion themselves).
+      const riceMustNot = RICE_EXCLUSION_SUBSTRINGS.map(substring => ({
+        wildcard: {
+          'name.keyword': {
+            value: `*${substring}*`,
+          },
+        },
+      }));
+
+      if (riceMustNot.length > 0)
+        coreBool.must_not = [...(coreBool.must_not ?? []), ...riceMustNot];
+    }
+
+    // Build the main query structure
+    let mainQuery: any;
+
+    // Prefer neural query integration when configured
+    if (neuralOptions && neuralOptions.queryText.trim().length > 0) {
+      const {
+        field,
+        modelId,
+        queryText,
+        k = 100,
+        boost,
+      } = neuralOptions;
+
+      // Neural search query wrapped in constant_score with boost
+      const neuralQuery: any = {
+        neural: {
+          [field]: {
+            query_text: queryText,
+            model_id: modelId,
+            k,
+          },
+        },
+      };
+
+      // Wrap with constant_score to apply boost properly
+      const neuralClause: any = typeof boost === 'number'
+        ? {
+            constant_score: {
+              filter: neuralQuery,
+              boost,
+            },
+          }
+        : neuralQuery;
+
+      const hybridQuery = {
+        hybrid: {
+          queries: [
+            { bool: coreBool },
+            neuralClause,
+          ],
+        },
+      };
+
+      mainQuery = {
+        function_score: {
+          query: hybridQuery,
+          functions,
+          score_mode: 'sum',
+          boost_mode: 'multiply',
+        },
+      };
+    }
+    else if (queryEmbedding && queryEmbedding.length === (opensearchConfig.embeddingDimension ?? queryEmbedding.length)) {
+      // HYBRID SEARCH: Properly combine lexical and semantic search with configured embeddings
+      const embeddingField = opensearchConfig.embeddingField ?? 'embedding';
+      const _embeddingDimension = opensearchConfig.embeddingDimension ?? queryEmbedding.length;
+      // Tier 3: Use passed knnK if provided, otherwise fall back to config default
+      const effectiveKnnK = knnK ?? opensearchConfig.knnK ?? 100;
+      const knnBoost = opensearchConfig.knnBoost ?? 50;
+      const useRRF = opensearchConfig.useRRF ?? false;
+      const _rrfRankConstant = opensearchConfig.rrfRankConstant ?? 60;
+      const _rrfWindowSize = opensearchConfig.rrfWindowSize ?? 100;
+
+      // Whitelist important single-character food/beverage queries for semantic search
+      // These have clear semantic meaning and benefit from embeddings
+      const semanticSearchWhitelist = ['水', '茶', '米', '卵', '肉', '魚', '酒', '油'];
+      const isWhitelisted = semanticSearchWhitelist.includes(searchQuery);
+
+      const isShortJapaneseQuery = isJapanese && charLen < 4 && !isWhitelisted;
+
+      if (isShortJapaneseQuery) {
+        // Very short kana fragments tend to produce noisy semantic hits; rely on lexical only
+        mainQuery = {
+          function_score: {
+            query: { bool: coreBool },
+            functions,
+            score_mode: 'sum',
+            boost_mode: 'multiply',
+          },
+        };
+      }
+      else {
+        if (useRRF) {
+          // Use native OpenSearch RRF (Reciprocal Rank Fusion) via search pipeline - requires OpenSearch 2.11+
+          // RRF uses rank positions instead of raw scores for better normalization
+          // Formula: rrf_score(item) = Σ (1 / (rank_constant + rank_in_method_i))
+          // NOTE: RRF is applied via search pipeline, not as a query type
+          // The search pipeline must be created separately with score-ranker-processor
+          const hybridQuery: any = {
+            hybrid: {
+              queries: [
+                // Query 1: Lexical search with all clauses
+                { bool: coreBool },
+                // Query 2: k-NN semantic search
+                {
+                  knn: {
+                    [embeddingField]: {
+                      vector: queryEmbedding,
+                      k: effectiveKnnK, // Tier 3: Query-adaptive K
+                    },
+                  },
+                },
+              ],
+            },
+          };
+
+          // Keep the function_score wrapper for popularity and other boosts
+          mainQuery = {
+            function_score: {
+              query: hybridQuery,
+              functions,
+              score_mode: 'sum',
+              boost_mode: 'multiply',
+            },
+          };
+        }
+        else {
+          // Fallback: Create a hybrid bool query that combines lexical and k-NN as separate components
+          // This ensures we retrieve results from BOTH lexical AND semantic searches
+          const hybridBool: any = {
+            should: [
+              // Component 1: All lexical search clauses wrapped in their own bool query
+              { bool: coreBool },
+              // Component 2: k-NN semantic search
+              {
+                knn: {
+                  [embeddingField]: {
+                    vector: queryEmbedding,
+                    k: effectiveKnnK, // Tier 3: Query-adaptive K
+                    boost: knnBoost, // Boost for semantic matches (balanced with lexical)
+                  },
+                },
+              },
+            ],
+            minimum_should_match: 2, // Both lexical AND semantic must match
+          };
+
+          // Keep the function_score wrapper for popularity and other boosts
+          mainQuery = {
+            function_score: {
+              query: { bool: hybridBool },
+              functions,
+              score_mode: 'sum',
+              boost_mode: 'multiply',
+            },
+          };
+        }
+      }
+    }
+    else {
+      // LEXICAL SEARCH ONLY: No embedding available
+      mainQuery = {
+        function_score: {
+          query: { bool: coreBool },
+          functions,
+          score_mode: 'sum',
+          boost_mode: 'multiply',
+        },
+      };
+    }
+
+    return {
+      size,
+      from,
+      query: mainQuery,
+      // Rescore to ensure exact matches and synonym matches are at the top
+      rescore: {
+        window_size: 200,
+        query: {
+          rescore_query: {
+            bool: {
+              should: [
+                // Heavily boost exact phrase matches with Japanese analyzer
+                { match_phrase: { name: { query: searchQuery, boost: 20 } } },
+                // Also boost items that end with the search term
+                {
+                  wildcard: {
+                    'name.keyword': {
+                      value: `*${searchQuery}`,
+                      boost: 15,
+                    },
+                  },
+                },
+                // For Japanese, boost items containing the exact term in katakana field
+                ...(isJapanese
+                  ? [
+                      { match: { name: { query: searchQuery, boost: 18 } } },
+                      {
+                        match: {
+                          'name.katakana': {
+                            query: katakanaQuery,
+                            boost: 22,
+                          },
+                        },
+                      },
+                    ]
+                  : []),
+                {
+                  match_phrase: {
+                    name_synonyms: {
+                      query: searchQuery,
+                      boost: 150,
+                    },
+                  },
+                } as any,
+                {
+                  term: {
+                    'name_synonyms.keyword': {
+                      value: searchQuery,
+                      boost: 200,
+                    },
+                  },
+                } as any,
+              ],
+            },
+          },
+          query_weight: 1,
+          rescore_query_weight: rescoreBoost,
+        },
+      },
+      // Add minimum score threshold to filter out noise
+      // Use pattern-driven minScore; avoid overly strict katakana threshold
+      min_score: this.getMinScore(searchQuery),
+      // Highlight matching terms
+      highlight: {
+        fields: {
+          name: {
+            pre_tags: ['<mark>'],
+            post_tags: ['</mark>'],
+          },
+          brand_names: {
+            fragment_size: 150,
+          },
+        },
+      },
+    };
+  }
+
+  /**
+   * Get all configured patterns (for debugging/admin purposes)
+   */
+  getAllPatterns(): SearchPattern[] {
+    return this.patterns;
+  }
+
+  /**
+   * Add or update a pattern dynamically
+   */
+  addPattern(pattern: SearchPattern): void {
+    // Remove existing pattern with same id if it exists
+    this.patterns = this.patterns.filter(p => p.id !== pattern.id);
+    this.patterns.push(pattern);
+
+    // Update trigger map
+    for (const trigger of pattern.triggers) {
+      this.triggerMap.set(trigger, pattern);
+
+      const normalizedTrigger = normalizeJapaneseText(trigger);
+      if (normalizedTrigger && normalizedTrigger !== trigger)
+        this.triggerMap.set(normalizedTrigger, pattern);
+
+      const hiraganaTrigger = this.katakanaToHiragana(trigger);
+      if (hiraganaTrigger && !this.triggerMap.has(hiraganaTrigger))
+        this.triggerMap.set(hiraganaTrigger, pattern);
+
+      const katakanaTrigger = this.hiraganaToKatakana(trigger);
+      if (katakanaTrigger && !this.triggerMap.has(katakanaTrigger))
+        this.triggerMap.set(katakanaTrigger, pattern);
+    }
+  }
+
+  /**
+   * Remove a pattern by id
+   */
+  removePattern(id: string): void {
+    const pattern = this.patterns.find(p => p.id === id);
+    if (pattern) {
+      // Remove from trigger map
+      for (const trigger of pattern.triggers) {
+        this.triggerMap.delete(trigger);
+
+        const normalizedTrigger = normalizeJapaneseText(trigger);
+        if (normalizedTrigger)
+          this.triggerMap.delete(normalizedTrigger);
+
+        const hiraganaTrigger = this.katakanaToHiragana(trigger);
+        if (hiraganaTrigger)
+          this.triggerMap.delete(hiraganaTrigger);
+
+        const katakanaTrigger = this.hiraganaToKatakana(trigger);
+        if (katakanaTrigger)
+          this.triggerMap.delete(katakanaTrigger);
+      }
+      // Remove from patterns array
+      this.patterns = this.patterns.filter(p => p.id !== id);
+    }
+  }
+}

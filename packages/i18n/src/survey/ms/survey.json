@@ -1,0 +1,39 @@
+{
+  "_": "Survei",
+  "welcome": {
+    "_": "Welcome to Intake24",
+    "subtitle": "Intake24 digunakan dalam kajian penyelidikan untuk mengumpul maklumat mengenai makanan dan minuman yang diambil."
+  },
+  "info": "Maklumat survei",
+  "states": {
+    "_": "Status",
+    "notStarted": "Pengumpulan data belum bermula.",
+    "active": "Pengumpulan data sedang dijalankan.",
+    "suspended": "Pengumpulan data telah dihentikan.",
+    "completed": "Pengumpulan data telah lengkap."
+  },
+  "participant": {
+    "_": "Are you a participant?",
+    "subtitle": "You have landed on the main page for Intake24.",
+    "link": "To access Intake24 you will need your <strong>own survey link</strong>.",
+    "info": "<p>If you have been invited to take part in an Intake24 survey you should have been provided with a link.</p><p>Please check your invitation to take part. If you are unsure, please contact your research study team.</p>"
+  },
+  "visitor": {
+    "_": "Are you a visitor?",
+    "subtitle": "You can try our demo survey!",
+    "try": "Try demo now!"
+  },
+  "generateUser": {
+    "400": "Imej keselamatan captcha yang diberikan tidak sah.",
+    "403": "Survei {surveyId} tidak membenarkan penjanaan pengguna.",
+    "404": "Survei {surveyId} tidak dapat dikesan.",
+    "429": "Pengguna Baharu baru sahaja dijana, sila cuba semula sebentar lagi.",
+    "_": "Jana akses",
+    "subtitle": "Ini adalah kajian open access, anda boleh mengakses secara percuma.",
+    "noAccount": "No account?",
+    "link": "link",
+    "info1": "Select 'Generate access' to generate new credentials. Note down these credentials if you would like to resume later.",
+    "info2": "This survey will take approximately 15 minutes.",
+    "info3": "If you close your browser window you can come back using this {action}."
+  }
+}

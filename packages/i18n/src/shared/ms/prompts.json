@@ -1,0 +1,609 @@
+{
+  "checkboxList": {
+    "name": "Senarai pilihan pelbagai",
+    "text": "",
+    "description": "",
+    "label": "",
+    "other": "Sila nyatakan",
+    "validation": {
+      "required": "Pilih sekurang-kurangnya satu daripada pelbagai pilihan."
+    }
+  },
+  "datePicker": {
+    "name": "Pilih tarikh",
+    "text": "",
+    "description": "",
+    "validation": {
+      "required": "Ruangan ini perlu diisi."
+    }
+  },
+  "info": {
+    "name": "Maklumat / pengesahan",
+    "text": "",
+    "description": ""
+  },
+  "noMoreInformation": {
+    "name": "Tiada lagi maklumat yang diperlukan",
+    "text": "Tiada lagi maklumat yang diperlukan",
+    "description": "<p>Kami mempunyai semua maklumat yang diperlukan mengenai <strong>{item}</strong> anda pada masa ini.</p><p>Untuk meneruskan survei, klik butang \"Teruskan\" di bawah dan secara automatik kami akan memilih makanan atau hidangan seterusnya yang masih memerlukan sedikit maklumat.</p><p>Sebagai alternatif, klik pada hidangan atau makanan di sebelah kiri jika anda ingin menumpu pada item tertentu.</p>"
+  },
+  "select": {
+    "name": "Sila pilih daripada senarai",
+    "text": "",
+    "description": "",
+    "label": "Sila pilih alternatif"
+  },
+  "slider": {
+    "name": "Sila pilih daripada slider",
+    "text": "",
+    "description": ""
+  },
+  "radioList": {
+    "name": "Senarai pilihan tunggal",
+    "text": "",
+    "description": "",
+    "label": "",
+    "other": "Sila nyatakan",
+    "validation": {
+      "required": "Satu pilihan mesti  dipilih."
+    }
+  },
+  "textarea": {
+    "name": "Teks terbuka",
+    "text": "",
+    "description": "",
+    "label": "Masukkan jawapan anda dalam ruangan teks",
+    "validation": {
+      "required": "Ruangan ini perlu diisi."
+    }
+  },
+  "timePicker": {
+    "name": "Pilih masa",
+    "text": "",
+    "description": "",
+    "validation": {
+      "required": "Ruangan ini perlu diisi."
+    },
+    "picker": {
+      "title": "Select time",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "24h": "24-hour",
+      "amPm": "AM / PM",
+      "am": "AM",
+      "pm": "PM"
+    }
+  },
+  "yesNo": {
+    "name": "Pengesahan Ya / Tidak",
+    "text": "",
+    "description": ""
+  },
+  "addonFoods": {
+    "name": "Add-on foods",
+    "text": "",
+    "description": "Have you had any add-on foods with following foods?",
+    "food": "Food",
+    "portion": "Portion",
+    "quantity": "Quantity",
+    "didNotHave": "No"
+  },
+  "associatedFoods": {
+    "name": "Makanan berkaitan",
+    "text": "",
+    "description": "",
+    "yes": "Ya, saya ada mengambilnya",
+    "yesAnother": "Ya, saya ambil atau tambah sekali lagi",
+    "existingFoodHint": "Choose \"Yes, I had some\" if you have already entered it.",
+    "no": "Tidak, saya tidak mengambilnya",
+    "moreFoodsQuestion": "Adakah anda ada mengambil makanan selain daripda kategori yang ada?",
+    "databaseLookupTitle": "Apakah makanan tersebut?",
+    "databaseLookupWithExisting": "Jika bukan, apakan makanan tersebut?",
+    "existingFoodsTitle": "Adakah anda sudah memasukkan ia sebelum ini?",
+    "select": {
+      "different": "Pilih makanan yang lain",
+      "remove": "Buang"
+    },
+    "browse": "Layari semua makanan yang ada",
+    "search": "Cari makanan",
+    "results": "Search results",
+    "relatedCategories": "Related Categories/Subcategories",
+    "showLess": "Show Less",
+    "showAll": "Show All Related Categories",
+    "root": "Semua kategori makanan",
+    "back": "Pergi balik ke '{category}'",
+    "none": "Tiada makanan tersebut. Sila kecilkan carian anda.",
+    "refine": "Getting lots of matches — try being more specific to find the right one.",
+    "missing": {
+      "label": "Saya tidak jumpa makanan saya",
+      "description": "<p>Sila layari kategori makanan di atas untuk mencari makanan anda.</p><p>Jika anda masih tidak dapat mencari makanan anda 'Laporkan makanan hilang'.</p>",
+      "report": "Laporkan makanan hilang",
+      "tryAgain": "OK, saya mahu mencuba lagi",
+      "placeholder": "Missing food"
+    }
+  },
+  "generalAssociatedFoods": {
+    "name": "Associated foods (general)",
+    "text": "",
+    "description": "",
+    "yes": "Yes, I had some",
+    "yesAnother": "Yes, I had another",
+    "existingFoodHint": "Choose \"Yes, I had some\" if you have already entered it.",
+    "no": "No, I did not",
+    "moreFoodsQuestion": "Did you have any other foods from this category?",
+    "databaseLookupTitle": "What was it?",
+    "databaseLookupWithExisting": "If not, what was it?",
+    "existingFoodsTitle": "Was it something you already entered?",
+    "select": {
+      "different": "Change",
+      "remove": "Remove"
+    },
+    "browse": "Browse all foods",
+    "search": "Search for a food",
+    "results": "Search results",
+    "root": "all food categories",
+    "back": "Back to '{category}'",
+    "none": "No food results. Try refining your search.",
+    "missing": {
+      "label": "I can't find my food",
+      "description": "<p>Try browsing the food categories listed above to find your food.</p><p>If you still can't find your food select 'Report a missing food'.</p>",
+      "report": "Report a missing food",
+      "tryAgain": "OK, let me try again",
+      "placeholder": "Missing food"
+    }
+  },
+  "editMeal": {
+    "name": "Sunting hidangan",
+    "text": "Sila nyatakan segala makanan dan minuman yang telah anda ambil semasa {meal}. Satu baris, satu makanan/minuman.",
+    "description": "Sebagai contoh:<p><ul><li>pisang</li><li>kerepek</li><li>nasi</li><li>teh</li></ul></p><p>Anda boleh menekan Enter pada papan kekunci anda atau butang \"tambah makanan/minuman\" semasa menaip untuk ke baris seterusnya</p><p><strong>Anda tidak perlu </strong> menyatakan jumlah yang diambil, hanya perlu mengisi nama makanan yang telah diambil.",
+    "add": "Tambah",
+    "drinksOnly": "Minuman",
+    "foods": "Makanan dan Minuman",
+    "foodsOnly": "Makanan"
+  },
+  "externalSource": {
+    "name": "External source",
+    "text": "",
+    "description": "",
+    "search": "Search",
+    "back": "Back to search",
+    "select": "Select",
+    "missing": "Not found",
+    "products": {
+      "results": "Products found: {count}.",
+      "none": "No products found",
+      "name": "Name",
+      "code": "Code",
+      "quantity": "Quantity",
+      "packaging": "Packaging"
+    }
+  },
+  "final": {
+    "name": "Muka surat terakhir",
+    "text": "",
+    "description": ""
+  },
+  "foodSearch": {
+    "name": "Cari Makanan",
+    "text": "Senarai makanan di bawah adalah daripada pangkalan data kami yang kelihatan seperti \"{food}\".",
+    "description": "<p>Pilih item yang anda ambil atau padanan yang terdekat.</p>",
+    "browse": "Layari semua makanan yang ada",
+    "search": "Cari makanan",
+    "results": "Search results",
+    "relatedCategories": "Related Categories/Subcategories",
+    "showLess": "Show Less",
+    "showAll": "Show All Related Categories",
+    "root": "Semua kategori makanan",
+    "back": "Pergi balik ke '{category}'",
+    "none": "Tiada makanan tersebut. Sila kecilkan carian anda.",
+    "refine": "Terdapat banyak keputusan berdasarkan carian anda. Sila kecilkan carian anda.",
+    "pizza": "If your pizza was from a takeaway or restaurant, select that option in the list.",
+    "rootCategory": "Carian makanan terhad kepada '{category}'",
+    "rootCategoryToggle": "Hadkan carian makanan kepada '{category}'",
+    "missing": {
+      "label": "Saya tidak jumpa makanan saya",
+      "description": "<p>Kalau makanan yang dicari tiada dalam senarai, sila tukar penyataan dalam kotak carian di atas'.</p>",
+      "report": "Laporkan makanan hilang",
+      "tryAgain": "OK, saya mahu mencuba lagi"
+    },
+    "confirmDiscardFood": {
+      "label": "Ya",
+      "messageUnsafe": "<p>Anda sudah menjawab beberapa soalan mengenai <strong>\"{discardedFoodName}\"</strong>!</p><p>Kalau anda tukarkan kepada <strong>\"{selectedFoodName}\"</strong> sekarang, anda mungkin perlu menjawab beberapa soalan itu sekali lagi.</p><p>Adakah anda mahu mengganti makanan ini?</p>",
+      "message": "Anda sudah menjawab beberapa soalan mengenai \"{discardedFoodName}\"! Kalau anda tukarkan kepada \"{selectedFoodName}\" sekarang, anda mungkin perlu menjawab beberapa soalan itu sekali lagi. Adakah anda mahu mengganti makanan ini?"
+    }
+  },
+  "foodSelection": {
+    "name": "Select foods",
+    "text": "",
+    "description": "<p>Select foods from the list below.</p>",
+    "none": "None of the above"
+  },
+  "mealAdd": {
+    "name": "Tambah hidangan",
+    "text": "Masukkan nama hidangan ini",
+    "description": "Pilih satu daripada senarai di bawah jika sesuai.",
+    "label": "Pilih hidangan yang telah ditetapkan",
+    "custom": {
+      "text": "Masukkan nama hidangan ini",
+      "description": "<p>Anda boleh menaip nama sendiri atau pilih satu daripada senarai di bawah jika sesuai.</p>",
+      "label": "Pilih yang ditetapkan atau masukkan nama hidangan"
+    },
+    "yes": "Tambah hidangan ini",
+    "no": "Batal",
+    "exists": "Entered meal already exists, select another meal.",
+    "noMeal": "Tiada hidangan yang tinggal, tambah sekurang-kurangnya satu hidangan"
+  },
+  "mealDuration": {
+    "name": "Masa hidangan",
+    "text": "",
+    "description": "<p>Berapa lama anda makan hidangan <strong>{mealName}</strong>?</p>",
+    "minutes": "mins",
+    "confirm": "Sambung"
+  },
+  "mealGap": {
+    "name": "Masa antara hidangan",
+    "text": "",
+    "description": "",
+    "before": "<p>Adakah anda mengambil apa-apa makanan, jajan atau minuman sebelum <strong>{meal}</strong> pada {mealTime}?</p>",
+    "after": "<p>Did you have any meals, snacks or drinks after your <strong>{meal}</strong> pada {mealTime}?</p>",
+    "between": "<p>Did you have any meals, snacks or drinks between your <strong>{startMeal}</strong>  pada {startMealTime}) and your <strong>{endMeal}</strong>  pada {endMealTime})?</p>",
+    "yes": "Ya, saya ada mengambilnya",
+    "no": "Tidak, saya tidak mengambilnya"
+  },
+  "mealTime": {
+    "name": "Sunting masa",
+    "text": "",
+    "description": "<p>Adakah anda mengambil <strong>{meal}</strong>? Jika ya, bilakan anda mengambilnya?</p>",
+    "yes": "Sekitar waktu tersebut",
+    "no": "Saya tidak mengambil {meal}",
+    "picker": {
+      "title": "Select time",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "24h": "24-hour",
+      "amPm": "AM / PM",
+      "am": "AM",
+      "pm": "PM"
+    }
+  },
+  "recallDate": {
+    "name": "Recall date",
+    "text": "",
+    "description": "Select the date for which you are filling the recall in."
+  },
+  "readyMeal": {
+    "name": "Hidangan siap sedia",
+    "text": "",
+    "description": "<p>Adakah ini makanan atau hidangan siap sedia?</p>"
+  },
+  "redirect": {
+    "name": "Mengubah hala",
+    "text": "",
+    "description": "",
+    "missingUrl": "Hilang URL mengubah hala",
+    "goTo": "Pergi semula ke borang soal selidik"
+  },
+  "reviewConfirm": {
+    "name": "Semak dan Sahkan",
+    "text": "",
+    "description": "",
+    "item": "Reviewed",
+    "meal": "I have reviewed all foods and drinks.",
+    "survey": "I have reviewed all meals and foods and drinks."
+  },
+  "sameAsBefore": {
+    "name": "Sama seperti sebelumnya",
+    "text": "",
+    "description": "<p>Adakah ini <strong>{food}</strong> sama seperti yang anda telah ambil sebelum ini?</p>",
+    "serving": "{amount}saiz hidangan",
+    "leftovers": "Berbaki kira-kira {amount}",
+    "quantity": "{quantity} servings",
+    "noLeftovers": {
+      "drink": "Minum kesemuanya",
+      "food": "Makan kesemuanya"
+    },
+    "hadWith": "Ambil bersama:",
+    "noAddedFoods": "Tiada tambahan (e.g. susu, gula, sos)",
+    "same": "Ya, hidangan yang sama",
+    "notSame": "Tidak, saya ambil yang lain"
+  },
+  "splitFood": {
+    "name": "Pemisah makanan",
+    "text": "",
+    "description": "Cari istilah: <strong>{food}</strong>",
+    "split": "Adakah ini makanan yang berasingan?",
+    "separate": "Yes",
+    "single": "No"
+  },
+  "submit": {
+    "name": "Hantar rekod",
+    "text": "",
+    "description": ""
+  },
+  "quantity": {
+    "_": "Kuantiti",
+    "whole": "Keseluruhan",
+    "fraction": "Sebahagian",
+    "and": "dan",
+    "confirm": "Saya telah mengambil sebanyak itu",
+    "more": "Lebih",
+    "less": "Kurang"
+  },
+  "portionSizeOption": {
+    "name": "Kaedah pembahagian porsi",
+    "text": "",
+    "description": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "selections": {
+      "grated": "Diparut",
+      "in_a_bag": "Dalam pek",
+      "in_a_bottle": "Dalam botol",
+      "in_a_bowl": "Dalam mangkuk",
+      "in_a_can": "Dalam tin",
+      "in_a_carton": "Dalam karton",
+      "in_a_glass": "Dalam gelas",
+      "in_a_mug": "Dalam mug",
+      "in_a_pot": "Dalam bekas",
+      "in_a_takeaway_cup": "Dalam cawan bawa pulang",
+      "in_baby_carrots": "Dalam bentuk jejari",
+      "in_bars": "Dalam bentuk bar",
+      "in_batons": "Dalam bentuk sebatang-sebatang",
+      "in_berries": "Dalam bentuk sebiji-sebiji",
+      "in_burgers": "Dalam bentuk burger",
+      "in_chopped_fruit": "Dalam bentuk potongan buah",
+      "in_crinkle_cut_chips": "Dalam kerepek beralur",
+      "in_cubes": "Dalam kiub",
+      "in_curly_fries": "Dalam bentuk kentang goreng bergelung",
+      "in_dollops": "Dalam bentuk titisan besar",
+      "in_french_fries": "Dalam kentang goreng",
+      "in_individual_cakes": "Dalam bentuk pek kek individu",
+      "in_individual_packs": "Dalam pek individu",
+      "in_individual_puddings": "Dalam sebekas puding individu",
+      "in_individual_sweets": "Dalam bentuk sebiji gula-gula",
+      "in_slices": "Sepotong",
+      "in_spoonfuls": "Dalam sudu",
+      "in_straight_cut_chips": "Dalam bentuk kentang berpotongan lurus",
+      "in_thick_cut_chips": "Dalam bentuk kentang berpotongan tebal",
+      "in_unwrapped_bars": "Dalam bentuk bar yang tidak berbungkus",
+      "in_whole_fruit_vegetables": "Dalam bentuk sebiji buah/sayur",
+      "in_wrapped_bars": "Dalam bentuk bar yang berbungkus",
+      "milk_on_cereal": "Susu dalam bijirin",
+      "cereal": "Cereal",
+      "on_a_knife": "Pada pisau",
+      "on_a_plate": "Di atas pinggan",
+      "slice_from_a_large_cake": "Potongan daripada sebiji kek besar",
+      "slice_from_a_large_pudding": "Potongan daripada sebiji puding besar",
+      "spread_on_a_cracker": "Disapu pada biskut",
+      "spread_on_a_scone": "Disapu pada scone",
+      "spread_on_bread": "Disapu pada roti",
+      "use_a_standard_measure": "Ukuran standard",
+      "use_a_standard_portion": "Porsi piawai",
+      "use_an_image": "Gunakan imej",
+      "use_these_crisps_in_a_bag": "Gunakan kerepok ini di dalam pek",
+      "use_tortilla_chips_in_a_bowl": "Gunakan kerepek tortilla dalam mangkuk",
+      "use_a_drink_scale": "Use a drink scale",
+      "use_a_guide_image": "Use a guide image",
+      "unknown": "Unknown",
+      "weight": "Masukkan berat/isipadu"
+    },
+    "unknown": "Pada masa ini tiada kaedah anggaran saiz porsi untuk {food}."
+  },
+  "linkedAmount": {
+    "label": "Berapa banyak keping (daripada {quantity}) anda telah ambil {food}.?",
+    "unit": "Berapa keping",
+    "all": "pada kesemuanya"
+  },
+  "asServed": {
+    "name": "Seperti yang dihidangkan",
+    "text": "Menggunakan prompt di bawah, pilih berapa banyak {food} yang anda ambil, dan sama ada anda mempunyai lebihan makanan",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "serving": {
+      "header": "Langkah 1. Pilih saiz porsi anda.",
+      "less": "Saya telah mengambil lebih kurang",
+      "more": "Saya telah mengambil lebih banyak",
+      "confirm": "Saya telah mengambil sebanyak itu"
+    },
+    "leftovers": {
+      "header": "Adakah anda meninggalkan sebahagian daripada {food} anda?",
+      "label": "Menggunakan gambar ini, pilih jumlah {food} yang telah anda tinggalkan.",
+      "less": "Saya telah tinggalkan lebih sedikit",
+      "more": "Saya telah tinggalkan lebih banyak",
+      "confirm": "Saya telah tinggalkan sebanyak itu"
+    },
+    "quantity": "Berapa banyak bahagian ini telah anda ambil pada ketika ini?",
+    "weightFactor": {
+      "serving": {
+        "more": "Saya telah mengambil {whole} dan {fraction}",
+        "less": "Saya telah mengambil {fraction}"
+      },
+      "leftovers": {
+        "more": "Saya telah tinggalkan {whole} dan {fraction}",
+        "less": "Saya telah tinggalkan {fraction}"
+      },
+      "less": "daripada porsi terkecil",
+      "more": "daripada porsi terbesar"
+    }
+  },
+  "cereal": {
+    "name": "Bijirin",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "container": "Pilih mangkuk yang paling sama seperti mangkuk yang anda gunakan untuk {food} anda."
+  },
+  "directWeight": {
+    "name": "Berat",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "quantity": "Masukkan jumlah yang telah anda ambil."
+  },
+  "drinkScale": {
+    "name": "Skala minuman",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "container": "Pilih cawan atau gelas yang paling sama seperti yang anda gunakan untuk {food} anda.",
+    "serving": {
+      "header": "Gunakan slider di sebelah kanan atau klik pada cawan atau gelas untuk menunjukkan tahap kepenuhan cawan atau gelas anda.",
+      "less": "Ia kurang penuh",
+      "more": "Ia lebih penuh",
+      "confirm": "Ia penuh sebanyak itu"
+    },
+    "leftovers": {
+      "header": "Adakah anda meninggalkan sebahagian daripada {food} anda?",
+      "label": "Gunakan slider di sebelah kanan untuk memilih baki lebihan yang anda tinggalkan.",
+      "less": "Saya telah tinggalkan lebih sedikit",
+      "more": "Saya telah tinggalkan lebih banyak",
+      "confirm": "Saya telah tinggalkan sebanyak itu"
+    },
+    "quantity": "Berapa banyak minuman ini yang anda ambil pada ketika ini?"
+  },
+  "guideImage": {
+    "name": "Gambar panduan",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "label": "Pilih imej yang paling hampir sama dengan saiz {food} yang anda ambil.",
+    "quantity": "Pilih berapa banyak yang telah anda ambil.",
+    "confirm": "Saya telah mengambil sebanyak itu",
+    "expand": "Besarkan imej"
+  },
+  "milkInAHotDrink": {
+    "name": "Susu di dalam minuman panas",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "label": "Berapa banyak {food} yang anda ambil di dalam teh atau kopi anda?",
+    "confirm": "Saya telah mengambil sebanyak itu"
+  },
+  "milkOnCereal": {
+    "name": "Susu pada bijirin",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "container": "Pilih mangkuk yang paling sama seperti mangkuk yang anda gunakan untuk {food} anda.",
+    "milk": "Pilih tahap susu anda (tanpa bijirin)."
+  },
+  "missingFood": {
+    "name": "Makanan hilang",
+    "text": "",
+    "description": "Anda tidak dapat mencari carian yang sesuai untuk \"{food}\". Sila terangkan secara terperinci berdasarkan soalan-soalan berikut, untuk membantu kami mengenalpasti makanan atau minuman tersebut.",
+    "source": "Adakah ia masakan dirumah?",
+    "homemade": "Sila berikan butiran terperinci e.g maklumat hidangan atau senarai bahan-bahan yang digunakan.",
+    "purchased": "Di manakah makanan tersebut dibeli? Adakah ia mempunyai brands?",
+    "barcode": "Bolehkan anda menyertakan barkod makanan tersebut?",
+    "portionSize": "Berapa banyak yang anda ambil? E.g. 1 pek, 2 sudu kecil, 1 genggam, 125 gram, ½ cawan etc."
+  },
+  "recipeBuilder": {
+    "name": "{food} resipi builder",
+    "text": "",
+    "description": "Sila ikuti langkah-langkah di bawah untuk membina resipi anda bagi {food}.",
+    "label": "Tambah sendiri {searchTerm}",
+    "browse": "{category} Kategori",
+    "search": "Cari makanan",
+    "results": "Search results",
+    "relatedCategories": "Related Categories/Subcategories",
+    "showLess": "Show Less",
+    "showAll": "Show All Related Categories",
+    "root": "Semua kategori makanan",
+    "back": "Pergi balik ke '{category}'",
+    "none": "Tiada makanan tersebut. Sila kecilkan carian anda.",
+    "refine": "Getting lots of matches — try being more specific to find the right one.",
+    "optional": {
+      "confirm": "Yes",
+      "reject": "No",
+      "infoPrompt": "What was it?"
+    },
+    "addMore": "Tambah lagi bahan-bahan",
+    "noMore": "Tiada lagi bahan-bahan",
+    "remove": "Buang",
+    "missingAllIngredients": "Sila tambah sekurang-kurangnya satu bahan untuk meneruskan.",
+    "missing": {
+      "label": "Saya tidak jumpa makanan saya",
+      "description": "<p>Sila layari kategori makanan di atas untuk mencari makanan anda.</p><p>Kalau tiada, sila klik butang di bawah untuk 'Laporkan makanan hilang'.</p>",
+      "report": "Laporkan makanan hilang",
+      "tryAgain": "OK, saya mahu mencuba lagi",
+      "irrelevantIngredient": "Saya tidak ada"
+    }
+  },
+  "parentFoodPortion": {
+    "name": "Porsi makanan asal",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "label": "Berapa banyak {food} yang anda telah ambil dalam {parentFood}?",
+    "confirm": "Saya telah mengambil sebanyak itu"
+  },
+  "pizza": {
+    "name": "Piza",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "typeLabel": "Pilih piza yang paling hampir dengan saiz yang telah anda ambil.",
+    "thicknessLabel": "Berapa tebalkah piza anda?",
+    "sizeLabel": "Apakah saiz kepingan piza yang anda ambil?",
+    "whole": {
+      "label": "Berapa banyakkah kepingan daripada piza ini yang telah anda ambil?",
+      "confirm": "Saya telah mengambil keseluruhan pizza"
+    },
+    "slices": {
+      "label": "Berapa banyak kepingan ini yang anda ambil?"
+    },
+    "confirm": "Saya telah mengambil sebanyak itu"
+  },
+  "pizzaV2": {
+    "name": "Pizza",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "sizes": {
+      "label": "What size pizza did you have?",
+      "personal": "Personal 7\"",
+      "small": "Small 9.5\"",
+      "medium": "Medium 11.5\"",
+      "large": "Large 13.5\"",
+      "xxl": "Extra large 15.5\""
+    },
+    "crusts": {
+      "label": "What type of pizza crust did you have?",
+      "classic": "Classic",
+      "italian-thin": "Italian / Thin",
+      "stuffed": "Stuffed"
+    },
+    "units": {
+      "label": "How do you want to estimate your portion?",
+      "slice": "In slices",
+      "whole": "In whole pizzas"
+    },
+    "quantity": {
+      "slice": "How many slices did you have?",
+      "whole": "How many whole pizzas did you have?"
+    }
+  },
+  "standardPortion": {
+    "name": "Porsi piawai",
+    "text": "",
+    "description": "",
+    "method": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "label": "Bagaimanakah anda ingin menganggarkan saiz porsi {food} anda?",
+    "estimateIn": "Dalam {unit}",
+    "howMany": {
+      "_": "{unit} telah anda ambil?",
+      "placeholder": "Berapa banyak yang telah anda ambil?",
+      "withFood": "{unit} {food} yang anda ambil?"
+    },
+    "confirm": "Saya telah mengambil sebanyak itu"
+  },
+  "unknown": {
+    "name": "Unknown",
+    "text": "",
+    "description": "",
+    "method": "How do you want to estimate your portion?"
+  },
+  "aggregateChoice": {
+    "name": "Aggregate food question",
+    "text": "",
+    "description": ""
+  }
+}

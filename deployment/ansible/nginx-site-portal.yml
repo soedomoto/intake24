@@ -1,0 +1,8 @@
+---
+- hosts: portal
+  remote_user: deploy
+  become: true
+  vars:
+    app: 'portal'
+  roles:
+    - role: nginx-site

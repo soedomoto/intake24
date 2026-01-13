@@ -1,0 +1,20 @@
+{
+  "_": "Guide image",
+  "title": "Guide images",
+  "read": "Guide image detail",
+  "create": "Add guide image",
+  "edit": "Edit guide image",
+  "delete": "Delete guide image",
+
+  "id": "Guide image ID",
+  "objects": {
+    "_": "Guide image object",
+    "title": "Guide image objects",
+    "id": "Object ID",
+    "label": {
+      "_": "Label",
+      "hint": "Use '{'{weight}'}' variable to include object weight."
+    },
+    "weight": "Weight"
+  }
+}

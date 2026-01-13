@@ -1,0 +1,39 @@
+{
+  "name": "@intake24/i18n",
+  "version": "2025.2",
+  "private": true,
+  "description": "Intake24 localization",
+  "author": "",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MRC-Epid-it24/intake24.git",
+    "directory": "packages/i18n"
+  },
+  "main": "src/index.ts",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "i18n:sync": "pnpm tsx scripts/i18n-sync.ts",
+    "test:unit": "jest",
+    "test:unit:coverage": "pnpm test:unit --coverage",
+    "test:unit:watch": "pnpm test:unit --watch"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.6",
+    "lodash": "^4.17.21",
+    "vue": "^3.5.16",
+    "vue-i18n": "^11.1.5"
+  },
+  "devDependencies": {
+    "@jest/types": "^29.6.3",
+    "@types/jest": "^29.5.14",
+    "@types/lodash": "^4.17.17",
+    "@types/node": "^22.15.29",
+    "jest": "^29.7.0",
+    "jest-extended": "^5.0.3",
+    "ts-jest": "^29.3.4",
+    "typescript": "^5.8.3"
+  }
+}

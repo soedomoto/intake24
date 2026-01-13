@@ -1,0 +1,6 @@
+---
+- hosts: redis
+  remote_user: deploy
+  become: true
+  roles:
+    - deps-redis

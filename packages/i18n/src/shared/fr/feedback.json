@@ -1,0 +1,87 @@
+{
+  "_": "Synthèse des consommations alimentaires",
+  "info": "Informations sur la synthèse",
+  "status": {
+    "available": "La synthèse des consommations est disponible.",
+    "lowRecalls": "La synthèse des consommations sera disponible quand vous aurez soumis au moins {minRecalls} journées d'enquête.",
+    "notAvailable": "La synthèse des consommations n'est pas disponible pour cette enquête."
+  },
+  "title": "Synthèse des consommations à partir des journées d'enquête de {name} ",
+  "missingFoods": "Tous les aliments signalés comme manquants ne seront pas inclus dans le synthèse des consommations alimentaires",
+  "physicalData": {
+    "title": "A propos de vous",
+    "subtitle": "Afin que nous puissions vous communiquer les résultats de cette synthèse, veuillez renseigner les informations suivantes.",
+    "change": "Modifier mes informations",
+    "recall": "Enregistrer un autre jour",
+    "sexes": {
+      "_": "Sexe",
+      "m": "Masculin",
+      "f": "Féminin"
+    },
+    "sex": "Sexe: {sex}",
+    "age": "Age: {age}",
+    "birthdate": "Année de naissance",
+    "height": "Taille: {height} cm",
+    "heightCm": "Taille en centimètres",
+    "weight": "Poids: {weight} kg",
+    "weightKg": "Poids en kilogrammes",
+    "physicalActivityLevelId": "Niveau d'Activité Physique",
+    "weightTarget": "Cible: {target}",
+    "weightTargets": {
+      "_": "Poids cible",
+      "title": "Objectif pondéral",
+      "keep_weight": "Maintenir son poids",
+      "lose_weight": "Perdre du poids",
+      "gain_weight": "Prendre du poids"
+    }
+  },
+  "outputs": {
+    "title": "Résultats",
+    "download": {
+      "_": "Télécharger",
+      "title": "Télécharger en tant que PDF",
+      "subtitle": "Téléchargez une copie de votre synthèse des consommations sous format PDF. Cela peut prendre quelques secondes, veuillez patienter.",
+      "send": "Soumettre la demande",
+      "sent": "Les fichiers PDF de synthèse des consommations ont été sauvegardés."
+    },
+    "email": {
+      "_": "Adresse mail",
+      "title": "Envoyer sur une adresse mail",
+      "send": "Soumettre la demande",
+      "sent": "Nous avons envoyé votre synthèse des consommations à l'adresse mail renseignée."
+    },
+    "retry": "La synthèse des consommations a déjà été demandée récemment, réessayez dans {secs} s.",
+    "print": "Imprimer"
+  },
+  "cards": {
+    "title": "Synthèse de vos consommations"
+  },
+  "topFoods": {
+    "title": "Aliments contribuant le plus à vos apports nutritionnels",
+    "chart": "Le plus riche en {nutrient}"
+  },
+  "meals": {
+    "title": "Détail des repas quotidiens",
+    "chart": "{nutrient}"
+  },
+  "rating": {
+    "_": "Evaluez votre expérience",
+    "title": "Comment évaluerez-vous cette synthèse des consommations ?",
+    "comment": "Dites nous plus à propos de la note que vous avez donnée à cette synthèse.",
+    "send": "Envoyer votre évaluation",
+    "sent": "Evaluation envoyée, merci!"
+  },
+  "intake": {
+    "your": "Sur les trois jours d'enquête, votre consommation de {nutrient} est en moyenne de {amount}.",
+    "estimated": "Apport estimé",
+    "recommended": "Apport recommandé",
+    "tellMeMore": "Dites m'en plus",
+    "gotIt": "J'ai compris !"
+  },
+  "unitDescription": {
+    "percentage_of_energy": "Le synthèse des consommations alimentaires est calculée à partir de la contribution de ce nutriment à votre apport énergétique et de la comparaison avec les recommandations nutritionnelles.",
+    "energy_divided_by_bmr": "Le synthèse des consommations alimentaires est calculée à partir de votre apport énergétique divisé par votre besoin métabolique de repos et de la comparaison avec les recommandations nutritionnelles.",
+    "per_unit_of_weight": "Le synthèse des consommations alimentaires est calculée à partir de votre apport en ce nutriment par kg de poids corporel et de la comparaison avec les recommandations nutritionnelles.",
+    "range": "Le synthèse des consommations alimentaires est calculée à partir de votre apport en ce nutriment et de la comparaison avec les recommandations nutritionnelles."
+  }
+}

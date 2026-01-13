@@ -1,0 +1,145 @@
+{
+  "_": "Job",
+  "title": "Jobs",
+  "read": "Job detail",
+  "delete": "Delete job",
+  "downloadUrl": "Download Url",
+  "downloadUrlExpiresAt": "Download Url expires at",
+  "progress": "Progress",
+  "successful": "Successful",
+  "message": "Message",
+  "params": "Job parameters",
+  "stackTrace": "Error message",
+  "repeat": {
+    "_": "Repeat job",
+    "confirm": "Push the job to the queue",
+    "confirmed": "Job has been pushed to the queue",
+    "override": "Override job parameters"
+  },
+  "types": {
+    "_": "Job types",
+    "CleanRedisStore": {
+      "_": "Clean redis store",
+      "stores": {
+        "_": "Redis store",
+        "cache": "Cache",
+        "rateLimiter": "Rate limiter",
+        "session": "Session"
+      }
+    },
+    "CleanStorageFiles": {
+      "_": "Clean storage files"
+    },
+    "FeedbackSchemesSync": {
+      "_": "Feedback schemes - Synchronize schemes"
+    },
+    "PurgeExpiredTokens": {
+      "_": "Purge expired access/refresh tokens"
+    },
+    "LanguageTranslationsSync": {
+      "_": "Language - Synchronize translations"
+    },
+    "LocaleCopy": {
+      "_": "Locale - Copy data",
+      "localeId": "Locale ID",
+      "sourceLocaleId": "Source Locale ID",
+      "subTasks": {
+        "_": "Subtasks",
+        "associatedFoods": "Associated foods",
+        "brands": "Brands",
+        "categories": "Categories",
+        "foods": "Foods",
+        "foodGroups": "Food groups",
+        "recipeFoods": "Recipe foods",
+        "searchPopularity": "Search - popularity",
+        "searchFixedRanking": "Search - fixed ranking",
+        "splitLists": "Split lists",
+        "splitWords": "Split words",
+        "synonymSets": "Synonym sets"
+      }
+    },
+    "LocaleFoodNutrientMapping": {
+      "_": "Locale - Export food nutrient mapping",
+      "localeId": "Locale ID"
+    },
+    "LocaleFoodRankingUpload": {
+      "_": "Locale - food ranking CSV upload",
+      "file": "CSV file",
+      "targetAlgorithm": "Sorting algorithm type to update",
+      "warningTitle": "Warning: risk of data loss. Proceed with caution.",
+      "warningP1": "The food frequency data is automatically updated by the system as new recalls are received.",
+      "warningP2": "Uploading frequency data from a CSV file will override existing records in the database, potentially leading to data loss.",
+      "warningP3": "This feature is intended only for initialising new locales or fixing issues with existing frequency data.",
+      "warningP4": "Double-check that you are in the correct locale before uploading the data."
+    },
+    "LocaleFoods": {
+      "_": "Locale - Export foods",
+      "localeId": "Locale ID"
+    },
+    "LocaleIndexBuild": {
+      "_": "Locale - Rebuild Food Indexes for modified locales"
+    },
+    "NutrientTableMappingImport": {
+      "_": "Nutrient table - Import NDB mapping",
+      "file": "CSV file"
+    },
+    "NutrientTableDataImport": {
+      "_": "Nutrient table - Import NDB data",
+      "file": "CSV file"
+    },
+    "PopularitySearchUpdateCounters": {
+      "_": "Search - Update popularity counters",
+      "foodCodes": "Food codes"
+    },
+    "ResourceExport": {
+      "_": "Resource - Export data",
+      "resource": "Resource"
+    },
+    "SurveyAuthUrlsExport": {
+      "_": "Survey - Export authentication URLs",
+      "surveyId": "Survey ID"
+    },
+    "SurveyDataExport": {
+      "_": "Survey - Submission data export",
+      "surveyId": "Survey ID"
+    },
+    "SurveyEventNotification": {
+      "_": "Survey - Event notification"
+    },
+    "SurveyFeedbackNotification": {
+      "_": "Survey - Send respondent feedback",
+      "surveyId": "Survey ID"
+    },
+    "SurveyHelpRequestNotification": {
+      "_": "Survey - Help Request Notification",
+      "surveyId": "Survey ID"
+    },
+    "SurveyNutrientsRecalculation": {
+      "_": "Survey - Nutrients recalculation",
+      "surveyId": "Survey ID"
+    },
+    "SurveyRatingsExport": {
+      "_": "Survey - Ratings export"
+    },
+    "SurveyRespondentsImport": {
+      "_": "Survey - Import respondents",
+      "file": "CSV file"
+    },
+    "SurveySchemesSync": {
+      "_": "Survey - Synchronize schemes"
+    },
+    "SurveySessionsExport": {
+      "_": "Survey - Export sessions",
+      "surveyId": "Survey ID"
+    },
+    "SurveySubmission": {
+      "_": "Survey - Process submission"
+    },
+    "UserEmailVerificationNotification": {
+      "_": "User - EmailVerificationNotification"
+    },
+    "UserPasswordResetNotification": {
+      "_": "User - Send password reset"
+    }
+  }
+}

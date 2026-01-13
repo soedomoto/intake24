@@ -1,0 +1,96 @@
+{
+  "_": "Intake24",
+  "home": "Home",
+  "dashboard": "Dashboard",
+  "navigation": "Navigation",
+  "welcome": {
+    "_": "Welcome to Intake24",
+    "subtitle": "Intake24 is an open-source computerised dietary assessment system based on the multiple pass 24-hour recall."
+  },
+  "login": {
+    "_": "Sign in",
+    "start": "Let's get started",
+    "subtitle": "Sign in with your username & password",
+    "captcha": "Complete the captcha challenge",
+    "back": "Back to login",
+
+    "err": {
+      "captcha": "Invalid captcha challenge response.",
+      "credentials": "Invalid username & password credentials provided.",
+      "token": "Invalid access token provided.",
+      "survey": "This survey ({surveyId}) doesn't look like to be a valid survey login URL."
+    }
+  },
+  "logout": {
+    "_": "Sign out",
+    "text": "Sign out of the application"
+  },
+
+  "username": "Username",
+  "name": "Name",
+  "email": "Email",
+  "emailConfirm": "Confirm email",
+  "password": "Password",
+  "phone": "Phone",
+  "message": "Message",
+  "continue": "Continue",
+
+  "help": {
+    "_": "Help",
+    "title": "Request help",
+    "text": "Complete the form below and one of our support staff will get in touch as soon as they can.",
+    "sent": "Your help request has been sent."
+  },
+
+  "app": {
+    "_": "App",
+    "info": "Application Information",
+    "build": "Build"
+  },
+
+  "clipboard": {
+    "_": "Copy to clipboard",
+    "copied": "Data copied to clipboard"
+  },
+
+  "sw": {
+    "check": "Content update is available",
+    "update": "Update"
+  },
+
+  "action": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "continue": "Continue",
+    "confirm": {
+      "_": "Confirm",
+      "title": "Do you want to continue?",
+      "delete": "Do you want to delete {name}?"
+    },
+    "ok": "OK",
+    "reload": "Reload",
+    "remove": "Remove",
+    "reset": "Reset",
+    "start": "Start",
+    "submit": "Submit",
+    "yes": "Yes",
+    "no": "No"
+  },
+
+  "not": {
+    "provided": "Not provided",
+    "selected": "Not selected"
+  },
+
+  "errors": {
+    "500": "Something went wrong :(",
+    "retry": "Try again"
+  },
+  "notices": {
+    "nutrientDataUnavailable": "Nutrient information is not yet available for this food. Energy values are shown as 0 kcal."
+  },
+  "validation": {
+    "tooLong": "Entered text is too long ({max} characters max)."
+  },
+  "noImagePlaceholder": "No image available"
+}

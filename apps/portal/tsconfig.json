@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@intake24/portal/*": ["src/*"],
+      "@intake24/common/*": ["../../packages/common/src/*"],
+      "@intake24/common-backend/*": ["../../packages/common-backend/src/*"],
+      "@intake24/*": ["../../packages/*/src"]
+    }
+  },
+  "include": ["src/**/*.ts", "__tests__/**/*.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,800 @@
+{
+  "_": "Configuration de l'enquête",
+  "title": "Configurations de l'enquête",
+  "all": "Toutes les configurations",
+  "read": "Détails sur la configuration de l'enquête",
+  "create": "Ajouter une configuration d'enquête",
+  "edit": "Modifier la configuration d'enquête",
+  "delete": "Supprimer la configuration d'enquête",
+  "load": "Charger depuis la configuration",
+  "none": "Aucune struture d'enquête trouvée",
+  "copy": {
+    "_": "Copier",
+    "title": "Copier la configuration de l'enquête",
+    "name": "Nom de la nouvelle configuration de l'enquête"
+  },
+  "settings": {
+    "_": "Settings",
+    "title": "Settings",
+    "types": {
+      "_": "Type",
+      "default": "Défaut"
+    },
+    "flows": {
+      "_": "Flow",
+      "title": "Flows",
+      "1-pass": "1-pass",
+      "2-pass": "2-pass"
+    },
+    "help": {
+      "_": "Help options",
+      "enabled": "Enable help button",
+      "available": "Available fields",
+      "required": "Required fields",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "email|phone": "Email or phone",
+      "message": "Message"
+    },
+    "recallDate": "Recall date offset",
+    "languages": "Allowed languages"
+  },
+  "meals": {
+    "_": "Repas",
+    "title": "Repas par défaut",
+    "create": "Nouveau repas",
+    "edit": "Modifier le repas",
+    "remove": "Enlever le repas",
+    "name": "Nom du repas",
+    "defaultTime": "Default time",
+    "flags": {
+      "title": "Meal flags",
+      "add": "Add flag",
+      "edit": "Edit flag",
+      "remove": "Remove flag",
+      "standard": "Standard",
+      "custom": "Custom"
+    },
+    "reset": {
+      "_": "Réinitialiser les repas",
+      "text": "Réinitialiser les repas à une liste par défaut"
+    },
+    "validation": {
+      "required": "Le nom du repas doit être renseigné.",
+      "unique": "Le nom du repas existe déjà dans une liste actuelle."
+    }
+  },
+  "actions": {
+    "_": "Action",
+    "title": "Actions",
+    "add": "Nouvelle action",
+    "remove": "Supprimer l'action",
+    "enable": "Permettre les actions d'invite personnalisée",
+    "both": "Permettre les deux actions de mise en page dans l'interface utilisateur mobile",
+    "icon": "Icone",
+    "label": "Libellé",
+    "text": "Texte",
+    "parameters": "Paramètres",
+    "types": {
+      "_": "Type d'action",
+      "title": "Types d'action",
+      "next": "Suivant",
+      "no-more-information": "Plus d'informations",
+      "review": "Analyse",
+      "addFood": "Ajouter un aliment",
+      "addMeal": "Ajouter un repas",
+      "changeFood": "Change food",
+      "deleteFood": "Supprimer l'aliment",
+      "deleteMeal": "Supprimer le repas",
+      "editFood": "Modifier l'aliment",
+      "editMeal": "Modifier le repas",
+      "mealTime": "Heure du repas",
+      "selectFood": "Sélectionner un aliment",
+      "selectMeal": "Sélectionner un repas"
+    }
+  },
+  "conditions": {
+    "_": "Condition",
+    "title": "Conditions",
+    "add": "Nouvelle condition",
+    "remove": "Enlever la condition",
+    "object": {
+      "_": "Condition object",
+      "title": "Condition object",
+      "food": "Current food",
+      "meal": "Current meal",
+      "survey": "Current recall"
+    },
+    "property": {
+      "_": "Condition property",
+      "title": "Condition properties",
+      "drinks": "Drinks reported",
+      "energy": "Energy value",
+      "flag": "Flag",
+      "tag": "Tag",
+      "foodTopLevel": "Is top level",
+      "foodCategory": "Food category",
+      "numberOfFoods": "Number of foods",
+      "numberOfMeals": "Number of meals",
+      "promptAnswer": "Prompt answer",
+      "property": "Property value",
+      "recallNumber": "Recall number",
+      "userField": "User field",
+      "mealCompletion": "Completion state",
+      "foodCompletion": "Completion state",
+      "externalSource": "External source"
+    },
+    "foodCompletion": {
+      "freeEntryComplete": "Free text entry complete",
+      "searchComplete": "Identification complete",
+      "portionSizeComplete": "Portion size estimation complete",
+      "complete": "Associated food prompts complete"
+    },
+    "category": {
+      "_": "Category",
+      "id": "Category ID",
+      "includeIfSet": "Include if set"
+    },
+    "flag": {
+      "_": "Flag",
+      "id": "Flag ID",
+      "includeIfSet": "Include if set"
+    },
+    "tag": {
+      "_": "Tag",
+      "id": "Tag ID",
+      "includeIfSet": "Include if tagged"
+    },
+    "summary": {
+      "value": "<em><strong>{property}</strong></em> of <em><strong>{object}</strong></em>",
+      "entityValue": "<em><strong>{property}</strong></em> of <em><strong>{object}</strong></em>",
+      "boolean": "<em><strong>{property}</strong></em> in <em><strong>{object}</strong></em>: {value}",
+      "mealCompletion": {
+        "freeEntryComplete": "<em><strong>free text entry</em></strong> of foods for the <em><strong>{object}</strong></em> is complete",
+        "searchComplete": "<em><strong>identification</em></strong> of foods in the <em><strong>{object}</strong></em> is complete",
+        "portionSizeComplete": "<em><strong>portion size estimation</em></strong> of foods in the <em><strong>{object}</strong></em> is complete",
+        "complete": "<em><strong>associated food prompts</em></strong> in the <em><strong>{object}</strong></em> are complete"
+      },
+      "foodCompletion": {
+        "freeEntryComplete": "<em><strong>free text entry</em></strong> for the <em><strong>{object}</strong></em> is complete",
+        "searchComplete": "<em><strong>identification</em></strong> of the <em><strong>{object}</strong></em> is complete",
+        "portionSizeComplete": "<em><strong>portion size estimation</em></strong> for the <em><strong>{object}</strong></em> is complete",
+        "complete": "<em><strong>associated food prompts</em></strong> for the <em><strong>{object}</strong></em> are complete"
+      },
+      "externalSource": "<em><strong>External source ({provider})</strong></em> &nbsp;for&nbsp; <em><strong>{object}</strong></em> &nbsp;{value}&nbsp; <em><strong>{state}</strong></em>",
+      "flag": {
+        "set": "flag <em><strong>{id}</strong></em> set in <em><strong>{object}</strong></em>",
+        "notSet": "flag <em><strong>{id}</strong></em> not set in <em><strong>{object}</strong></em>"
+      },
+      "tag": {
+        "present": "<em><strong>{object}</strong></em> is tagged with <em><strong>{id}</strong></em>",
+        "absent": "<em><strong>{object}</strong></em> is <strong>NOT</strong> tagged with <em><strong>{id}</strong></em>"
+      },
+      "promptAnswer": "<em><strong>{property} ({promptId})</strong></em> for <em><strong>{object}</strong></em>",
+      "userField": "<em><strong>{property} ({field})</strong></em> for <em><strong>{object}</strong></em>",
+      "notRequired": "<strong>OR</strong> not set"
+    },
+    "promptAnswer": {
+      "promptId": "Prompt ID",
+      "required": "Prompt answer is required (uncheck if this prompt should trigger if the answer is not known)"
+    },
+    "userField": {
+      "field": "Field"
+    },
+    "ops": {
+      "_": "Opération",
+      "eq": "égal",
+      "setEq": "same set of values",
+      "ne": "différent",
+      "in": "est inclus dans",
+      "notIn": "n'est pas inclus dans",
+      "gte": "plus grand que ou égal à",
+      "gt": "plus grand que",
+      "lte": "moins que ou égal à",
+      "lt": "moins que"
+    },
+    "value": "Condition sur la valeur",
+    "showIf": "Montrer l'invite si: ",
+    "showIfTrue": "Show if true",
+    "showIfSet": "Show if set",
+    "orPrevious": "Or previous",
+    "is": "is",
+    "isNot": "is not"
+  },
+  "data-export": {
+    "_": "Export de données",
+    "tab": "Export de données",
+    "title": "Champs de l'export de données",
+    "current": "Champs actuels d'export",
+    "available": "Champs disponibles d'export",
+    "add": "Add section",
+    "edit": "Modifier les champs",
+    "remove": "Remove section",
+    "fields": {
+      "_": "Modifier le libellé du champ",
+      "id": "Identifiant du champ",
+      "label": "Libellé du champ",
+      "custom": "Add custom"
+    },
+    "sections": {
+      "_": "Sections d'export de données",
+      "user": "Champ d'enregistrement de l'utilisateur",
+      "userCustom": "Champs de personnalisation de l'utilisateur",
+      "survey": "Champs d'enregistrement de l'enquête",
+      "submission": "Champs de soumission",
+      "submissionCustom": "Champs de personnalisation de la soumission",
+      "meal": "Champs d'enregistrement du repas",
+      "mealCustom": "Champs de personnalisation du repas",
+      "food": "Champs d'enregistrement de l'aliment",
+      "foodCustom": "Champs de personnalisation de l'aliment",
+      "foodFields": "Champs de composition de l'aliment",
+      "foodNutrients": "Champs de nutriments de l'aliment",
+      "portionSizes": "Champs de taille de portion",
+      "externalSources": "External source fields"
+    }
+  },
+  "i18n": {
+    "_": "Traduction de l'invite",
+    "title": "Traductions de l'invite",
+    "core": "Traductions par défaut pour le champ '{key}'",
+    "custom": "Modifier les traductions pour le champ '{key}'",
+    "init": "Réinitialiser le champ de traduction",
+    "none": "Pas de traduction"
+  },
+  "overrides": {
+    "_": "IDéroger à la configuration",
+    "title": "Scheme overrides",
+    "subtitle": "Override parts of the survey scheme",
+    "meals": {
+      "title": "Ignorer la liste des repas de la configuration",
+      "subtitle": "Ignorer la liste des repas de la configuration. Si laissé vide, la liste de la configuration sera utilisée. Si n'importe quel élément est ajouté, la liste complète sera utilisée."
+    },
+    "prompts": {
+      "title": "Déroger à certaines invites de la configuration",
+      "subtitle": "Déroger à certaines invites spécifiques. Les changements seront fusionnés par identifiant d'invite."
+    },
+    "settings": {
+      "title": "Scheme settings overrides",
+      "subtitle": "Override specific scheme setting."
+    }
+  },
+  "prompts": {
+    "_": "Invite de la configuration",
+    "tab": "Invites",
+    "title": "Invites de la configuration",
+    "create": "Nouvelle invite",
+    "edit": "Modifier l'invite",
+    "copy": "Copier l'invite",
+    "move": "Déplacer l'invite",
+    "remove": "Enlever l'invite",
+    "section": "Section des invites",
+    "preMeals": {
+      "title": "Invites pré-rappel",
+      "subtitle": "Invites générales affichées avant le rappel alimentaire, incluant des invites personnelles et les consignes initiales."
+    },
+    "postMeals": {
+      "title": "Invites post-rappel",
+      "subtitle": "Invites générales affichées après le rappel alimentaire."
+    },
+    "submission": {
+      "title": "Invites de soumissions",
+      "subtitle": "Dernières invites avant la soumission."
+    },
+    "preFoods": {
+      "title": "Invites de repas pré-aliments",
+      "subtitle": "Invites au sujet des repas affichées avant que les aliments ne soient renseignés, comme l'heure du repas."
+    },
+    "foods": {
+      "title": "Invites d'aliments",
+      "subtitle": "Invites portant sur les aliments, incluant la recherche dans la base de données alimentaire et la quantification."
+    },
+    "postFoods": {
+      "title": "Invites de repas post-aliments",
+      "subtitle": "Invites au sujet des repas affichées après que l'étape de quantification soit complétée pour tous les aliments du repas."
+    },
+    "foodsDeferred": {
+      "title": "Questions différées sur les aliments",
+      "subtitle": "Questions supplémentaires posées sur les aliments après que les questions après l'aliment aient été répondues."
+    },
+    "internal": {
+      "_": "Identifiants internes",
+      "id": {
+        "_": "Identitifiant de l'invite",
+        "hint": "Identifiant unique interne, utilisé par ex. dans les exports de données en tant que nom de colonne"
+      },
+      "name": {
+        "_": "Nom de l'invite",
+        "hint": "Nom interne descriptif pour faciliter la compréhension "
+      },
+      "group": {
+        "_": "Prompt group",
+        "hint": "Group ID to collate prompts together"
+      }
+    },
+    "type": "Type d'invite",
+    "component": "Contenu de l'invite",
+    "name": {
+      "_": "Nom de l'invite",
+      "hint": "Nom court de l'invite (par ex. pour les miettes de pain)",
+      "required": "Le nom de l'invite doit être renseigné."
+    },
+    "text": {
+      "_": "Texte de l'invite",
+      "hint": "Texte principal de l'invite",
+      "required": "Le texte de l'invite doit être renseigné."
+    },
+    "description": {
+      "_": "Description de l'invite",
+      "hint": "Informations additionnelles sur l'invite",
+      "required": "La description de l'invite doit être renseignée."
+    },
+    "custom": {
+      "_": "Personnalisation",
+      "noPrompts": "Pas d'invites de personnalisation disponibles pour cette section"
+    },
+    "standard": {
+      "_": "Standard",
+      "noPrompts": "Pas d'invites standards disponibles pour cette section"
+    },
+    "portion-size": {
+      "_": "Taille de portion",
+      "noPrompts": "Pas d'invites de taille de portion disponibles pour cette section"
+    },
+    "badges": "Montrer les badges de quantité",
+    "barcodes": {
+      "_": "Barcode scanner",
+      "title": "Barcode scanner options",
+      "providers": {
+        "_": "Provider",
+        "title": "Providers",
+        "none": "None",
+        "quagga": "Quagga2",
+        "strich": "Strich"
+      },
+      "readers": {
+        "_": "Reader",
+        "title": "Readers"
+      },
+      "feedback": {
+        "_": "Feedback",
+        "audio": "Audio",
+        "vibration": "Vibration"
+      }
+    },
+    "externalSources": {
+      "_": "External source",
+      "title": "External source settings",
+      "sources": {
+        "_": "Source",
+        "title": "Sources",
+        "open-food-facts": "Open Food Facts"
+      },
+      "states": {
+        "_": "State",
+        "title": "States",
+        "false": "Not present",
+        "true": "Present (@:survey-schemes.prompts.externalSources.states.selected or @:survey-schemes.prompts.externalSources.states.missing)",
+        "selected": "Selected",
+        "missing": "Missing"
+      },
+      "countries": {
+        "_": "Country",
+        "title": "Countries",
+        "world": "World",
+        "uk": "United Kingdom",
+        "fr": "France"
+      }
+    },
+    "foodBrowser": {
+      "_": "Food browser settings",
+      "categoriesFirst": {
+        "_": "Show categories first in the list",
+        "browse": "Food browse list",
+        "search": "Food search list"
+      }
+    },
+    "imageMap": {
+      "_": "Paramètres des photos à curseur",
+      "labels": {
+        "_": "Montrer les libellés",
+        "true": "Always show labels",
+        "false": "Never show labels",
+        "null": "Portion size method setting"
+      },
+      "pinchZoom": "Montrer PinchZoom pour mobile UI"
+    },
+    "multiple": "Autoriser de spécifier plusieurs éléments",
+    "label": "Libellé de la liste d'options",
+    "leftovers": "Autoriser les restes",
+    "linkedQuantity": {
+      "title": "Linked quantity settings",
+      "subtitle": "Allows to trigger quantity prompt for linked parent food",
+      "auto": "Automatically apply linked quantity",
+      "parent": "Parent categories to link",
+      "source": "Source categories to trigger"
+    },
+    "other": "Permettre de personnaliser une autre option",
+    "orientation": {
+      "_": "Orientation",
+      "column": "Colonne",
+      "row": "Ligne"
+    },
+    "carousel": {
+      "_": "Carousel",
+      "title": "Carousel settings",
+      "required": "Carousel is required to be finished",
+      "slides": {
+        "_": "Slide",
+        "title": "Carousel slides",
+        "add": "Add slide",
+        "edit": "Edit slide",
+        "remove": "Remove slide",
+        "text": "Text",
+        "image": "Image"
+      }
+    },
+    "counter": {
+      "_": "Counter",
+      "title": "Counter settings",
+      "current": "Current value",
+      "min": "Minimum value",
+      "max": "Maximum value",
+      "confirm": "Require confirmation",
+      "fraction": "Use fractions",
+      "whole": "Use whole numbers"
+    },
+    "slider": {
+      "_": "Curseur",
+      "title": "Paramètres du curseur",
+      "current": {
+        "label": "Current label",
+        "value": "Current value",
+        "size": "Label size"
+      },
+      "min": {
+        "label": "Minimum label",
+        "value": "Minimum value"
+      },
+      "max": {
+        "label": "Maximum label",
+        "value": "Maximum value"
+      },
+      "confirm": "Require confirmation",
+      "step": "Incrémentation"
+    },
+    "timePicker": {
+      "_": "Time picker",
+      "title": "Time picker options",
+      "allowedMinutes": {
+        "_": "Minutes autorisées",
+        "item": "Toutes les {item} minutes"
+      },
+      "amPmToggle": "AM/PM toggle",
+      "format": {
+        "_": "Format de l'heure",
+        "ampm": "AM/PM",
+        "24hr": "24-heures"
+      },
+      "ui": {
+        "_": "Time picker UI",
+        "digital": "Digital Picker",
+        "md-clock": "Material Design Clock"
+      }
+    },
+    "validation": {
+      "required": "L'invite doit être remplie",
+      "message": "Message d'erreur à afficher",
+      "limits": {
+        "_": "Answer limits",
+        "min": "Minimum number of answers",
+        "max": "Maximum number of answers"
+      }
+    },
+    "video": {
+      "_": "Video",
+      "youtube": {
+        "_": "Youtube video",
+        "videoId": "Youtube video ID",
+        "height": "Video height",
+        "width": "Video width",
+        "autoContinue": "Continue on video end",
+        "autoplay": "Autoplay video",
+        "required": "Video is required to be played"
+      }
+    },
+    "templates": {
+      "_": "Modèle d'invite",
+      "title": "Modèles d'invite",
+      "add": "Charger à partir du modèle",
+      "alreadyExists": "L'invite avec l'identifiant '{promptId}' existe déjà dans la configuration",
+      "none": "Aucun modèle d'invite trouvé",
+      "saveAs": {
+        "_": "Sauvegarder en tant que modèle",
+        "title": "Sauvegarder l'invite en tant que modèle"
+      }
+    },
+    "addon-foods-prompt": {
+      "title": "Add-on foods",
+      "subtitle": "Suggest foods typically consumed with this food",
+      "add": "Add add-on",
+      "remove": "Remove add-on",
+      "name": "Add-on name",
+      "entity": "Entity",
+      "code": "Code",
+      "filter": "Only ask for certain foods"
+    },
+    "associated-foods-prompt": {
+      "title": "Aliments associés",
+      "subtitle": "Suggérer des aliments souvent consommés ensemble",
+      "multiple": "Permettre la sélection de plusieurs aliments",
+      "skipFollowUpPrompts": "Ignorer les questions de suivi pour les aliments ajoutés"
+    },
+    "general-associated-foods-prompt": {
+      "title": "Aliments associés",
+      "subtitle": "Proposer des aliments classiquement consommés ensemble. Les aliments suggérés sont définis au niveau de cet affichage, et leur pertinence est déterminée par des conditions.",
+      "multiple": "Permettre la sélection de plusieurs aliments",
+      "skipPortionSize": "Passer l'estimation de la taille de portion pour ces aliments",
+      "categoryCode": "Catégorie des aliments associés",
+      "promptText": "Texte affiché",
+      "genericName": "Nom générique pour les aliments associés"
+    },
+    "edit-meal-prompt": {
+      "title": "Liste d'aliments",
+      "subtitle": "Listez ou modifiez des aliments dans ce repas en tant que champ texte libre",
+      "separateDrinks": "Séparez la liste des boissons",
+      "inputAutoFocus": "Automatically set focus to the food entry text field"
+    },
+    "external-source-prompt": {
+      "title": "External source",
+      "subtitle": "Prompt for external source of food matching"
+    },
+    "final-prompt": {
+      "title": "Dernier",
+      "subtitle": "Dernière page avant soumission",
+      "rating": {
+        "_": "Enable survey rating collection",
+        "title": "Survey rating"
+      }
+    },
+    "food-selection-prompt": {
+      "title": "Food selection",
+      "subtitle": "Select foods from a meal using a checkbox list",
+      "filter": "Only ask for certain foods",
+      "useFlag": "Set a flag on selected foods instead of a custom prompt answer",
+      "flag": "Flag"
+    },
+    "food-search-prompt": {
+      "title": "Recherche dans la base de données alimentaire",
+      "subtitle": "Choisissez un aliment dans la base de données qui correspond au mieux à la description",
+      "allowBrowsing": "Permettre aux répondants de chercher leur aliment en naviguant librement dans les catégories alimentaires",
+      "dualLanguage": "Afficher des noms d'aliments supplémentaires dans une autre langue",
+      "allowThumbnails": "Show food thumbnail images if available",
+      "enableGrid": "Allow grid layout",
+      "gridThreshold": "Use grid layout if at least {percent}% of foods have thumbnails"
+    },
+    "meal-add-prompt": {
+      "title": "Ajouter un repas",
+      "subtitle": "Ajouter un nouveau repas à la liste des repas",
+      "custom": "Autoriser la personnalisation des noms de repas",
+      "unique": "Allow only unique meal names"
+    },
+    "meal-duration-prompt": {
+      "title": "Durée du repas",
+      "subtitle": "Demander la durée du repas"
+    },
+    "meal-gap-prompt": {
+      "title": "Intervalle entre deux repas",
+      "subtitle": "Vérifier le temps entre deux repas",
+      "gap": "Temps entre deux repas (minutes)",
+      "startTime": "Heure de début de la journée",
+      "endTime": "Heure de fin de la journée"
+    },
+    "meal-time-prompt": {
+      "title": "Heure du repas",
+      "subtitle": "Confirmer l'heure du repas ou enlever le repas"
+    },
+    "ready-meal-prompt": {
+      "title": "Repas tout-prêt",
+      "subtitle": "Demander pour les repas tout-prêts"
+    },
+    "recall-date-prompt": {
+      "title": "Recall date",
+      "subtitle": "Ask to nominate recall date",
+      "current": "Current date offset",
+      "min": "Number of days before today to allow",
+      "max": "Number of days after today to allow"
+    },
+    "redirect-prompt": {
+      "title": "Rediriger",
+      "subtitle": "Dernière page pour l'utilisateur redirigeant sur le site externe",
+      "rating": {
+        "_": "Enable survey rating collection",
+        "title": "Survey rating"
+      },
+      "url": {
+        "_": "URL de base",
+        "title": "Options d'URL",
+        "subtitle": "Utilisez '{identifier}' pour indiquer l'endroit où l'identifiant de l'utlisateur devrait être inséré.",
+        "hint": "https://example.com/?arg={identifier}"
+      },
+      "identifier": {
+        "_": "Identifiant de l'utilisateur à intégrer à l'URL",
+        "subtitle": "Spécifiez quel identifiant intégrer à l'URL de redirection",
+        "hint": "Une valeur personnalisée sera cherchée dans 'champs personnalisés de l'utilisateur'",
+        "options": {
+          "userId": "Identifiant de l'utilisateur",
+          "username": "Nom d'utilisateur",
+          "urlAuthToken": "Jeton d'authentification"
+        }
+      },
+      "target": {
+        "_": "Target",
+        "subtitle": "Choose where to open the URL",
+        "_self": "Open in the same window",
+        "_blank": "Open in a new window"
+      },
+      "timer": {
+        "_": "Nombre de secondes avant d'être redirigé",
+        "title": "Options de minuteur"
+      }
+    },
+    "review-confirm-prompt": {
+      "title": "Relire et confirmer",
+      "subtitle": "Relire et confirmer l'avancement du rappel"
+    },
+    "same-as-before-prompt": {
+      "title": "Comme précédemment",
+      "subtitle": "Demander si l'aliment était tel que précédemment"
+    },
+    "split-food-prompt": {
+      "title": "Séparer l'aliment",
+      "subtitle": "Demander la description de la séparation d'aliments"
+    },
+    "submit-prompt": {
+      "title": "Soumettre",
+      "subtitle": "Confirmer et soumettre le rappel",
+      "review": {
+        "title": "Options de dernière relecture",
+        "subtitle": "Choisissez les options que vous voulez voir apparaître pour la dernière relecture.",
+        "false": "Pas de relecture",
+        "scroll": "Scroller jusqu'en bas pour passer la relecture",
+        "checkbox": "Cocher une case pour passer la relecture",
+        "onecheckbox": "Tick one survey check to pass review"
+      }
+    },
+    "info-prompt": {
+      "title": "Information",
+      "subtitle": "Afficher un message ou des consignes et demander confirmation"
+    },
+    "no-more-information-prompt": {
+      "title": "Plus d'informations",
+      "subtitle": "Afficher un message stipulant que plus aucune information n'est requise pour la sélection actuelle"
+    },
+    "date-picker-prompt": {
+      "title": "Date",
+      "subtitle": "Demander de choisir une date",
+      "current": "Current date offset",
+      "min": "Number of days before today to allow",
+      "max": "Number of days after today to allow"
+    },
+    "time-picker-prompt": {
+      "title": "Heure",
+      "subtitle": "Demander de choisir une heure"
+    },
+    "checkbox-list-prompt": {
+      "title": "Choix multiple",
+      "subtitle": "Demander de choisir n'importe quel nombre d'éléments d'une liste"
+    },
+    "radio-list-prompt": {
+      "title": "Choix unique",
+      "subtitle": "Demander de choisir un élément d'une liste"
+    },
+    "select-prompt": {
+      "title": "Select",
+      "subtitle": "Ask to choose value from select box"
+    },
+    "slider-prompt": {
+      "title": "Slider",
+      "subtitle": "Ask to choose value on slider"
+    },
+    "textarea-prompt": {
+      "title": "Texte libre",
+      "subtitle": "Demander d'écrire dans un champ de texte libre"
+    },
+    "yes-no-prompt": {
+      "title": "Choix OUI/NON",
+      "subtitle": "Demander de choisir oui ou non",
+      "useFlag": "Set a flag instead of custom prompt answer",
+      "flag": "Flag"
+    },
+    "aggregate-choice-prompt": {
+      "title": "Question agregée sur plusieurs aliments",
+      "subtitle": "Demander de choisir une option pour chaque aliment déclaré sur un seul écran",
+      "filter": "Only ask for certain foods"
+    },
+    "as-served-prompt": {
+      "title": "Photo de portions",
+      "subtitle": "Choisir la méthode \"as served\" pour estimer la taille de la portion"
+    },
+    "cereal-prompt": {
+      "title": "Céréales",
+      "subtitle": "Choisir la méthode \"cereal\"  pour estimer la taille de la portion"
+    },
+    "direct-weight-prompt": {
+      "title": "Poids mesuré",
+      "subtitle": "Poids mesuré"
+    },
+    "drink-scale-prompt": {
+      "title": "Quantification dans le verre",
+      "subtitle": "Choisir la méthode \"drink scale\" pour estimer la quantité de liquide consommmée"
+    },
+    "guide-image-prompt": {
+      "title": "Photo étalon",
+      "subtitle": "Choisir la méthode \"guide image\" pour estimer la taille de la portion"
+    },
+    "milk-in-a-hot-drink-prompt": {
+      "title": "Lait dans une boisson chaude",
+      "subtitle": "Choisir la méthode \"milk in a hot drink\" pour estimer la quantité de lait"
+    },
+    "milk-on-cereal-prompt": {
+      "title": "Lait sur des céréales",
+      "subtitle": "Choisir la méthode \"milk on cereal\" pour estimer la taille de la portion"
+    },
+    "missing-food-prompt": {
+      "title": "Aliment manquant",
+      "subtitle": "Collecter des informations sur les aliments manquants"
+    },
+    "pizza-prompt": {
+      "title": "Pizza",
+      "subtitle": "Choisir la méthode \"pizza\" pour estimer la taille de la portion"
+    },
+    "pizza-v2-prompt": {
+      "title": "Pizza V2",
+      "subtitle": "Use the \"pizza v2\" method to estimate the portion size"
+    },
+    "parent-food-portion-prompt": {
+      "title": "Portion d'aliment parent",
+      "subtitle": "Choisir la méthode\"portion of parent food\"  pour estimer la taille de la portion",
+      "portions": "Liste des portions de la catégorie"
+    },
+    "portion-size-option-prompt": {
+      "title": "Méthode d'estimation de la taille de la portion",
+      "subtitle": "Choisir quelle méthode de quantification sélectionner au cas où plus d'une soit disponible pour l'aliment"
+    },
+    "recipe-builder-prompt": {
+      "title": "Construire son propre plat",
+      "subtitle": "Construire son propre plat à partir des ingrédients"
+    },
+    "standard-portion-prompt": {
+      "title": "Portion standard",
+      "subtitle": "Choisir la méthode \"standard portion\" pour estimer la taille de la portion"
+    },
+    "unknown-prompt": {
+      "title": "Unknown",
+      "subtitle": "Unknown portion size"
+    }
+  },
+  "theme": {
+    "colors": {
+      "_": "Couleur",
+      "title": "Couleurs"
+    },
+    "layouts": {
+      "_": "Mise en page",
+      "title": "Mises en pages",
+      "desktop": "Bureau",
+      "mobile": "Mobile"
+    },
+    "variants": {
+      "_": "Autre",
+      "title": "Autres",
+      "elevated": "Elevé",
+      "flat": "Flat",
+      "outlined": "Esquissé",
+      "plain": "Plain",
+      "tonal": "Tonal",
+      "text": "Texte"
+    }
+  }
+}

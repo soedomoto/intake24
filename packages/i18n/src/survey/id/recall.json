@@ -1,0 +1,125 @@
+{
+  "_": "Recall",
+  "info": "Informasi Recall",
+  "none": "Tidak ada recall saat ini.",
+  "startedAt": "Recall dimulai pada: {startedAt}.",
+  "finishedAt": "Recall selesai pada: {finishedAt}.",
+  "submittedAt": "Dikirim pada",
+  "limitReached": {
+    "daily": "Anda telah mencapai batas recall harian.",
+    "total": "Anda telah mencapai batas recall keseluruhan."
+  },
+  "survey": "Studi: {name}",
+  "submissions": {
+    "_": "Recall hari",
+    "title": "Recall hari",
+    "all": "Semua",
+    "past": "Recall sebelumnya",
+    "none": "Anda belum memiliki recall masa lalu.",
+    "count": "Jumlah recall: {count}"
+  },
+  "start": {
+    "_": "Mulai",
+    "another": "Mulai yang lain"
+  },
+  "continue": "Lanjutkan",
+  "abort": {
+    "_": "Batalkan",
+    "label": "Batalkan recall",
+    "confirm": "Batalkan recall saat ini?"
+  },
+  "surveyInfo": {
+    "recall": "Recall: {number}"
+  },
+  "menu": {
+    "title": "Asupan makanan dan minuman Anda",
+    "mealSuggested": "Makanan ini disarankan oleh sistem tetapi Anda belum mengonfirmasi bahwa Anda telah mengonsumsinya",
+    "food": {
+      "delete": "Hapus makanan",
+      "edit": "Edit makanan",
+      "encoded": "Makanan ini telah sesuai dengan makanan dalam database kami.",
+      "missing": "Makanan ini telah ditandai sebagai hilang dalam database kami.",
+      "notMatched": "Makanan ini belum sesuai dengan makanan dalam database kami.",
+      "portionSizeComplete": "Estimasi ukuran porsi untuk makanan ini telah selesai.",
+      "portionSizeIncomplete": "Ukuran porsi untuk makanan ini belum diketahui.",
+      "missingInfoComplete": "Informasi yang hilang untuk makanan ini sudah lengkap.",
+      "missingInfoIncomplete": "Informasi yang hilang untuk makanan ini belum diketahui.",
+      "deleteConfirm": "Apakah Anda ingin menghapus {item}?",
+      "change": "Ganti makanan",
+      "free-text": {
+        "_": "Makanan ini belum dipasangkan dengan makanan di basis data kami.",
+        "incomplete": "Ukuran porsi untuk makanan ini belum diketahui.",
+        "edit": "Ubah pencarian"
+      },
+      "encoded-food": {
+        "_": "Makanan ini telah dipasangkan dengan makanan di basis data kami.",
+        "complete": "Perkiraan porsi untuk makanan ini sudah lengkap.",
+        "incomplete": "Ukuran porsi untuk makanan ini belum diketahui.",
+        "edit": "Ubah ukuran porsi"
+      },
+      "missing-food": {
+        "_": "Makanan ini ditandai sebagai hilang dalam basis data kami.",
+        "complete": "Informasi tambahan untuk makanan ini sudah lengkap.",
+        "incomplete": "Informasi tambahan untuk makanan ini masih belum tersedia.",
+        "edit": "Ubah detail makanan yang hilang"
+      },
+      "recipe-builder": {
+        "_": "Makanan ini dipasangkan dengan resep di basis data kami.",
+        "complete": "Langkah-langkah resep untuk makanan ini sudah lengkap.",
+        "incomplete": "Langkah-langkah resep untuk makanan ini masih belum lengkap.",
+        "edit": "Ubah bahan"
+      }
+    },
+    "meal": {
+      "add": "Tambah hidangan",
+      "delete": "Hapus hidangan",
+      "editFoods": "Ubah/tambah hidangan",
+      "editTime": "Ubah waktu",
+      "deleteConfirm": "Anda akan menghapus seluruh isian untuk {item}."
+    },
+    "confirmDelete": "Apakah Anda ingin menghapus {item}?"
+  },
+  "contextMenu": {
+    "close": "Tutup",
+    "select": "Lanjutkan dengan {name}",
+    "editMeal": "Ubah makanan",
+    "delete": "Hapus {name}",
+    "confirmDeletion": "Apakah Anda yakin ingin menghapus '{name}'?",
+    "confirm": "Konfirmasi {name}",
+    "changeTime": "Ubah waktu"
+  },
+  "actions": {
+    "feedback": "Buka umpan balik",
+    "next": "Lanjutkan",
+    "submit": "Kirim recall",
+    "addMeal": "Tambahkan hidangan",
+    "deleteFood": "Hapus makanan",
+    "deleteMeal": "Hapus hidangan",
+    "editFood": "Ubah makanan",
+    "editMeal": "Tambahkan hidangan",
+    "mealTime": "Ubah waktu makan",
+    "nav": {
+      "cancel": "Batal",
+      "confirm": "Konfirmasi",
+      "feedback": "Umpan balik",
+      "next": "Lanjutkan",
+      "redirect": "Lanjutkan",
+      "remove": "Hapus",
+      "review": "Ulasan",
+      "submit": "Kirim",
+      "addMeal": "Tambahkan hidangan",
+      "deleteFood": "Hapus makanan",
+      "deleteMeal": "Hapus hidangan",
+      "editFood": "Ubah makanan",
+      "editMeal": "Tambahkan hidangan",
+      "mealTime": "Waktu makan"
+    }
+  },
+  "rating": {
+    "_": "Nilai pengalaman Anda",
+    "title": "Bagaimana penilaian Anda terhadap recall ini?",
+    "comment": "Ceritakan lebih lanjut tentang alasan penilaian yang Anda berikan.",
+    "send": "Kirim umpan balik",
+    "sent": "Terima kasih, umpan balik Anda telah dikirim!"
+  }
+}

@@ -1,0 +1,60 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.DS_Store
+dev-dist
+dist
+dist-ssr
+coverage
+tmp
+*.local
+
+# Editor directories and files
+**/.vscode
+!.vscode/extensions.json
+.idea
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local env files
+.env*
+!.env-template
+!deployment/instances/**/.env
+
+# Allow only pnpm lock file
+package-lock.json
+yarn.lock
+
+# Exclude generated files
+!apps/**/components.d.ts
+apps/survey/components.d.ts
+apps/admin/components.d.ts
+
+**/.serena/**
+**/.claude/**
+
+apps/docs/admin/**
+
+
+# Data files - CSV datasets and reports
+# **/japan-food-list*.csv
+**/DCDforJapan*.csv
+
+packages/excel-reader/**
+reports/*
+!reports/japan/
+!reports/japan/dcd/**
+!reports/japan/food-list/**
+
+

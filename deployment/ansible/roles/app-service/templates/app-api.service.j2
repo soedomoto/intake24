@@ -1,0 +1,22 @@
+[Unit]
+Description=Intake24 API Server (PM2)
+After=network.target
+
+[Service]
+Type=forking
+User={{ env.user }}
+Group={{ env.group }}
+LimitNOFILE=infinity
+LimitNPROC=infinity
+LimitCORE=infinity
+Environment=PM2_HOME=/home/{{ env.user }}/.pm2
+PIDFile=/home/{{ env.user }}/.pm2/pm2.pid
+WorkingDirectory={{ env.directory }}/apps/api
+Restart=on-failure
+
+ExecStart=/usr/lib/node_modules/pm2/bin/pm2 resurrect
+ExecReload=/usr/lib/node_modules/pm2/bin/pm2 reload all
+ExecStop=/usr/lib/node_modules/pm2/bin/pm2 kill
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,99 @@
+{
+  "git": {
+    "repository": "https://github.com/MRC-Epid-it24/intake24.git",
+    "branch": "master"
+  },
+  "env": {
+    "directory": "/opt/intake24",
+    "user": "intake24",
+    "group": "intake24",
+    "prefix": "intake24"
+  },
+  "slack": {
+    "token": "token",
+    "channel": "channel"
+  },
+  "apps": {
+    "api": {
+      "path": "apps/api",
+      "env_file": "../instances/{{ instance }}/app-api/.env",
+      "pm2_file": "../instances/{{ instance }}/app-api/pm2.js",
+      "migrations": {
+        "foods": true,
+        "system": true
+      },
+      "service": {
+        "deploy": true,
+        "template": "app-api",
+        "name": "api"
+      },
+      "site": {
+        "name": "api",
+        "config_file": "../instances/{{ instance }}/app-api/nginx-site",
+        "includes_dir": "../instances/{{ instance }}/nginx/includes",
+        "ssl": {
+          "enabled": false,
+          "public_cert": "../instances/{{ instance }}/certs/example.com.pem",
+          "private_key": "../instances/{{ instance }}/certs/example.com.key"
+        }
+      }
+    },
+    "portal": {
+      "path": "apps/portal",
+      "env_file": "../instances/{{ instance }}/app-portal/.env",
+      "service": {
+        "deploy": true,
+        "template": "app-portal",
+        "name": "portal"
+      },
+      "site": {
+        "name": "portal",
+        "config_file": "../instances/{{ instance }}/app-portal/nginx-site",
+        "includes_dir": "../instances/{{ instance }}/nginx/includes",
+        "ssl": {
+          "enabled": false,
+          "public_cert": "../instances/{{ instance }}/certs/example.com.pem",
+          "private_key": "../instances/{{ instance }}/certs/example.com.key"
+        }
+      }
+    },
+    "admin": {
+      "path": "apps/admin",
+      "env_file": "../instances/{{ instance }}/app-admin/.env",
+      "service": {
+        "deploy": false,
+        "template": "app-admin",
+        "name": "admin"
+      },
+      "site": {
+        "name": "admin",
+        "config_file": "../instances/{{ instance }}/app-admin/nginx-site",
+        "includes_dir": "../instances/{{ instance }}/nginx/includes",
+        "ssl": {
+          "enabled": false,
+          "public_cert": "../instances/{{ instance }}/certs/example.com.pem",
+          "private_key": "../instances/{{ instance }}/certs/example.com.key"
+        }
+      }
+    },
+    "survey": {
+      "path": "apps/survey",
+      "env_file": "../instances/{{ instance }}/app-survey/.env",
+      "service": {
+        "deploy": false,
+        "template": "app-survey",
+        "name": "survey"
+      },
+      "site": {
+        "name": "survey",
+        "config_file": "../instances/{{ instance }}/app-survey/nginx-site",
+        "includes_dir": "../instances/{{ instance }}/nginx/includes",
+        "ssl": {
+          "enabled": false,
+          "public_cert": "../instances/{{ instance }}/certs/example.com.pem",
+          "private_key": "../instances/{{ instance }}/certs/example.com.key"
+        }
+      }
+    }
+  }
+}

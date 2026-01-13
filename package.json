@@ -1,0 +1,80 @@
+{
+  "name": "intake24",
+  "type": "module",
+  "version": "2025.2",
+  "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "description": "Dietary recall system",
+  "author": "",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.intake24.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MRC-Epid-it24/intake24.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MRC-Epid-it24/intake24/issues"
+  },
+  "keywords": [
+    "Intake24",
+    "Dietary recall system"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "prepare": "pnpm simple-git-hooks",
+    "clean": "rimraf --glob **/coverage **/dist **/node_modules",
+    "build": "pnpm --filter ./apps/** build",
+    "db:migrate": "pnpm db:foods:migrate && pnpm db:system:migrate",
+    "db:foods:migrate": "pnpm --filter @intake24/db db:foods:migrate",
+    "db:foods:migrate:undo": "pnpm --filter @intake24/db db:foods:migrate:undo",
+    "db:system:migrate": "pnpm --filter @intake24/db db:system:migrate",
+    "db:system:migrate:undo": "pnpm --filter @intake24/db db:system:migrate:undo",
+    "cli": "pnpm --filter @intake24/cli cli",
+    "i18n:sync": "pnpm --filter @intake24/i18n i18n:sync",
+    "changelog": "conventional-changelog -p angular",
+    "release": "pnpm tsx scripts/release.ts",
+    "lint": "eslint . --fix",
+    "test": "pnpm test:unit && test:integration",
+    "test:unit": "pnpm test:unit:apps && pnpm test:unit:pkgs",
+    "test:unit:apps": "pnpm --filter \"./apps/api\" test:unit",
+    "test:unit:pkgs": "pnpm --filter \"./packages/{common,common-backend,i18n}\" test:unit",
+    "test:unit:coverage": "pnpm --filter * test:unit:coverage",
+    "test:integration": "pnpm --filter ./apps/{api,portal} test:integration",
+    "test:integration:coverage": "pnpm --filter * test:integration:coverage"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "openai": "^5.12.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^4.13.2",
+    "@aws-sdk/client-sagemaker-runtime": "^3.917.0",
+    "@types/node": "^22.15.29",
+    "@types/prompts": "^2.4.9",
+    "axios": "^1.11.0",
+    "calver": "^24.1.0",
+    "conventional-changelog-cli": "^5.0.0",
+    "eslint": "^9.28.0",
+    "eslint-plugin-format": "^1.0.1",
+    "eslint-plugin-vue": "^10.1.0",
+    "execa": "^9.6.0",
+    "lint-staged": "^16.1.0",
+    "pg": "^8.16.3",
+    "picocolors": "^1.1.1",
+    "prompts": "^2.4.2",
+    "rimraf": "^6.0.1",
+    "simple-git-hooks": "^2.13.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm lint-staged",
+    "commit-msg": "pnpm tsx scripts/verify-commit.ts $1"
+  },
+  "lint-staged": {
+    "*": "eslint --fix"
+  }
+}

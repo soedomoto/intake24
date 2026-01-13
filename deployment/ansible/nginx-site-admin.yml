@@ -1,0 +1,8 @@
+---
+- hosts: admin
+  remote_user: deploy
+  become: true
+  vars:
+    app: 'admin'
+  roles:
+    - role: nginx-site

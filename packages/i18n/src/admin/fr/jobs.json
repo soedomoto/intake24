@@ -1,0 +1,145 @@
+{
+  "_": "Tâche",
+  "title": "Tâches",
+  "read": "Détails de la tâche",
+  "delete": "Supprimer la tâche",
+  "downloadUrl": "Télechargement de l'URL",
+  "downloadUrlExpiresAt": "Le téléchargement de l'URL expire à",
+  "progress": "Progrès",
+  "successful": "Réussi",
+  "message": "Message",
+  "params": "Paramètres de la tâche",
+  "stackTrace": "Message d'erreur",
+  "repeat": {
+    "_": "Répéter la tâche",
+    "confirm": "Placer la tâche dans la file d'attente",
+    "confirmed": "Job has been pushed to the queue",
+    "override": "Override job parameters"
+  },
+  "types": {
+    "_": "Types de tâches",
+    "CleanRedisStore": {
+      "_": "Nettoyer le magasin Redis",
+      "stores": {
+        "_": "Magasin Redis",
+        "cache": "Cache",
+        "rateLimiter": "Rate limiter",
+        "session": "Session"
+      }
+    },
+    "CleanStorageFiles": {
+      "_": "Nettoyer les fichiers de stockage"
+    },
+    "FeedbackSchemesSync": {
+      "_": "Feedback schemes - Synchronize schemes"
+    },
+    "PurgeExpiredTokens": {
+      "_": "Purge expired access/refresh tokens"
+    },
+    "LanguageTranslationsSync": {
+      "_": "Langue - Synchroniser les traductions"
+    },
+    "LocaleCopy": {
+      "_": "Locale - Copy data",
+      "localeId": "Locale ID",
+      "sourceLocaleId": "Source Locale ID",
+      "subTasks": {
+        "_": "Subtasks",
+        "associatedFoods": "Associated foods",
+        "brands": "Brands",
+        "categories": "Categories",
+        "foods": "Foods",
+        "foodGroups": "Food groups",
+        "recipeFoods": "Recipe foods",
+        "searchPopularity": "Search - popularity",
+        "searchFixedRanking": "Search - fixed ranking",
+        "splitLists": "Split lists",
+        "splitWords": "Split words",
+        "synonymSets": "Synonym sets"
+      }
+    },
+    "LocaleFoodNutrientMapping": {
+      "_": "Régional - Exporter le mapping des nutriments",
+      "localeId": "Identifiant régional"
+    },
+    "LocaleFoodRankingUpload": {
+      "_": "Régional - téléchargement du CSV de classement d'aliments",
+      "file": "fichier CSV",
+      "targetAlgorithm": "Sorting algorithm type to update",
+      "warningTitle": "Warning: risk of data loss. Proceed with caution.",
+      "warningP1": "The food frequency data is automatically updated by the system as new recalls are received.",
+      "warningP2": "Uploading frequency data from a CSV file will override existing records in the database, potentially leading to data loss.",
+      "warningP3": "This feature is intended only for initialising new locales or fixing issues with existing frequency data.",
+      "warningP4": "Double-check that you are in the correct locale before uploading the data."
+    },
+    "LocaleFoods": {
+      "_": "Régional - Exporter les aliments",
+      "localeId": "Identifiant régional"
+    },
+    "LocaleIndexBuild": {
+      "_": "Locale - Rebuild Food Indexes for modified locales"
+    },
+    "NutrientTableMappingImport": {
+      "_": "Tableau des nutriments - Importer le mapping de la BDD nutritionnelle",
+      "file": "fichier CSV"
+    },
+    "NutrientTableDataImport": {
+      "_": "Tableau des nutriments - Importer les données de la BDD nutritionnelle",
+      "file": "fichier CSV"
+    },
+    "PopularitySearchUpdateCounters": {
+      "_": "Chercher - Mettre à jour les compteurs de popularité",
+      "foodCodes": "Codes des aliments"
+    },
+    "ResourceExport": {
+      "_": "Resource - Export data",
+      "resource": "Resource"
+    },
+    "SurveyAuthUrlsExport": {
+      "_": "Enquête - Exporter les URL d'identification",
+      "surveyId": "Identifiant de l'enquête"
+    },
+    "SurveyDataExport": {
+      "_": "Enquête - Soumission de l'export de données",
+      "surveyId": "Identifiant de l'enquête"
+    },
+    "SurveyEventNotification": {
+      "_": "Survey - Event notification"
+    },
+    "SurveyFeedbackNotification": {
+      "_": "Enquête - Envoyer le bilan du répondant",
+      "surveyId": "Survey ID"
+    },
+    "SurveyHelpRequestNotification": {
+      "_": "Enquête - Notification de demande d'assistance ",
+      "surveyId": "Survey ID"
+    },
+    "SurveyNutrientsRecalculation": {
+      "_": "Enquête - Carculer à nouveau les nutriments",
+      "surveyId": "Identifiant de l'enquête"
+    },
+    "SurveyRatingsExport": {
+      "_": "Survey - Ratings export"
+    },
+    "SurveyRespondentsImport": {
+      "_": "Enquête - Importer les répondants",
+      "file": "fichier CSV"
+    },
+    "SurveySchemesSync": {
+      "_": "Enquête - Synchroniser les schémas"
+    },
+    "SurveySessionsExport": {
+      "_": "Survey - Export sessions",
+      "surveyId": "Survey ID"
+    },
+    "SurveySubmission": {
+      "_": "Enquête - Traiter la soumission"
+    },
+    "UserEmailVerificationNotification": {
+      "_": "Utilisateur - Notification de vérification de l'adresse mail"
+    },
+    "UserPasswordResetNotification": {
+      "_": "Utilisateur - Envoyer la réinitialisation du mot de passe"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "_": "Image map",
+  "title": "Image maps",
+  "read": "Image map detail",
+  "create": "Add image map",
+  "edit": "Edit image map",
+  "delete": "Delete image map",
+
+  "id": "Image map ID",
+  "baseImage": "Base image map file",
+  "objects": {
+    "_": "Image map object",
+    "title": "Image map objects",
+    "id": "Object ID",
+    "add": "Add object",
+    "delete": "Delete object",
+    "label": {
+      "_": "Label",
+      "hint": "Use '{'{weight}'}' variable to include object weight."
+    }
+  }
+}

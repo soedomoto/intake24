@@ -1,0 +1,609 @@
+{
+  "checkboxList": {
+    "name": "Liste à choix multiples",
+    "text": "",
+    "description": "",
+    "label": "",
+    "other": "Autre - veuillez préciser",
+    "validation": {
+      "required": "Au moins une des options doit être sélectionnée."
+    }
+  },
+  "datePicker": {
+    "name": "Sélectionner la date",
+    "text": "",
+    "description": "",
+    "validation": {
+      "required": "Ce champ doit être rempli."
+    }
+  },
+  "info": {
+    "name": "Information / confirmation",
+    "text": "",
+    "description": ""
+  },
+  "noMoreInformation": {
+    "name": "Aucune information supplémentaire nécessaire",
+    "text": "",
+    "description": "<p> Nous avons toutes les informations dont nous avons besoin au sujet de <strong>{item}</strong> à l'heure actuelle.</p><p>Pour poursuivre cette enquête, sélectionnez le bouton \"Continuer\" ci-dessous et nous sélectionnerons automatiquement le prochain aliment ou repas pour lequel nous avons encore besoin de précisions.</p><p>Vous pouvez aussi sélectionner un repas ou un aliment sur la gauche si vous souhaitez apporter des précisions sur un élément particulier.</p>"
+  },
+  "select": {
+    "name": "Sélectionnez une valeur dans la liste",
+    "text": "",
+    "description": "",
+    "label": "Option de sélection"
+  },
+  "slider": {
+    "name": "Sélectionnez une valeur sur le curseur",
+    "text": "",
+    "description": ""
+  },
+  "radioList": {
+    "name": "Liste à choix unique",
+    "text": "",
+    "description": "",
+    "label": "",
+    "other": "Autre - veuillez préciser",
+    "validation": {
+      "required": "Au moins une des options doit être sélectionnée."
+    }
+  },
+  "textarea": {
+    "name": "Champ libre",
+    "text": "",
+    "description": "",
+    "label": "Entrez votre réponse dans la zone de texte.",
+    "validation": {
+      "required": "Ce champ doit être rempli."
+    }
+  },
+  "timePicker": {
+    "name": "Sélectionner l'horaire",
+    "text": "",
+    "description": "",
+    "validation": {
+      "required": "Ce champ doit être rempli."
+    },
+    "picker": {
+      "title": "Select time",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "24h": "24-hour",
+      "amPm": "AM / PM",
+      "am": "AM",
+      "pm": "PM"
+    }
+  },
+  "yesNo": {
+    "name": "Confirmation Oui / Non ",
+    "text": "",
+    "description": ""
+  },
+  "addonFoods": {
+    "name": "Ajout de sel",
+    "text": "",
+    "description": "Avez-vous ajouté du sel sur les aliments suivants ?",
+    "food": "Type de sel",
+    "portion": "Type de portion",
+    "quantity": "Quantité consommée",
+    "didNotHave": "Non"
+  },
+  "associatedFoods": {
+    "name": "Aliments associés",
+    "text": "",
+    "description": "",
+    "yes": "Oui, j'en ai consommé.",
+    "yesAnother": "Oui, j'en ai consommé un autre.",
+    "existingFoodHint": "Choisissez 'oui' si vous l'avez déjà saisi.",
+    "no": "Non.",
+    "moreFoodsQuestion": "Est-ce que vous avez consommé un autre aliment de cette catégorie ?",
+    "databaseLookupTitle": "De quoi s'agissait-il ?",
+    "databaseLookupWithExisting": "Sinon, de quoi s'agissait-il ?",
+    "existingFoodsTitle": "S'agissait-il de quelque chose que vous aviez déjà renseigné ?",
+    "select": {
+      "different": "Modifier",
+      "remove": "Supprimer"
+    },
+    "browse": "Parcourir tous les aliments",
+    "search": "Chercher un aliment",
+    "results": "Résultats",
+    "relatedCategories": "Catégories / sous-catégories associées",
+    "showLess": "Afficher moins",
+    "showAll": "Afficher toutes les catégories associées",
+    "root": "toutes les catégories alimentaires",
+    "back": "Retour vers les résultats",
+    "none": "Pas d'aliments correspondants. Essayez de préciser votre recherche.",
+    "refine": "Cette recherche a généré beaucoup de résultats. Essayez d'affiner votre recherche.",
+    "missing": {
+      "label": "Je ne trouve pas mon aliment.",
+      "description": "<p> Essayez de parcourir les catégories alimentaires listées ci-dessus pour trouver votre aliment.</p><p>Si vous ne le trouvez toujours pas, sélectionnez 'Signaler un aliment manquant'.</p>",
+      "report": "Signaler un aliment manquant",
+      "tryAgain": "Ok, laissez-moi réessayer",
+      "placeholder": "Aliment manquant"
+    }
+  },
+  "generalAssociatedFoods": {
+    "name": "Aliments associés",
+    "text": "",
+    "description": "",
+    "yes": "Oui, j'en ai consommé.",
+    "yesAnother": "Oui, j'en ai consommé un autre.",
+    "existingFoodHint": "Choisissez 'oui' si vous l'avez déjà saisi.",
+    "no": "Non.",
+    "moreFoodsQuestion": "Est-ce que vous avez consommé un autre aliment de cette catégorie ?",
+    "databaseLookupTitle": "De quoi s'agissait-il ?",
+    "databaseLookupWithExisting": "Sinon, de quoi s'agissait-il ?",
+    "existingFoodsTitle": "S'agissait-il de quelque chose que vous aviez déjà renseigné ?",
+    "select": {
+      "different": "Modifier",
+      "remove": "Supprimer"
+    },
+    "browse": "Parcourir tous les aliments",
+    "search": "Chercher un aliment",
+    "results": "Résultats",
+    "root": "toutes les catégories alimentaires",
+    "back": "Retour vers les résultats",
+    "none": "Pas d'aliments correspondants. Essayez de préciser votre recherche.",
+    "missing": {
+      "label": "Je ne trouve pas mon aliment.",
+      "description": "<p> Essayez de parcourir les catégories alimentaires listées ci-dessus pour trouver votre aliment.</p><p>Si vous ne le trouvez toujours pas, sélectionnez 'Signaler un aliment manquant'.</p>",
+      "report": "Signaler un aliment manquant",
+      "tryAgain": "Ok, laissez-moi réessayer",
+      "placeholder": "Aliment manquant"
+    }
+  },
+  "editMeal": {
+    "name": "Modifier le repas",
+    "text": "",
+    "description": "<p>Listez tout ce que vous avez consommé pour le <strong>{meal}</strong>.</p><p>Entrez chaque aliment et chaque boisson séparemment.</p><p>Appuyez sur <span class=\"fas fa-turn-down fa-rotate-90 mx-2\"></span> ou sur la touche Entrée pour ajouter chaque aliment et boisson.</p><p><strong>Ne renseignez pas</strong> combien vous avez consommé, mais juste les noms des aliments.</p>",
+    "add": "Ajouter",
+    "drinksOnly": "Boissons",
+    "foods": "Aliments et boissons",
+    "foodsOnly": "Aliments"
+  },
+  "externalSource": {
+    "name": "Source externe",
+    "text": "",
+    "description": "",
+    "search": "Rechercher",
+    "back": "Retour en arrière",
+    "select": "Sélectionner",
+    "missing": "Je n'ai pas trouvé mon produit",
+    "products": {
+      "results": "Produits trouvés : {count}.",
+      "none": "Pas de produits trouvés",
+      "name": "Nom",
+      "code": "Code",
+      "quantity": "Quantité",
+      "packaging": "Emballage"
+    }
+  },
+  "final": {
+    "name": "Dernière page",
+    "text": "",
+    "description": ""
+  },
+  "foodSearch": {
+    "name": "Chercher un aliment",
+    "text": "",
+    "description": "<p>La liste ci-dessous correspond aux aliments de notre base de données qui ressemblent à \"<strong>{food}</strong>\".</p><p>Choisissez l'aliment que vous avez consommé ou celui qui lui ressemble le plus.</p>",
+    "browse": "Parcourir tous les aliments",
+    "search": "Chercher un aliment",
+    "results": "Résultats",
+    "relatedCategories": "Catégories / sous-catégories associées",
+    "showLess": "Afficher moins",
+    "showAll": "Afficher toutes les catégories associées",
+    "root": "toutes les catégories alimentaires",
+    "back": "Retour vers les résultats",
+    "none": "Pas d'aliments correspondants. Essayez de préciser votre recherche.",
+    "refine": "Cette recherche a généré beaucoup de résultats. Essayez d'affiner votre recherche.",
+    "pizza": " ",
+    "rootCategory": "Recherche d'aliments limitée à '{category}'",
+    "rootCategoryToggle": "Limiter la recherche d'aliments à '{category}'",
+    "missing": {
+      "label": "Je ne trouve pas mon aliment.",
+      "description": "<p>Si vous ne trouvez pas votre aliment dans la liste, essayez de reformuler votre description dans la barre de recherche ci-dessus et cliquez sur 'Chercher à nouveau'.</p><p>Ou cliquez 'Parcourir tous les aliments' et explorez les catégories alimentaires.</p><p>Si vous n'arrivez toujours pas à trouver votre aliment, cliquez sur 'Signaler un aliment manquant'.</p>",
+      "report": "Signaler un aliment manquant",
+      "tryAgain": "Ok, laissez-moi réessayer"
+    },
+    "confirmDiscardFood": {
+      "label": "Oui",
+      "messageUnsafe": "<p>Vous avez déjà répondu à des questions sur <strong>\"{discardedFoodName}\"</strong>!</p><p>Si vous le remplacez par <strong>\"{selectedFoodName}\"</strong> maintenant, vous pourriez avoir à répondre à nouveau à ces questions.</p><p>Etes-vous sûr que vous souhaitez remplacer cet aliment ?</p>",
+      "message": "Vous avez déjà répondu à des questions sur \"{discardedFoodName}\"! Si vous le remplacez par \"{selectedFoodName}\" maintenant, vous pourriez avoir à répondre à nouveau à ces questions. Etes_vous sûr que vous souhaitez remplacer cet aliment ?"
+    }
+  },
+  "foodSelection": {
+    "name": "Select foods",
+    "text": "",
+    "description": "<p>Select foods from the list below.</p>",
+    "none": "None of the above"
+  },
+  "mealAdd": {
+    "name": "Ajouter un repas",
+    "text": "",
+    "description": "<p>Sélectionnez un repas dans la liste ci-dessous s'il correspond au repas que vous avez pris.</p>",
+    "label": "Sélectionner le repas prédéfini",
+    "custom": {
+      "text": "",
+      "description": "<p>Entrez le nom de ce repas. Vous pouvez soit entrer le nom de votre choix, soit en sélectionner un qui vous convient dans la liste ci-dessous.</p>",
+      "label": "Sélectionner un repas prédéfini ou entrer le nom du repas"
+    },
+    "yes": "Ajouter ce repas",
+    "no": "Annuler",
+    "exists": "Le repas renseigné exsite déjà, veuillez en sélectionner un autre.",
+    "noMeal": "Plus de repas restants, en ajouter au moins un"
+  },
+  "mealDuration": {
+    "name": "Durée du repas",
+    "text": "",
+    "description": "<p>Combien de temps avez-vous passé à manger votre <strong>{mealName}</strong>?</p>",
+    "minutes": "minutes",
+    "confirm": "Continuer"
+  },
+  "mealGap": {
+    "name": "Entre les repas",
+    "text": "",
+    "description": "",
+    "before": "<p>Avez-vous consommé un repas, grignoté ou bu avant votre <strong>{meal}</strong> à {mealTime}?</p>",
+    "after": "<p>Avez-vous consommé un repas, grignoté ou bu avant votre <strong>{meal}</strong> à {mealTime}?</p>",
+    "between": "<p>Avez-vous consommé un repas, grignoté ou bu entre votre <strong>{startMeal}</strong> (à {startMealTime}) et votre <strong>{endMeal}</strong> (à {endMealTime})?</p>",
+    "yes": "Oui, ajouter un repas",
+    "no": "Non"
+  },
+  "mealTime": {
+    "name": "Modifier l'horaire",
+    "text": "",
+    "description": "<p>Avez-vous pris un <strong>{meal}</strong>? Si oui, quelle heure était-il ?</p>",
+    "yes": "A peu près cette heure",
+    "no": "Je n'en ai pas pris ",
+    "picker": {
+      "title": "Select time",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "24h": "24-hour",
+      "amPm": "AM / PM",
+      "am": "AM",
+      "pm": "PM"
+    }
+  },
+  "recallDate": {
+    "name": "Jour de l'enquête",
+    "text": "",
+    "description": "Sélectionnez le jour pour lequel vous remplissez l'enquête alimentaire."
+  },
+  "readyMeal": {
+    "name": "Plat préparé",
+    "text": "",
+    "description": "<p>Etait-ce un repas tout prêt ou un plat préparé?</p>"
+  },
+  "redirect": {
+    "name": "Redirection",
+    "text": "",
+    "description": "",
+    "missingUrl": "Il manque une URL de redirection",
+    "goTo": "Aller au questionnaire"
+  },
+  "reviewConfirm": {
+    "name": "Relire et confirmer",
+    "text": "",
+    "description": "",
+    "item": "Confirmé",
+    "meal": "J'ai examiné tous les aliments et boissons.",
+    "survey": "J'ai examiné tous les repas, aliments et boissons."
+  },
+  "sameAsBefore": {
+    "name": "Comme précédemment",
+    "text": "",
+    "description": "<p>Est-ce que l'aliment <strong>{food}</strong> était le même que celui consommé précédemment?</p>",
+    "serving": "portion unitaire de {amount}",
+    "leftovers": "restes de {amount}",
+    "quantity": "{quantity} portions",
+    "noLeftovers": {
+      "drink": "Bu entièrement",
+      "food": "Mangé entièrement"
+    },
+    "hadWith": "Consommé avec:",
+    "noAddedFoods": "Aucun ajout (par ex. miel, sucre, sauces)",
+    "same": "Oui, c'était le même",
+    "notSame": "Non, il était différent"
+  },
+  "splitFood": {
+    "name": "Séparer les aliments",
+    "text": "",
+    "description": "Vous avez recherché: <strong>{food}</strong>.",
+    "split": "S'agit-il de deux aliments distincts?",
+    "separate": "Oui",
+    "single": "Non"
+  },
+  "submit": {
+    "name": "Soumettre la page",
+    "text": "",
+    "description": ""
+  },
+  "quantity": {
+    "_": "Quantité",
+    "whole": "Entier",
+    "fraction": "Fraction",
+    "and": "et",
+    "confirm": "C'est la quantité que j'ai consommée.",
+    "more": "Plus",
+    "less": "Moins"
+  },
+  "portionSizeOption": {
+    "name": "Méthode de quantification",
+    "text": "",
+    "description": "Comment souhaitez-vous estimer votre portion?",
+    "selections": {
+      "grated": "Râpé",
+      "in_a_bag": "Dans un sac",
+      "in_a_bottle": "Dans une bouteille",
+      "in_a_bowl": "Dans un bol",
+      "in_a_can": "Dans une boîte",
+      "in_a_carton": "Dans un carton",
+      "in_a_glass": "Dans un verre",
+      "in_a_mug": "Dans une tasse",
+      "in_a_pot": "Dans une casserole",
+      "in_a_takeaway_cup": "Dans un gobelet de fast-food",
+      "in_baby_carrots": "En bébé carottes",
+      "in_bars": "En barres",
+      "in_batons": "En bâtons",
+      "in_berries": "En baies",
+      "in_burgers": "En burgers",
+      "in_chopped_fruit": "En fruits en morceaux",
+      "in_crinkle_cut_chips": "En frites ondulées (wavy)",
+      "in_cubes": "En cubes",
+      "in_curly_fries": "En frites bouclées (curly)",
+      "in_dollops": "En cuillérées",
+      "in_french_fries": "En frites",
+      "in_individual_cakes": "En gâteaux individuels",
+      "in_individual_packs": "En sachets individuels",
+      "in_individual_puddings": "En entremets individuels",
+      "in_individual_sweets": "En bonbons individuels",
+      "in_slices": "En tranches",
+      "in_spoonfuls": "En cuillères",
+      "in_straight_cut_chips": "En frites allumettes",
+      "in_thick_cut_chips": "En frites épaisses",
+      "in_unwrapped_bars": "En barres non emballées",
+      "in_whole_fruit_vegetables": "En fruits / légumes entiers",
+      "in_wrapped_bars": "En barres emballées",
+      "milk_on_cereal": "Lait sur des céréales",
+      "cereal": "Cereal",
+      "on_a_knife": "Sur un couteau",
+      "on_a_plate": "SUr une assiette",
+      "slice_from_a_large_cake": "Tranche d'un gros gâteau",
+      "slice_from_a_large_pudding": "Tranche d'un gros entremet",
+      "spread_on_a_cracker": "Tartinable sur un cracker",
+      "spread_on_a_scone": "Tartinable sur un scone",
+      "spread_on_bread": "tartinable sur du pain",
+      "use_a_standard_measure": "Utiliser une mesure standard",
+      "use_a_standard_portion": "Utiliser une portion standard",
+      "use_an_image": "Utiliser une photo",
+      "use_these_crisps_in_a_bag": "Utiliser ces chips dans un sachet",
+      "use_tortilla_chips_in_a_bowl": "Utiliser des chips tortilla dans un bol",
+      "use_a_drink_scale": "Use a drink scale",
+      "use_a_guide_image": "Use a guide image",
+      "unknown": "Unknown",
+      "weight": "Entrer le poids ou le volume"
+    },
+    "unknown": "Il n'y a actuellement aucune méthode d'estimation de la taille de portion pour {food}."
+  },
+  "linkedAmount": {
+    "label": "L'aliment {food} couvrait {unit} (par rapport aux {quantity} déclarées) ?",
+    "unit": "combien de tranches",
+    "all": "Sur toutes"
+  },
+  "asServed": {
+    "name": "Tel que servi",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "serving": {
+      "header": "A l'aide de ces photos, choisissez combien de {food} vous avez consommé.",
+      "less": "J'en ai pris moins",
+      "more": "J'en ai pris plus",
+      "confirm": "J'en ai pris autant"
+    },
+    "leftovers": {
+      "header": "Avez-vous laissé une partie de {food}?",
+      "label": "A l'aide de ces photos, choisissez quelle quantité de {food} vous avez laissée.",
+      "less": "J'en ai laissé moins",
+      "more": "J'en ai laissé plus",
+      "confirm": "J'en ai laissé autant"
+    },
+    "quantity": "Combien en avez-vous consommé de cette même taille ?",
+    "weightFactor": {
+      "serving": {
+        "more": "J'en ai consommé {whole} et {fraction}",
+        "less": "J'en ai consommé {fraction}"
+      },
+      "leftovers": {
+        "more": "J'en ai laissé {whole} et {fraction}",
+        "less": "J'en ai laissé {fraction}"
+      },
+      "less": "de la plus petite portion",
+      "more": "de la plus grande portion"
+    }
+  },
+  "cereal": {
+    "name": "Céréales",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "container": "Sélectionnez le bol qui ressemble le plus à celui que vous avez utilisé pour {food}."
+  },
+  "directWeight": {
+    "name": "Poids",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "quantity": "Entrez la quantité consommée."
+  },
+  "drinkScale": {
+    "name": "Quantification du verre",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "container": "Sélectionnez le verre ou la tasse qui ressemble le plus à celui que vous avez utilisé pour {food}.",
+    "serving": {
+      "header": "Utilisez le curseur ou cliquez sur le verre ou la tasse pour indiquer combien vous avez consommé.",
+      "less": "J'en ai pris moins",
+      "more": "J'en ai pris plus",
+      "confirm": "J'en ai pris autant"
+    },
+    "leftovers": {
+      "header": "Avez-vous laissé une partie de {food}?",
+      "label": "Sélectionnez le curseur sur la droite pour indiquer combien vous en avez laissé.",
+      "less": "J'en ai laissé moins",
+      "more": "J'en ai laissé plus",
+      "confirm": "J'en ai laissé autant"
+    },
+    "quantity": "Combien de verres identiques avez-vous bu à ce moment-là ?"
+  },
+  "guideImage": {
+    "name": "Guide photo",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "label": "Choisissez la photo qui correspond le mieux à la taille de portion de {food} que vous avez eue.",
+    "quantity": "Choisissez combien de {food} vous avez eu.",
+    "confirm": "J'en ai eu autant",
+    "expand": "Agrandir l'image"
+  },
+  "milkInAHotDrink": {
+    "name": "Lait dans une boisson chaude",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "label": "Combien de {food} y avait-il dans votre thé ou votre café ?",
+    "confirm": "Il y en avait autant"
+  },
+  "milkOnCereal": {
+    "name": "Lait sur des céréales",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "container": "Sélectionnez le bol qui ressemble le plus à celui que vous avez utilisé pour {food}.",
+    "milk": "Choisissez la hauteur à laquelle votre lait montait (sans les céréales)."
+  },
+  "missingFood": {
+    "name": "Aliment manquant",
+    "text": "",
+    "description": "Vous avez mentionné que vous ne trouviez pas de bonne correspondance pour \"{food}\". Veuillez nous donner le plus de détails possibles dans les questions suivantes, afin de nous aider à identifier votre aliment ou votre boisson.",
+    "source": "Etait-ce fait-maison?",
+    "homemade": "Donnez plus de détails, par exemple la description du plat ou des ingrédients.",
+    "purchased": "Où l'avez-vous acheté ? Le cas échéant, quelle était la marque de l'aliment ?",
+    "barcode": "Pouvez-vous fournir le code-barres ?",
+    "portionSize": "Quelle quantité avez-vous consommée ? Par ex. 1 sachet, 2 cuillères à café, 1 poignée, 125 grammes, 200 mL etc."
+  },
+  "recipeBuilder": {
+    "name": "Créateur de recettes pour {food}",
+    "text": "",
+    "description": "Veuillez suivre les étapes ci-dessous pour créer votre propre recette de {food}.",
+    "label": "Ajoutez votre propre {searchTerm}",
+    "browse": "{category} catégories",
+    "search": "Chercher un aliment",
+    "results": "Résultats",
+    "relatedCategories": "Catégories / sous-catégories associées",
+    "showLess": "Afficher moins",
+    "showAll": "Afficher toutes les catégories associées",
+    "root": "toutes les catégories alimentaires",
+    "back": "Retour vers les résultats",
+    "none": "Pas d'aliments correspondants. Essayez de préciser votre recherche.",
+    "refine": "Cette recherche a généré beaucoup de résultats. Essayez d'affiner votre recherche.",
+    "optional": {
+      "confirm": "Oui",
+      "reject": "Non",
+      "infoPrompt": "Qu'est-ce que c'était?"
+    },
+    "addMore": "Ajouter un autre",
+    "noMore": "Complet",
+    "remove": "Enlever",
+    "missingAllIngredients": "Ajoutez au moins un ingrédient pour continuer.",
+    "missing": {
+      "label": "Je ne trouve pas mon aliment.",
+      "description": "<p>Si vous ne trouvez pas votre aliment dans la liste, essayez de reformuler votre description dans la barre de recherche ci-dessus et cliquez sur 'Chercher à nouveau'.</p><p>Ou cliquez 'Parcourir tous les aliments' et explorez les catégories alimentaires.</p><p>Si vous n'arrivez toujours pas à trouver votre aliment, cliquez sur 'Signaler un aliment manquant'.</p>",
+      "report": "Signaler un aliment manquant",
+      "tryAgain": "Ok, laissez-moi réessayer",
+      "irrelevantIngredient": "Je n'ai pas consommé"
+    }
+  },
+  "parentFoodPortion": {
+    "name": "Portion alimentaire parent",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "label": "Combien de l'aliment {food} avez-vous consommé dans l'aliment {parentFood}?",
+    "confirm": "J'en ai mangé autant"
+  },
+  "pizza": {
+    "name": "Pizza",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "typeLabel": "Sélectionnez la pizza qui ressemble le plus à la part que vous avez mangée.",
+    "thicknessLabel": "Quelle était l'épaisseur de votre pizza ?",
+    "sizeLabel": "De quelle taille étai(en)t la(les) tranche(s) que vous avez consommée(s)?",
+    "whole": {
+      "label": "Combien de pizzas avez-vous mangées?",
+      "confirm": "J'ai mangé la pizza en entier"
+    },
+    "slices": {
+      "label": "Combien de parts identiques à celle-ci avez-vous mangées?"
+    },
+    "confirm": "J'en ai mangé autant"
+  },
+  "pizzaV2": {
+    "name": "Pizza",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "sizes": {
+      "label": "Quelle taille de pizza avez-vous consommé ?",
+      "personal": "Individuelle 7\"",
+      "small": "Petite 9.5\"",
+      "medium": "Moyenne 11.5\"",
+      "large": "Grande 13.5\"",
+      "xxl": "Extra large 15.5\""
+    },
+    "crusts": {
+      "label": "Quelle type de croûte possédait votre pizza ?",
+      "classic": "Classique",
+      "italian-thin": "Italienne / Fine",
+      "stuffed": "Fourrée"
+    },
+    "units": {
+      "label": "Comment souhaitez-vous estimer votre portion ?",
+      "slice": "En tranches",
+      "whole": "En pizzas entières"
+    },
+    "quantity": {
+      "slice": "Combien de tranches avez-vous consommées ?",
+      "whole": "Combien de pizzas avez-vous consommées ?"
+    }
+  },
+  "standardPortion": {
+    "name": "Portion standard",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?",
+    "label": "Comment souhaiteriez-vous estimer la taille de votre portion de {food}?",
+    "estimateIn": "En {unit}",
+    "howMany": {
+      "_": "{unit} avez-vous consommé?",
+      "placeholder": "Combien en avez-vous consommé ?",
+      "withFood": "{unit} de {food} avez-vous consommé ?"
+    },
+    "confirm": "J'en ai consommé cette quantité"
+  },
+  "unknown": {
+    "name": "Partie inconnue",
+    "text": "",
+    "description": "",
+    "method": "Comment souhaitez-vous estimer votre portion?"
+  },
+  "aggregateChoice": {
+    "name": "Question agregée sur plusieurs aliments",
+    "text": "",
+    "description": ""
+  }
+}

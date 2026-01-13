@@ -1,0 +1,39 @@
+{
+  "_": "Enquête",
+  "welcome": {
+    "_": "Bienvenue sur Intake24",
+    "subtitle": "Intake24 est un outil utilisé dans le cadre d'études pour collecter des informations sur ce que les gens mangent et boivent."
+  },
+  "info": "Informations sur l'enquête",
+  "states": {
+    "_": "Statut",
+    "notStarted": "Le recueil des données n'a pas commencé.",
+    "active": "Le recueil des données est en cours.",
+    "suspended": "Le recueil des données est suspendu.",
+    "completed": "Le recueil des données est terminé."
+  },
+  "participant": {
+    "_": "Are you a participant?",
+    "subtitle": "You have landed on the main page for Intake24.",
+    "link": "To access Intake24 you will need your <strong>own survey link</strong>.",
+    "info": "<p>If you have been invited to take part in an Intake24 survey you should have been provided with a link.</p><p>Please check your invitation to take part. If you are unsure, please contact your research study team.</p>"
+  },
+  "visitor": {
+    "_": "Are you a visitor?",
+    "subtitle": "You can try our demo survey!",
+    "try": "Try demo now!"
+  },
+  "generateUser": {
+    "400": "Le captcha est invalide.",
+    "403": "L'étude {surveyId} ne permet pas de générer de nouveaux identifiants.",
+    "404": "L'étude {surveyId} n'a pas été reconnue.",
+    "429": "De nouveaux identifiants viennent d'être générés, rééssayez plus tard.",
+    "_": "Accéder à l'étude",
+    "subtitle": "Ceci est une étude en libre accès, vous pouvez y accéder gratuitement.",
+    "noAccount": "No account?",
+    "link": "lien",
+    "info1": "Sélectionnez 'Accéder à l'étude' pour générer de nouveaux identifiants. Il vous faudra retenir ces identifiants si vous souhaitez reprendre votre session plus tard.",
+    "info2": "Cette enquête va durer approximativement trente minutes.",
+    "info3": "Si vous fermez la fenêtre de votre navigateur, vous pouvez revenir en utilisant {action}."
+  }
+}

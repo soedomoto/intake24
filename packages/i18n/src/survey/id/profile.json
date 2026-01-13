@@ -1,0 +1,21 @@
+{
+  "_": "Profil",
+  "info": "Informasi",
+  "settings": "Pengaturan",
+  "name": "Nama",
+  "email": "Email",
+  "phone": "Telepon",
+  "provider": "Pemberi Layanan",
+  "providerId": "ID Pemberi Layanan",
+  "languages": {
+    "_": "Bahasa",
+    "title": "Bahasa",
+    "ar": "Arab",
+    "de": "Jerman",
+    "dk": "Dansk",
+    "en": "Inggris",
+    "es": "Spanyol",
+    "fr": "Prancis",
+    "pt": "Portugis"
+  }
+}

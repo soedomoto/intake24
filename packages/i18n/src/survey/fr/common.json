@@ -1,0 +1,87 @@
+{
+  "_": "Intake24",
+  "home": "Accueil",
+  "dashboard": "Tableau de bord",
+  "navigation": "Navigation",
+  "welcome": {
+    "_": "Bienvenue sur Intake24",
+    "subtitle": "Intake24 est un outil utilisé dans le cadre d'études pour collecter des informations sur ce que les gens mangent et boivent."
+  },
+  "login": {
+    "_": "Se connecter",
+    "start": "Commençons",
+    "subtitle": "Se connecter avec votre nom d'utilisateur et votre mot de passe",
+    "captcha": "Remplir le test CAPTCHA",
+    "back": "Retour à la connexion",
+    "err": {
+      "captcha": "Réponse invalide au test CAPTCHA.",
+      "credentials": "Le nom d'utilisateur et le mot de passe renseignés sont invalides.",
+      "token": "Le jeton d'accès fourni est invalide.",
+      "survey": "Cette enquête ({surveyId}) ne semble pas correspondre à une URL de connexion valide."
+    }
+  },
+  "logout": {
+    "_": "Se déconnecter",
+    "text": "Se déconnecter de l'application"
+  },
+  "username": "Nom d'utilisateur",
+  "name": "Nom",
+  "email": "Adresse mail",
+  "emailConfirm": "Confirmez l'adresse mail",
+  "password": "Mot de passe",
+  "phone": "Téléphone",
+  "message": "Message",
+  "continue": "Continuer",
+  "help": {
+    "_": "Aide",
+    "title": "Demander de l'aide",
+    "text": "Saisissez votre message dans le formulaire ci-dessous et une de nos diététiciennes vous contactera dès que possible.",
+    "sent": "Votre demande d'aide a été envoyée."
+  },
+  "app": {
+    "_": "Application",
+    "info": "Informations de l'application",
+    "build": "Construire"
+  },
+  "clipboard": {
+    "_": "Copier dans le presse-papiers",
+    "copied": "Données copiées dans le presse-papiers"
+  },
+  "sw": {
+    "check": "Une mise à jour du contenu est disponible.",
+    "update": "Mettre à jour"
+  },
+  "action": {
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "continue": "Continuer",
+    "confirm": {
+      "_": "Confirmer",
+      "title": "Souhaitez-vous continuer ?",
+      "delete": "Souhaitez-vous supprimer {name} ?"
+    },
+    "ok": "OK",
+    "reload": "Recharger",
+    "remove": "Supprimer",
+    "reset": "Réinitialiser",
+    "start": "Commencer",
+    "submit": "Soumettre",
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "not": {
+    "provided": "Non renseigné",
+    "selected": "Non sélectionné"
+  },
+  "errors": {
+    "500": "Il y a eu un problème :(",
+    "retry": "Réessayer"
+  },
+  "notices": {
+    "nutrientDataUnavailable": "Les informations nutritionnelles ne sont pas encore disponibles pour cet aliment. Les valeurs énergétiques sont affichées comme 0 kcal."
+  },
+  "validation": {
+    "tooLong": "Entered text is too long ({max} characters max)."
+  },
+  "noImagePlaceholder": "No image available"
+}

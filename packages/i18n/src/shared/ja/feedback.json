@@ -1,0 +1,87 @@
+{
+  "_": "結果をみる",
+  "info": "結果の確認",
+  "status": {
+    "available": "右のボタンから結果を確認できます。",
+    "lowRecalls": "食事思い出しを {minRecalls} 回以上送信すると、結果を確認できるようになります。",
+    "notAvailable": "この調査では、結果を確認することはできません。"
+  },
+  "title": "{name} 回の思い出しによる結果",
+  "missingFoods": "報告されていない食品は、結果には含まれません。",
+  "physicalData": {
+    "title": "あなたについて",
+    "subtitle": "あなたの情報を入力してください。",
+    "change": "情報を編集",
+    "recall": "別の日の思い出しを記録",
+    "sexes": {
+      "_": "性別",
+      "m": "男性",
+      "f": "女性"
+    },
+    "sex": "性別: {sex}",
+    "age": "年齢: {age}",
+    "birthdate": "生年月日（例：1992/7/1→19920701）",
+    "height": "身長: {height} cm",
+    "heightCm": "身長（cm)",
+    "weight": "体重: {weight} kg",
+    "weightKg": "体重（kg）",
+    "physicalActivityLevelId": "身体活動レベル",
+    "weightTarget": "目標体重: {target}",
+    "weightTargets": {
+      "_": "目標体重",
+      "title": "目標体重",
+      "keep_weight": "体重を維持する",
+      "lose_weight": "体重を減らす",
+      "gain_weight": "体重を増やす"
+    }
+  },
+  "outputs": {
+    "title": "結果の出力",
+    "download": {
+      "_": "ダウンロード",
+      "title": "PDF形式でダウンロード",
+      "subtitle": "結果をPDFファイルでダウンロードします。数秒かかりますのでお待ちください。",
+      "send": "リクエストを送信する",
+      "sent": "結果のPDFファイルが保存されました。"
+    },
+    "email": {
+      "_": "メールアドレス",
+      "title": "メールで送信する",
+      "send": "リクエストを送信する",
+      "sent": "ご登録のメールアドレスに結果を送信しました。"
+    },
+    "retry": "結果の出力は、つい先ほどリクエストされました。{secs}秒後にもう一度お試しください。",
+    "print": "印刷する"
+  },
+  "cards": {
+    "title": "あなたの食事について"
+  },
+  "topFoods": {
+    "title": "栄養素の主な摂取源となっている食品",
+    "chart": "{nutrient}を多くとっている食品"
+  },
+  "meals": {
+    "title": "1日あたりの食事の内訳",
+    "chart": "{nutrient}"
+  },
+  "rating": {
+    "_": "ご利用体験についての評価をお願いします。",
+    "title": "食事に関するフィードバックをどのように評価されますか？",
+    "comment": "食事に関するフィードバックの評価について、詳しく教えてください。",
+    "send": "評価を送信する",
+    "sent": "評価が送信されました。ありがとうございました。"
+  },
+  "intake": {
+    "your": "あなたの {nutrient} の摂取量は {amount}",
+    "estimated": "推定摂取量",
+    "recommended": "推奨摂取量",
+    "tellMeMore": "もっと詳しくみる",
+    "gotIt": "わかりました"
+  },
+  "unitDescription": {
+    "percentage_of_energy": "この結果は、あなたのエネルギー摂取量に占める栄養素の寄与率を、推奨値と比較したものです。",
+    "energy_divided_by_bmr": "この結果は、あなたのエネルギー摂取量を基礎代謝量で割った値を、推奨値と比較したものです。",
+    "per_unit_of_weight": "この結果は、体重1kgあたりの栄養素の摂取量を、推奨量と比較したものです。",
+    "range": "この結果は、あなたの栄養素の摂取量を、推奨量と比較したものです。"
+  }
+}
