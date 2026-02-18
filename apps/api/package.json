@@ -69,6 +69,7 @@
     "liblevenshtein": "^2.0.4",
     "lodash": "^4.17.21",
     "mariadb": "^3.4.2",
+    "minio": "^8.0.6",
     "morgan": "^1.10.0",
     "ms": "^2.1.3",
     "mssql": "^11.0.1",

@@ -10,7 +10,7 @@ import { AsServedImage, AsServedSet } from '@intake24/db';
 
 export function asServedImage() {
   const upload = multer({ dest: ioc.cradle.fsConfig.local.uploads });
-  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl);
+  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl, ioc.cradle);
 
   return initServer().router(contract.admin.images.asServedImage, {
     browse: {
@@ -26,8 +26,10 @@ export function asServedImage() {
           order: [['id', 'ASC']],
           where: { asServedSetId },
           include: ['image', 'thumbnailImage'],
-          transform: responseCollection.asServedImageEntryResponse,
+          // transform: responseCollection.asServedImageEntryResponse,
         });
+
+        asServedImages.data = await Promise.all(asServedImages.data.map(image => responseCollection.asS3ServedImageEntryResponse(image)));
 
         return { status: 200, body: asServedImages };
       },
@@ -57,7 +59,7 @@ export function asServedImage() {
         });
         asServedImage = await req.scope.cradle.portionSizeService.getAsServedImage(asServedSetId, asServedImage.id);
 
-        return { status: 201, body: responseCollection.asServedImageEntryResponse(asServedImage) };
+        return { status: 201, body: await responseCollection.asS3ServedImageEntryResponse(asServedImage) };
       },
     },
     destroyAll: {
@@ -75,7 +77,7 @@ export function asServedImage() {
         if (!asServedImage)
           throw new NotFoundError();
 
-        return { status: 200, body: responseCollection.asServedImageEntryResponse(asServedImage) };
+        return { status: 200, body: await responseCollection.asS3ServedImageEntryResponse(asServedImage) };
       },
     },
     destroy: {

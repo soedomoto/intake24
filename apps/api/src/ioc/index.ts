@@ -27,6 +27,7 @@ import type {
   AuthenticationService,
   Cache,
   CategoryContentsService,
+  CryptoService,
   DataExportFields,
   DataExportMapper,
   DataExportService,
@@ -65,6 +66,7 @@ import type {
   Publisher,
   Pusher,
   RateLimiter,
+  S3,
   Scheduler,
   SemanticSearchService,
   Session,
@@ -104,6 +106,7 @@ export interface IoC extends Jobs {
   rateLimiterConfig: Config['rateLimiter'];
   publisherConfig: Config['publisher'];
   subscriberConfig: Config['subscriber'];
+  s3Config: Config['s3'];
   securityConfig: Config['security'];
   servicesConfig: Config['services'];
   sessionConfig: Config['session'];
@@ -133,6 +136,7 @@ export interface IoC extends Jobs {
   kyselyDb: KyselyDatabases;
   models: typeof models;
   cache: Cache;
+  cryptoService: CryptoService;
   filesystem: Filesystem;
   i18nService: I18nService;
   i18nStore: I18nStore;
@@ -144,6 +148,7 @@ export interface IoC extends Jobs {
   reindexingPublisherService: Publisher;
   scheduler: Scheduler;
   session: Session;
+  s3: S3;
 
   // Queues
   jobsQueueHandler: JobsQueueHandler;
@@ -244,6 +249,7 @@ function configureContainer() {
     pdfConfig: asValue(config.pdf),
     queueConfig: asValue(config.queue),
     rateLimiterConfig: asValue(config.rateLimiter),
+    s3Config: asValue(config.s3),
     securityConfig: asValue(config.security),
     servicesConfig: asValue(config.services),
     sessionConfig: asValue(config.session),

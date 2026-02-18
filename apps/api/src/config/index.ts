@@ -24,6 +24,7 @@ import pdf from './pdf';
 import { publisherConfig as publisher, subscriberConfig as subscriber } from './pub-sub';
 import queue from './queue';
 import rateLimiter from './rate-limiter';
+import s3, { S3Config } from './s3';
 import security from './security';
 import services from './services';
 import session from './session';
@@ -36,6 +37,7 @@ export * from './pdf';
 export * from './queue';
 export * from './rate-limiter';
 export * from './redis';
+export * from './s3';
 export * from './security';
 export * from './services';
 export * from './session';
@@ -52,6 +54,7 @@ export type Config = {
   pdf: PdfConfig;
   queue: QueueConfig;
   rateLimiter: RateLimiterConfig;
+  s3: S3Config;
   security: SecurityConfig;
   services: ServicesConfig;
   session: SessionConfig;
@@ -78,6 +81,7 @@ const config: Config = {
   imageProcessor,
   publisher,
   subscriber,
+  s3,
 };
 
 export default config;

@@ -56,6 +56,7 @@ import {
   Publisher,
   Pusher,
   RateLimiter,
+  S3,
   Scheduler,
   semanticSearchService,
   Session,
@@ -68,6 +69,7 @@ import {
 } from '@intake24/api/services';
 import { JobsQueueHandler, TasksQueueHandler } from '@intake24/api/services/core/queues';
 import { logger, Mailer } from '@intake24/common-backend';
+import cryptoService from '../services/core/crypto.service';
 
 export default (container: AwilixContainer): void => {
   container.register({
@@ -136,6 +138,7 @@ export default (container: AwilixContainer): void => {
     userService: asFunction(userService).singleton(),
 
     cache: asClass(Cache).singleton(),
+    cryptoService: asFunction(cryptoService).singleton(),
     filesystem: asClass(Filesystem).singleton(),
     i18nService: asFunction(i18nService).scoped(),
     i18nStore: asFunction(i18nStore).singleton(),
@@ -147,6 +150,7 @@ export default (container: AwilixContainer): void => {
     reindexingPublisherService: asClass(Publisher).singleton(),
     scheduler: asClass(Scheduler).singleton(),
     session: asClass(Session).singleton(),
+    s3: asClass(S3).singleton(),
 
     jobsQueueHandler: asClass(JobsQueueHandler).singleton(),
     tasksQueueHandler: asClass(TasksQueueHandler).singleton(),

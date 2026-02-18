@@ -27,7 +27,7 @@ import {
 } from '@intake24/db';
 
 export function reference() {
-  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl);
+  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl, ioc.cradle);
 
   return initServer().router(contract.admin.reference, {
     asServedSets: {

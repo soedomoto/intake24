@@ -21,7 +21,7 @@ async function uniqueMiddleware(value: any, { asServedSetId }: { asServedSetId?:
 
 export function asServedSet() {
   const upload = multer({ dest: ioc.cradle.fsConfig.local.uploads });
-  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl);
+  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl, ioc.cradle);
 
   return initServer().router(contract.admin.images.asServedSet, {
     browse: {
@@ -32,8 +32,10 @@ export function asServedSet() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('AsServedSet.id')), 'ASC']],
           include: ['selectionImage'],
-          transform: responseCollection.asServedSetListResponse,
+          // transform: responseCollection.asServedSetListResponse,
         });
+
+        asServedSets.data = await Promise.all(asServedSets.data.map(set => responseCollection.asS3ServedSetListResponse(set)));
 
         return { status: 200, body: asServedSets };
       },
@@ -55,7 +57,7 @@ export function asServedSet() {
         let asServedSet = await req.scope.cradle.asServedService.createSet({ ...body, file: res.data, uploader: userId });
         asServedSet = await req.scope.cradle.portionSizeService.getAsServedSet(asServedSet.id);
 
-        return { status: 201, body: responseCollection.asServedSetEntryResponse(asServedSet) };
+        return { status: 201, body: await responseCollection.asS3ServedSetEntryResponse(asServedSet) };
       },
     },
     read: {
@@ -65,7 +67,7 @@ export function asServedSet() {
         if (!asServedSet)
           throw new NotFoundError();
 
-        return { status: 200, body: responseCollection.asServedSetEntryResponse(asServedSet) };
+        return { status: 200, body: await responseCollection.asS3ServedSetEntryResponse(asServedSet) };
       },
     },
     update: {
@@ -73,7 +75,7 @@ export function asServedSet() {
       handler: async ({ body, params: { asServedSetId }, req }) => {
         const asServedSet = await req.scope.cradle.asServedService.updateSet(asServedSetId, body);
 
-        return { status: 200, body: responseCollection.asServedSetEntryResponse(asServedSet) };
+        return { status: 200, body: await responseCollection.asS3ServedSetEntryResponse(asServedSet) };
       },
     },
     destroy: {

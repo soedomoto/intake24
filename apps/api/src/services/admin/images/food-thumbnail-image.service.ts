@@ -12,7 +12,7 @@ function foodThumbnailImageService({
 }: Pick<IoC, 'processedImageService' | 'sourceImageService' | 'kyselyDb' | 'imagesBaseUrl'>) {
   const createImage = async (uploaderId: string, foodLocalId: string, sourceImageInput: SourceFileInput): Promise<FoodThumbnailImage> => {
     const sourceImage = await sourceImageService.uploadSourceImage({ file: sourceImageInput, uploader: uploaderId, id: foodLocalId }, 'food_thumbnail');
-    const thumbnailImage = await processedImageService.createFoodThumbnailImage(foodLocalId, sourceImage);
+    const thumbnailImage = await processedImageService.createFoodThumbnailImageS3(foodLocalId, sourceImage);
 
     // This feature is wonky...
     // According to https://sequelize.org/docs/v6/other-topics/upgrade created is always null in Postgres

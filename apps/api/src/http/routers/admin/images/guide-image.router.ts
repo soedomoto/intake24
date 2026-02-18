@@ -25,7 +25,7 @@ async function dataCheck(imageMapId: string) {
 }
 
 export function guideImage() {
-  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl);
+  const responseCollection = imageResponseCollection(ioc.cradle.imagesBaseUrl, ioc.cradle);
 
   return initServer().router(contract.admin.images.guideImage, {
     browse: {
@@ -36,8 +36,10 @@ export function guideImage() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('GuideImage.id')), 'ASC']],
           include: ['selectionImage'],
-          transform: responseCollection.guideListResponse,
+          // transform: responseCollection.guideListResponse,
         });
+
+        guideImages.data = await Promise.all(guideImages.data.map(image => responseCollection.s3GuideListResponse(image)));
 
         return { status: 200, body: guideImages };
       },
@@ -54,7 +56,7 @@ export function guideImage() {
         if (!guideImage)
           throw new NotFoundError();
 
-        return { status: 201, body: responseCollection.guideEntryResponse(guideImage) };
+        return { status: 201, body: await responseCollection.s3GuideEntryResponse(guideImage) };
       },
     },
     read: {
@@ -64,7 +66,7 @@ export function guideImage() {
         if (!guideImage)
           throw new NotFoundError();
 
-        return { status: 200, body: responseCollection.guideEntryResponse(guideImage) };
+        return { status: 200, body: await responseCollection.s3GuideEntryResponse(guideImage) };
       },
     },
     update: {
@@ -72,7 +74,7 @@ export function guideImage() {
       handler: async ({ body, params: { guideImageId }, req }) => {
         const guideImage = await req.scope.cradle.guideImageService.update(guideImageId, body);
 
-        return { status: 200, body: responseCollection.guideEntryResponse(guideImage) };
+        return { status: 200, body: await responseCollection.s3GuideEntryResponse(guideImage) };
       },
     },
     destroy: {

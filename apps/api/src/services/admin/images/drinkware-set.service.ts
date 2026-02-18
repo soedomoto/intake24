@@ -31,6 +31,8 @@ function drinkwareSetService({
   sourceImageService,
   processedImageService,
   fsConfig,
+  cache,
+  s3,
 }: Pick<
   IoC,
   | 'kyselyDb'
@@ -39,11 +41,31 @@ function drinkwareSetService({
   | 'sourceImageService'
   | 'processedImageService'
   | 'fsConfig'
+  | 'cache'
+  | 's3'
 >) {
   const { images: imagesPath } = fsConfig.local;
 
   function getImageUrl(relativeUrl: string): string {
     return `${imagesBaseUrl}/${relativeUrl}`;
+  }
+
+  async function getS3BaseImageUrl(relativeUrl: string, ttl = 60 * 60): Promise<string> {
+    if (cache && s3 && s3?.isEnabled()) {
+      return await cache?.remember?.(`image-drinkware:base:${relativeUrl}`, ttl, async () => await s3?.presignedGetObject?.(relativeUrl, ttl));
+    }
+    else {
+      return getImageUrl(relativeUrl);
+    }
+  }
+
+  async function getS3OverlayImageUrl(relativeUrl: string, ttl = 60 * 60): Promise<string> {
+    if (cache && s3 && s3?.isEnabled()) {
+      return await cache?.remember?.(`image-drinkware:overlay:${relativeUrl}`, ttl, async () => await s3?.presignedGetObject?.(relativeUrl, ttl));
+    }
+    else {
+      return getImageUrl(relativeUrl);
+    }
   }
 
   function parseLocaleTranslation(text: string | null): LocaleTranslation {
@@ -190,11 +212,9 @@ function drinkwareSetService({
 
             // If new base image was not uploaded, run the legacy base image through the standard
             // image processing pipeline
-            const baseImage
-              = input.baseImageFiles[choiceId]
-                ?? (v1
-                  ? await convertV1BaseImage(drinkwareSetId, imageUploaderId, v1.baseImageUrl)
-                  : undefined);
+            const baseImage = input.baseImageFiles[choiceId] ?? (v1
+              ? await convertV1BaseImage(drinkwareSetId, imageUploaderId, v1.baseImageUrl)
+              : undefined);
 
             if (baseImage === undefined) {
               throw new ApplicationError(
@@ -308,8 +328,8 @@ function drinkwareSetService({
       fullLevel: record.fullLevel,
       emptyLevel: record.emptyLevel,
       volumeSamples,
-      baseImageUrl: getImageUrl(record.baseImageUrl),
-      overlayImageUrl: getImageUrl(record.overlayImageUrl),
+      baseImageUrl: await getS3BaseImageUrl(record.baseImageUrl),
+      overlayImageUrl: await getS3OverlayImageUrl(record.overlayImageUrl),
     };
   };
 
@@ -334,7 +354,7 @@ function drinkwareSetService({
       grouped => grouped.flatMap(r => [r.fill, r.volume]),
     );
 
-    return records.map(record => ({
+    return await Promise.all(records.map(async record => ({
       version: 1,
       label: parseLocaleTranslation(record.label),
       choiceId: record.choiceId,
@@ -343,9 +363,9 @@ function drinkwareSetService({
       fullLevel: record.fullLevel,
       emptyLevel: record.emptyLevel,
       volumeSamples: volumeSamples[record.id],
-      baseImageUrl: getRelativePaths ? record.baseImageUrl : getImageUrl(record.baseImageUrl),
-      overlayImageUrl: getRelativePaths ? record.baseImageUrl : getImageUrl(record.overlayImageUrl),
-    }));
+      baseImageUrl: getRelativePaths ? record.baseImageUrl : await getS3BaseImageUrl(record.baseImageUrl),
+      overlayImageUrl: getRelativePaths ? record.overlayImageUrl : await getS3OverlayImageUrl(record.overlayImageUrl),
+    })));
   };
 
   // #endregion
@@ -406,10 +426,10 @@ function drinkwareSetService({
     }
   }
 
-  function formatDrinkScaleV2(
+  async function formatDrinkScaleV2(
     drinkwareSetId: string,
     record: DrinkScaleV2Record,
-  ): DrinkwareScaleV2Entry {
+  ): Promise<DrinkwareScaleV2Entry> {
     if (record.baseImagePath === null) {
       throw new Error(
         `Drink scale image missing for drinkware set ${drinkwareSetId}, object id ${record.choiceId}, image id ${record.baseImageId}`,
@@ -427,7 +447,7 @@ function drinkwareSetService({
         'volume_samples_normalised',
       ),
       volumeMethod: parseVolumeMethod(record.volumeMethod),
-      baseImageUrl: getImageUrl(record.baseImagePath),
+      baseImageUrl: await getS3BaseImageUrl(record.baseImagePath),
     };
   }
 
@@ -451,7 +471,7 @@ function drinkwareSetService({
 
     const records = await fetchDrinkScaleV2Records(drinkwareSetId);
 
-    return records.map(record => formatDrinkScaleV2(drinkwareSetId, record));
+    return await Promise.all(records.map(record => formatDrinkScaleV2(drinkwareSetId, record)));
   };
 
   const getDrinkScaleV2 = async (
@@ -465,7 +485,7 @@ function drinkwareSetService({
     if (records.length === 0)
       return undefined;
 
-    return formatDrinkScaleV2(drinkwareSetId, records[0]);
+    return await formatDrinkScaleV2(drinkwareSetId, records[0]);
   };
 
   // #endregion
@@ -507,7 +527,7 @@ function drinkwareSetService({
     uploader: string,
     fileOrPath: ImageMulterFile | Express.Multer.File | string,
   ): Promise<ProcessedImage> => {
-    const sourceImage = await sourceImageService.uploadSourceImage(
+    const sourceImage = await sourceImageService.uploadSourceImageS3(
       {
         id,
         file:
@@ -522,7 +542,7 @@ function drinkwareSetService({
       'drink_scale',
     );
 
-    const processedImage = await processedImageService.createDrinkScaleBaseImage(id, sourceImage);
+    const processedImage = await processedImageService.createDrinkScaleBaseImageS3(id, sourceImage);
 
     return processedImage;
   };
@@ -800,7 +820,7 @@ function drinkwareSetService({
 
     return {
       meta,
-      data: data.map((record) => {
+      data: await Promise.all(data.map(async (record) => {
         if (record.imagePath === null) {
           throw new Error(
             `Drinkware set ${record.id} is broken: either the image map id is invalid, or the base image is missing`,
@@ -809,9 +829,9 @@ function drinkwareSetService({
         return {
           id: record.id,
           description: record.description,
-          imageUrl: getImageUrl(record.imagePath),
+          imageUrl: await getS3BaseImageUrl(record.imagePath),
         };
-      }),
+      })),
     };
   };
 

@@ -15,8 +15,8 @@ function asServedService({
   const createImage = async (input: CreateAsServedImageInput): Promise<AsServedImage> => {
     const { id, label, weight } = input;
 
-    const sourceImage = await sourceImageService.uploadSourceImage(input, 'as_served');
-    const [image, thumbnailImage] = await processedImageService.createAsServedImages(id, sourceImage);
+    const sourceImage = await sourceImageService.uploadSourceImageS3(input, 'as_served');
+    const [image, thumbnailImage] = await processedImageService.createAsServedImagesS3(id, sourceImage);
 
     return AsServedImage.create({
       asServedSetId: id,
@@ -47,8 +47,8 @@ function asServedService({
   const createSet = async (input: CreateAsServedSetInput): Promise<AsServedSet> => {
     const { id, description, label } = input;
 
-    const sourceImage = await sourceImageService.uploadSourceImage(input, 'as_served');
-    const selectionImage = await processedImageService.createSelectionImage(id, sourceImage, 'as_served');
+    const sourceImage = await sourceImageService.uploadSourceImageS3(input, 'as_served');
+    const selectionImage = await processedImageService.createSelectionImageS3(id, sourceImage, 'as_served');
 
     return AsServedSet.create({ id, description, label, selectionImageId: selectionImage.id });
   };

@@ -8,6 +8,7 @@ onlyBuiltDependencies:
   - esbuild
   - json-editor-vue
   - msgpackr-extract
+  - nodejieba
   - puppeteer
   - sharp
   - simple-git-hooks

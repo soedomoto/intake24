@@ -18,6 +18,10 @@ export type CacheKeyPrefix =
   | 'food-entry'
   | 'food-all-categories'
   | 'food-parent-categories'
+  | 'image-as-served'
+  | 'image-guide'
+  | 'image-map'
+  | 'image-drinkware'
   | 'survey-search-settings'
   | 'user-submissions';
 export type CacheKey =
