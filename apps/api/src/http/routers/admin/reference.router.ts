@@ -38,8 +38,9 @@ export function reference() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('AsServedSet.id')), 'ASC']],
           include: ['selectionImage'],
-          transform: responseCollection.asServedSetListResponse,
         });
+
+        asServedSets.data = await Promise.all(asServedSets.data.map(set => responseCollection.asServedSetListResponse(set)));
 
         return { status: 200, body: asServedSets };
       },
@@ -65,8 +66,9 @@ export function reference() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('DrinkwareSet.id')), 'ASC']],
           include: [{ association: 'imageMap', include: [{ association: 'baseImage' }] }],
-          transform: responseCollection.drinkwareListResponse,
         });
+
+        drinkwareSets.data = await Promise.all(drinkwareSets.data.map(set => responseCollection.drinkwareListResponse(set)));
 
         return { status: 200, body: drinkwareSets };
       },
@@ -133,8 +135,9 @@ export function reference() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('GuideImage.id')), 'ASC']],
           include: ['selectionImage'],
-          transform: responseCollection.guideListResponse,
         });
+
+        guideImages.data = await Promise.all(guideImages.data.map(image => responseCollection.guideListResponse(image)));
 
         return { status: 200, body: guideImages };
       },
@@ -147,8 +150,9 @@ export function reference() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('ImageMap.id')), 'ASC']],
           include: ['baseImage'],
-          transform: responseCollection.mapListResponse,
         });
+
+        images.data = await Promise.all(images.data.map(image => responseCollection.mapListResponse(image)));
 
         return { status: 200, body: images };
       },

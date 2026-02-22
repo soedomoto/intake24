@@ -26,10 +26,9 @@ export function asServedImage() {
           order: [['id', 'ASC']],
           where: { asServedSetId },
           include: ['image', 'thumbnailImage'],
-          // transform: responseCollection.asServedImageEntryResponse,
         });
 
-        asServedImages.data = await Promise.all(asServedImages.data.map(image => responseCollection.asS3ServedImageEntryResponse(image)));
+        asServedImages.data = await Promise.all(asServedImages.data.map(image => responseCollection.asServedImageEntryResponse(image)));
 
         return { status: 200, body: asServedImages };
       },
@@ -59,7 +58,7 @@ export function asServedImage() {
         });
         asServedImage = await req.scope.cradle.portionSizeService.getAsServedImage(asServedSetId, asServedImage.id);
 
-        return { status: 201, body: await responseCollection.asS3ServedImageEntryResponse(asServedImage) };
+        return { status: 201, body: await responseCollection.asServedImageEntryResponse(asServedImage) };
       },
     },
     destroyAll: {
@@ -77,7 +76,7 @@ export function asServedImage() {
         if (!asServedImage)
           throw new NotFoundError();
 
-        return { status: 200, body: await responseCollection.asS3ServedImageEntryResponse(asServedImage) };
+        return { status: 200, body: await responseCollection.asServedImageEntryResponse(asServedImage) };
       },
     },
     destroy: {

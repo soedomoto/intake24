@@ -26,6 +26,8 @@ export default class S3 {
       pathStyle: s3Config.pathStyle,
     });
 
+    // TODO: Add bucket existence/permission check on startup and log appropriately.
+
     this.logger.info(`S3 client has been initialized.`);
   }
 
@@ -48,6 +50,19 @@ export default class S3 {
 
   getObject(objectName: string) {
     return this.client.getObject(this.getBucketName(), objectName);
+  }
+
+  getObjectAsBuffer(objectName: string): Promise<Buffer> {
+    return new Promise((resolve, reject) => {
+      this.client.getObject(this.getBucketName(), objectName)
+        .then((stream: Stream.Readable) => {
+          const chunks: Buffer[] = [];
+          stream.on('data', (chunk: Buffer) => chunks.push(Buffer.from(chunk)));
+          stream.on('end', () => resolve(Buffer.concat(chunks)));
+          stream.on('error', (err: Error) => reject(err));
+        })
+        .catch((err: Error) => reject(err));
+    });
   }
 
   putObject(objectName: string, stream: string | Stream.Readable | Buffer<ArrayBufferLike>, size?: number, contentType?: string) {

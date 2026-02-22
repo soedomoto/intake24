@@ -39,7 +39,7 @@ export function guideImage() {
           // transform: responseCollection.guideListResponse,
         });
 
-        guideImages.data = await Promise.all(guideImages.data.map(image => responseCollection.s3GuideListResponse(image)));
+        guideImages.data = await Promise.all(guideImages.data.map(image => responseCollection.guideListResponse(image)));
 
         return { status: 200, body: guideImages };
       },
@@ -56,7 +56,7 @@ export function guideImage() {
         if (!guideImage)
           throw new NotFoundError();
 
-        return { status: 201, body: await responseCollection.s3GuideEntryResponse(guideImage) };
+        return { status: 201, body: await responseCollection.guideEntryResponse(guideImage) };
       },
     },
     read: {
@@ -66,7 +66,7 @@ export function guideImage() {
         if (!guideImage)
           throw new NotFoundError();
 
-        return { status: 200, body: await responseCollection.s3GuideEntryResponse(guideImage) };
+        return { status: 200, body: await responseCollection.guideEntryResponse(guideImage) };
       },
     },
     update: {
@@ -74,7 +74,7 @@ export function guideImage() {
       handler: async ({ body, params: { guideImageId }, req }) => {
         const guideImage = await req.scope.cradle.guideImageService.update(guideImageId, body);
 
-        return { status: 200, body: await responseCollection.s3GuideEntryResponse(guideImage) };
+        return { status: 200, body: await responseCollection.guideEntryResponse(guideImage) };
       },
     },
     destroy: {

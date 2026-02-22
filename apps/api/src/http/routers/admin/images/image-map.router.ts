@@ -35,7 +35,7 @@ export function imageMap() {
           // transform: responseCollection.mapListResponse,
         });
 
-        images.data = await Promise.all(images.data.map(set => responseCollection.s3MapListResponse(set)));
+        images.data = await Promise.all(images.data.map(set => responseCollection.mapListResponse(set)));
 
         return { status: 200, body: images };
       },
@@ -62,7 +62,7 @@ export function imageMap() {
 
         imageMap = await req.scope.cradle.portionSizeService.getImageMap(imageMap.id);
 
-        return { status: 201, body: await responseCollection.s3MapEntryResponse(imageMap) };
+        return { status: 201, body: await responseCollection.mapEntryResponse(imageMap) };
       },
     },
     read: {
@@ -72,7 +72,7 @@ export function imageMap() {
         if (!image)
           throw new NotFoundError();
 
-        return { status: 200, body: await responseCollection.s3MapEntryResponse(image) };
+        return { status: 200, body: await responseCollection.mapEntryResponse(image) };
       },
     },
     update: {
@@ -80,7 +80,7 @@ export function imageMap() {
       handler: async ({ body, params: { imageMapId }, req }) => {
         const image = await req.scope.cradle.imageMapService.update(imageMapId, body);
 
-        return { status: 200, body: await responseCollection.s3MapEntryResponse(image) };
+        return { status: 200, body: await responseCollection.mapEntryResponse(image) };
       },
     },
     updateImage: {
@@ -98,7 +98,7 @@ export function imageMap() {
         await req.scope.cradle.imageMapService.updateImage(imageMapId, res.data, userId);
         const imageMap = await req.scope.cradle.portionSizeService.getImageMap(imageMapId);
 
-        return { status: 200, body: await responseCollection.s3MapEntryResponse(imageMap) };
+        return { status: 200, body: await responseCollection.mapEntryResponse(imageMap) };
       },
     },
     destroy: {

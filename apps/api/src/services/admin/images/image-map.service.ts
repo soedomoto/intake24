@@ -16,12 +16,12 @@ function imageMapService({
   const create = async (input: CreateImageMapInput): Promise<ImageMap> => {
     const { id, baseImage, description, label, objects, uploader } = input;
 
-    const sourceImage = await sourceImageService.uploadSourceImageS3(
+    const sourceImage = await sourceImageService.uploadSourceImage(
       { id, uploader, file: baseImage },
       'image_maps',
     );
 
-    const processedBaseImage = await processedImageService.createImageMapBaseImageS3(id, sourceImage);
+    const processedBaseImage = await processedImageService.createImageMapBaseImage(id, sourceImage);
 
     return db.foods.transaction(async (transaction) => {
       const imageMap = await ImageMap.create(

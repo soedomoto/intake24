@@ -47,6 +47,7 @@ import type {
   I18nService,
   I18nStore,
   ImageMapService,
+  ImageStoreService,
   JwtRotationService,
   JwtService,
   LanguageService,
@@ -129,6 +130,7 @@ export interface IoC extends Jobs {
   codeLookupController: CodeLookupController;
 
   // Images
+  imageStoreService: ImageStoreService;
   drinkScaleController: DrinkScaleController;
 
   // System services

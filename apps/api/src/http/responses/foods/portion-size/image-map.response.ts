@@ -1,4 +1,5 @@
 import { InternalServerError } from '@intake24/api/http/errors';
+import { IoC } from '@intake24/api/ioc';
 import type {
   GuideImageResponse,
   ImageMapObjectResponse,
@@ -6,7 +7,7 @@ import type {
 } from '@intake24/common/types/http';
 import type { GuideImage, ImageMap, ImageMapObject } from '@intake24/db';
 
-export function imageMapsResponse(baseUrl: string) {
+export function imageMapsResponse({ imagesBaseUrl: baseUrl, s3, cache }: Pick<IoC, 'imagesBaseUrl' | 's3' | 'cache'>) {
   /**
    * Response for image map objects
    *
@@ -31,11 +32,21 @@ export function imageMapsResponse(baseUrl: string) {
    * @param {ImageMap} item
    * @returns {ImageMapResponse}
    */
-  const imageResponse = (item: ImageMap): ImageMapResponse => {
+  const imageResponse = async (item: ImageMap, ttl = 3600): Promise<ImageMapResponse> => {
     const { id, description, label, baseImage, objects } = item;
 
     if (!baseImage || !objects)
       throw new InternalServerError('ImageMapResponse: not loaded relationships.');
+
+    if (cache && s3 && s3.isEnabled()) {
+      return {
+        id,
+        description,
+        label,
+        baseImageUrl: await cache?.remember?.(`image-map:base:${baseImage.path}`, ttl, async () => await s3?.presignedGetObject?.(baseImage.path, ttl)),
+        objects: objects.map(objectResponse),
+      };
+    }
 
     return {
       id,
@@ -52,7 +63,7 @@ export function imageMapsResponse(baseUrl: string) {
    * @param {GuideImage} item
    * @returns {GuideImageResponse}
    */
-  const guideResponse = (item: GuideImage): GuideImageResponse => {
+  const guideResponse = async (item: GuideImage, ttl = 3600): Promise<GuideImageResponse> => {
     const { id, description, label, imageMap, objects } = item;
 
     if (!imageMap || !objects)
@@ -62,7 +73,7 @@ export function imageMapsResponse(baseUrl: string) {
       id,
       description,
       label,
-      imageMap: imageResponse(imageMap),
+      imageMap: await imageResponse(imageMap, ttl),
       objects: objects.reduce<GuideImageResponse['objects']>(
         (acc, { imageMapObjectId, label, weight }) => {
           acc[imageMapObjectId] = { label, weight };

@@ -1,8 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
 import fs from 'fs-extra';
-import sharp from 'sharp';
 
 import { NotFoundError } from '@intake24/api/http/errors';
 import type { IoC } from '@intake24/api/ioc';
@@ -17,9 +15,8 @@ function processedImageService({
   logger: globalLogger,
   sourceImageService,
   imageProcessorConfig,
-  s3,
-  cryptoService,
-}: Pick<IoC, 'fsConfig' | 'logger' | 'sourceImageService' | 'imageProcessorConfig' | 's3' | 'cryptoService'>) {
+  imageStoreService,
+}: Pick<IoC, 'fsConfig' | 'logger' | 'sourceImageService' | 'imageProcessorConfig' | 'imageStoreService'>) {
   const { images: imagesPath } = fsConfig.local;
   const logger = globalLogger.child({ service: 'ProcessedImageService' });
 
@@ -54,88 +51,18 @@ function processedImageService({
     id: string,
     sourceImage: SourceImage | string,
   ): Promise<[ProcessedImage, ProcessedImage]> => {
-    const image
-      = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-
-    const fileName = `${randomUUID()}${path.extname(image.path)}`;
-    const fileDir = path.posix.join('as_served', id);
-    const fullPath = path.posix.join(fileDir, fileName);
-
-    const thumbFileName = `${randomUUID()}${path.extname(image.path)}`;
-    const thumbFileDir = path.posix.join('as_served', id, 'thumbnails');
-    const thumbFullPath = path.posix.join(fileDir, thumbFileName);
-
-    await Promise.all([
-      fs.ensureDir(path.join(imagesPath, fileDir)),
-      fs.ensureDir(path.join(imagesPath, thumbFileDir)),
-    ]);
-
-    await Promise.all([
-      sharp(path.join(imagesPath, image.path))
-        .resize(imageProcessorConfig.asServed.width)
-        .jpeg({ mozjpeg: true })
-        .toFile(path.join(imagesPath, fullPath)),
-      sharp(path.join(imagesPath, image.path))
-        .resize(imageProcessorConfig.asServed.thumbnailWidth)
-        .jpeg({ mozjpeg: true })
-        .toFile(path.join(imagesPath, thumbFullPath)),
-    ]);
-
-    return Promise.all([
-      ProcessedImage.create({
-        path: fullPath,
-        sourceId: image.id,
-        purpose: ProcessedImagePurposes.AsServedMainImage,
-      }),
-      ProcessedImage.create({
-        path: thumbFullPath,
-        sourceId: image.id,
-        purpose: ProcessedImagePurposes.AsServedThumbnail,
-      }),
-    ]);
-  };
-
-  const createAsServedImagesS3 = async (
-    id: string,
-    sourceImage: SourceImage | string,
-  ): Promise<[ProcessedImage, ProcessedImage]> => {
-    if (!s3.isEnabled()) {
-      return createAsServedImages(id, sourceImage);
-    }
-
     const image = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-    let srcImgStream = await s3.getObject(image.path);
+    const buff = await imageStoreService.downloadAsBuffer(image.path);
+    const { path: mainPath } = await imageStoreService.uploadFromBuffer(buff, 'processed', 'as_served', {
+      width: imageProcessorConfig.asServed.width,
+      quality: 85,
+    });
+    const { path: thumbPath } = await imageStoreService.uploadFromBuffer(buff, 'processed', 'as_served', {
+      width: imageProcessorConfig.asServed.thumbnailWidth,
+      quality: 85,
+    });
 
-    const mainResizer = sharp()
-      .resize(imageProcessorConfig.asServed.width)
-      .jpeg({ mozjpeg: true });
-
-    const mainBuff = await srcImgStream.pipe(mainResizer).toBuffer();
-    const mainHash = await cryptoService.getBufferHash(mainBuff);
-    const mainPath = path.posix.join('as_served', `${mainHash.substring(0, 12)}${path.extname(image.path)}`);
-
-    const mainObjInfo = await s3.putObject(mainPath, mainBuff, mainBuff.length, image.path.endsWith('.png') ? 'image/png' : 'image/jpeg');
-    if (!mainObjInfo || !mainObjInfo.etag) {
-      logger.error(`Failed to upload main image to S3. (Path: ${mainPath})`);
-      throw new Error('Failed to upload main image');
-    }
-
-    // Recreate stream for thumbnail as the previous one has been consumed
-    srcImgStream = await s3.getObject(image.path);
-
-    const thumbResizer = sharp()
-      .resize(imageProcessorConfig.asServed.thumbnailWidth)
-      .jpeg({ mozjpeg: true });
-
-    const thumbBuff = await srcImgStream.pipe(thumbResizer).toBuffer();
-    const thumbHash = await cryptoService.getBufferHash(thumbBuff);
-    const thumbPath = path.posix.join('as_served', `${thumbHash.substring(0, 12)}${path.extname(image.path)}`);
-
-    const thumbObjInfo = await s3.putObject(thumbPath, thumbBuff, thumbBuff.length, image.path.endsWith('.png') ? 'image/png' : 'image/jpeg');
-    if (!thumbObjInfo || !thumbObjInfo.etag) {
-      logger.error(`Failed to upload thumbnail image to S3. (Path: ${thumbPath})`);
-      throw new Error('Failed to upload thumbnail image');
-    }
+    logger.info(`Image map "${id}" uploaded to paths "${mainPath}" and "${thumbPath}"`);
 
     return Promise.all([
       ProcessedImage.create({
@@ -155,54 +82,17 @@ function processedImageService({
     id: string,
     sourceImage: SourceImage | string,
   ): Promise<ProcessedImage> => {
-    const image
-      = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-
-    const fileName = `${randomUUID()}${path.extname(image.path)}`;
-    const fileDir = path.posix.join('image_maps', id);
-    const fullPath = path.posix.join(fileDir, fileName);
-
-    await fs.ensureDir(path.join(imagesPath, fileDir));
-
-    await sharp(path.join(imagesPath, image.path))
-      .resize(imageProcessorConfig.imageMaps.width)
-      .jpeg({ mozjpeg: true })
-      .toFile(path.join(imagesPath, fullPath));
-
-    return ProcessedImage.create({
-      path: fullPath,
-      sourceId: image.id,
-      purpose: ProcessedImagePurposes.ImageMapBaseImage,
-    });
-  };
-
-  const createImageMapBaseImageS3 = async (
-    id: string,
-    sourceImage: SourceImage | string,
-  ): Promise<ProcessedImage> => {
-    if (!s3.isEnabled()) {
-      return createImageMapBaseImage(id, sourceImage);
-    }
-
     const image = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-    const srcImgStream = await s3.getObject(image.path);
+    const buff = await imageStoreService.downloadAsBuffer(image.path);
+    const { path } = await imageStoreService.uploadFromBuffer(buff, 'processed', 'image_maps', {
+      width: imageProcessorConfig.imageMaps.width,
+      quality: 85,
+    });
 
-    const resizer = sharp()
-      .resize(imageProcessorConfig.imageMaps.width)
-      .jpeg({ mozjpeg: true });
-
-    const processedBuff = await srcImgStream.pipe(resizer).toBuffer();
-    const processedHash = await cryptoService.getBufferHash(processedBuff);
-    const processedPath = path.posix.join('image_maps', `${processedHash.substring(0, 12)}${path.extname(image.path)}`);
-
-    const objInfo = await s3.putObject(processedPath, processedBuff, processedBuff.length, image.path.endsWith('.png') ? 'image/png' : 'image/jpeg');
-    if (!objInfo || !objInfo.etag) {
-      logger.error(`Failed to upload processed image to S3. (Path: ${processedPath})`);
-      throw new Error('Failed to upload processed image');
-    }
+    logger.info(`Image map "${id}" uploaded to path "${path}"`);
 
     return ProcessedImage.create({
-      path: processedPath,
+      path,
       sourceId: image.id,
       purpose: ProcessedImagePurposes.ImageMapBaseImage,
     });
@@ -213,61 +103,18 @@ function processedImageService({
     sourceImage: SourceImage | string,
     type: SelectionImageType,
   ): Promise<ProcessedImage> => {
-    const image
-      = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-
-    const fileName = `${randomUUID()}${path.extname(image.path)}`;
-    const fileDir = path.posix.join(type, id, 'selection');
-    const filePath = path.posix.join(fileDir, fileName);
-
-    await fs.ensureDir(path.join(imagesPath, fileDir));
-
-    await sharp(path.join(imagesPath, image.path))
-      .resize(
-        imageProcessorConfig.optionSelection.width,
-        imageProcessorConfig.optionSelection.height,
-      )
-      .jpeg({ mozjpeg: true })
-      .toFile(path.join(imagesPath, filePath));
-
-    return ProcessedImage.create({
-      path: filePath,
-      sourceId: image.id,
-      purpose: ProcessedImagePurposes.SelectionImage,
-    });
-  };
-
-  const createSelectionImageS3 = async (
-    id: string,
-    sourceImage: SourceImage | string,
-    type: SelectionImageType,
-  ): Promise<ProcessedImage> => {
-    if (!s3.isEnabled()) {
-      return createSelectionImage(id, sourceImage, type);
-    }
-
     const image = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-    const srcImgStream = await s3.getObject(image.path);
+    const buff = await imageStoreService.downloadAsBuffer(image.path);
+    const { path } = await imageStoreService.uploadFromBuffer(buff, 'processed', type, {
+      width: imageProcessorConfig.optionSelection.width,
+      height: imageProcessorConfig.optionSelection.height,
+      quality: 85,
+    });
 
-    const resizer = sharp()
-      .resize(
-        imageProcessorConfig.optionSelection.width,
-        imageProcessorConfig.optionSelection.height,
-      )
-      .jpeg({ mozjpeg: true });
-
-    const selectionBuff = await srcImgStream.pipe(resizer).toBuffer();
-    const selectionHash = await cryptoService.getBufferHash(selectionBuff);
-    const selectionPath = path.posix.join(type, `${selectionHash.substring(0, 12)}${path.extname(image.path)}`);
-
-    const objInfo = await s3.putObject(selectionPath, selectionBuff, selectionBuff.length, image.path.endsWith('.png') ? 'image/png' : 'image/jpeg');
-    if (!objInfo || !objInfo.etag) {
-      logger.error(`Failed to upload selection image to S3. (Path: ${selectionPath})`);
-      throw new Error('Failed to upload selection image');
-    }
+    logger.info(`Selection image "${id}" uploaded to path "${path}"`);
 
     return ProcessedImage.create({
-      path: selectionPath,
+      path,
       sourceId: image.id,
       purpose: ProcessedImagePurposes.SelectionImage,
     });
@@ -277,54 +124,17 @@ function processedImageService({
     drinkwareSetId: string,
     sourceImage: SourceImage | string,
   ): Promise<ProcessedImage> => {
-    const image
-      = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-
-    const fileName = `${randomUUID()}${path.extname(image.path)}`;
-    const fileDir = path.posix.join('drinkware', drinkwareSetId);
-    const fullPath = path.posix.join(fileDir, fileName);
-
-    await fs.ensureDir(path.join(imagesPath, fileDir));
-
-    await sharp(path.join(imagesPath, image.path))
-      .resize(imageProcessorConfig.drinkScale.width)
-      .jpeg({ mozjpeg: true })
-      .toFile(path.join(imagesPath, fullPath));
-
-    return ProcessedImage.create({
-      path: fullPath,
-      sourceId: image.id,
-      purpose: ProcessedImagePurposes.DrinkScaleBaseImage,
-    });
-  };
-
-  const createDrinkScaleBaseImageS3 = async (
-    drinkwareSetId: string,
-    sourceImage: SourceImage | string,
-  ): Promise<ProcessedImage> => {
-    if (!s3.isEnabled()) {
-      return createDrinkScaleBaseImage(drinkwareSetId, sourceImage);
-    }
-
     const image = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-    const srcImgStream = await s3.getObject(image.path);
+    const buff = await imageStoreService.downloadAsBuffer(image.path);
+    const { path } = await imageStoreService.uploadFromBuffer(buff, 'processed', 'drink_scale', {
+      width: imageProcessorConfig.drinkScale.width,
+      quality: 85,
+    });
 
-    const resizer = sharp()
-      .resize(imageProcessorConfig.drinkScale.width)
-      .jpeg({ mozjpeg: true });
-
-    const processedBuff = await srcImgStream.pipe(resizer).toBuffer();
-    const processedHash = await cryptoService.getBufferHash(processedBuff);
-    const processedPath = path.posix.join('drinkware', `${processedHash.substring(0, 12)}${path.extname(image.path)}`);
-
-    const objInfo = await s3.putObject(processedPath, processedBuff, processedBuff.length, image.path.endsWith('.png') ? 'image/png' : 'image/jpeg');
-    if (!objInfo || !objInfo.etag) {
-      logger.error(`Failed to upload drink scale base image to S3. (Path: ${processedPath})`);
-      throw new Error('Failed to upload drink scale base image');
-    }
+    logger.info(`Drinkware image "${drinkwareSetId}" uploaded to path "${path}"`);
 
     return ProcessedImage.create({
-      path: processedPath,
+      path,
       sourceId: image.id,
       purpose: ProcessedImagePurposes.DrinkScaleBaseImage,
     });
@@ -334,54 +144,17 @@ function processedImageService({
     foodLocalId: string,
     sourceImage: SourceImage | string,
   ): Promise<ProcessedImage> => {
-    const image
-      = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-
-    const fileName = `${randomUUID()}${path.extname(image.path)}`;
-    const fileDir = path.posix.join('food_thumbnails', foodLocalId);
-    const fullPath = path.posix.join(fileDir, fileName);
-
-    await fs.ensureDir(path.join(imagesPath, fileDir));
-
-    await sharp(path.join(imagesPath, image.path))
-      .resize(imageProcessorConfig.foodThumbnailImage.width)
-      .jpeg({ mozjpeg: true })
-      .toFile(path.join(imagesPath, fullPath));
-
-    return ProcessedImage.create({
-      path: fullPath,
-      sourceId: image.id,
-      purpose: ProcessedImagePurposes.FoodThumbnailImage,
-    });
-  };
-
-  const createFoodThumbnailImageS3 = async (
-    foodLocalId: string,
-    sourceImage: SourceImage | string,
-  ): Promise<ProcessedImage> => {
-    if (!s3.isEnabled()) {
-      return createFoodThumbnailImage(foodLocalId, sourceImage);
-    }
-
     const image = typeof sourceImage === 'string' ? await resolveSourceImage(sourceImage) : sourceImage;
-    const srcImgStream = await s3.getObject(image.path);
+    const buff = await imageStoreService.downloadAsBuffer(image.path);
+    const { path } = await imageStoreService.uploadFromBuffer(buff, 'processed', 'food_thumbnail', {
+      width: imageProcessorConfig.foodThumbnailImage.width,
+      quality: 85,
+    });
 
-    const resizer = sharp()
-      .resize(imageProcessorConfig.foodThumbnailImage.width)
-      .jpeg({ mozjpeg: true });
-
-    const processedBuff = await srcImgStream.pipe(resizer).toBuffer();
-    const processedHash = await cryptoService.getBufferHash(processedBuff);
-    const processedPath = path.posix.join('food_thumbnails', `${processedHash.substring(0, 12)}${path.extname(image.path)}`);
-
-    const objInfo = await s3.putObject(processedPath, processedBuff, processedBuff.length, image.path.endsWith('.png') ? 'image/png' : 'image/jpeg');
-    if (!objInfo || !objInfo.etag) {
-      logger.error(`Failed to upload food thumbnail image to S3. (Path: ${processedPath})`);
-      throw new Error('Failed to upload food thumbnail image');
-    }
+    logger.info(`Food thumbnail image "${foodLocalId}" uploaded to path "${path}"`);
 
     return ProcessedImage.create({
-      path: processedPath,
+      path,
       sourceId: image.id,
       purpose: ProcessedImagePurposes.FoodThumbnailImage,
     });
@@ -418,15 +191,10 @@ function processedImageService({
 
   return {
     createAsServedImages,
-    createAsServedImagesS3,
     createImageMapBaseImage,
-    createImageMapBaseImageS3,
     createSelectionImage,
-    createSelectionImageS3,
     createDrinkScaleBaseImage,
-    createDrinkScaleBaseImageS3,
     createFoodThumbnailImage,
-    createFoodThumbnailImageS3,
     destroy,
   };
 }

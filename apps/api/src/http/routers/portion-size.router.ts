@@ -30,21 +30,19 @@ function toSurveyResponse(entry: DrinkwareSetEntry): DrinkwareSetResponse {
 export function portionSize() {
   return initServer().router(contract.portionSize, {
     asServedSets: async ({ query: { id }, req }) => {
-      const { imagesBaseUrl } = req.scope.cradle;
       const records = await req.scope.cradle.portionSizeService.getAsServedSets(id);
 
       return {
         status: 200,
-        body: records.map(asServedResponse(imagesBaseUrl).setResponse),
+        body: await Promise.all(records.map(asServedResponse(req.scope.cradle).setResponse)),
       };
     },
     asServedSet: async ({ params: { id }, req }) => {
-      const { imagesBaseUrl } = req.scope.cradle;
       const record = await req.scope.cradle.portionSizeService.getAsServedSet(id);
 
       return {
         status: 200,
-        body: asServedResponse(imagesBaseUrl).setResponse(record),
+        body: await asServedResponse(req.scope.cradle).setResponse(record),
       };
     },
     drinkwareSets: async ({ query: { id }, req }) => {
@@ -88,39 +86,35 @@ export function portionSize() {
       };
     },
     guideImages: async ({ query: { id }, req }) => {
-      const { imagesBaseUrl } = req.scope.cradle;
       const records = await req.scope.cradle.portionSizeService.getGuideImages(id);
 
       return {
         status: 200,
-        body: records.map(imageMapsResponse(imagesBaseUrl).guideResponse),
+        body: await Promise.all(records.map(imageMapsResponse(req.scope.cradle).guideResponse)),
       };
     },
     guideImage: async ({ params: { id }, req }) => {
-      const { imagesBaseUrl } = req.scope.cradle;
       const record = await req.scope.cradle.portionSizeService.getGuideImage(id);
 
       return {
         status: 200,
-        body: imageMapsResponse(imagesBaseUrl).guideResponse(record),
+        body: await imageMapsResponse(req.scope.cradle).guideResponse(record),
       };
     },
     imageMaps: async ({ query: { id }, req }) => {
-      const { imagesBaseUrl } = req.scope.cradle;
       const records = await req.scope.cradle.portionSizeService.getImageMaps(id);
 
       return {
         status: 200,
-        body: records.map(imageMapsResponse(imagesBaseUrl).imageResponse),
+        body: await Promise.all(records.map(imageMapsResponse(req.scope.cradle).imageResponse)),
       };
     },
     imageMap: async ({ params: { id }, req }) => {
-      const { imagesBaseUrl } = req.scope.cradle;
       const record = await req.scope.cradle.portionSizeService.getImageMap(id);
 
       return {
         status: 200,
-        body: imageMapsResponse(imagesBaseUrl).imageResponse(record),
+        body: await imageMapsResponse(req.scope.cradle).imageResponse(record),
       };
     },
     standardUnits: async ({ query: { id }, req }) => {

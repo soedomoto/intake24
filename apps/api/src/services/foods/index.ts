@@ -10,6 +10,8 @@ export * from './food-or-category-lookup.service';
 export { foodOrCategoryLookupService, FoodOrCategoryLookupService } from './food-or-category-lookup.service';
 export * from './food-search.service';
 export { default as foodSearchService } from './food-search.service';
+export * from './image-store.service';
+export { default as imageStoreService } from './image-store.service';
 export * from './inheritable-attributes-service';
 export { default as inheritableAttributesService } from './inheritable-attributes-service';
 export { default as InvalidIdError } from './invalid-id-error';

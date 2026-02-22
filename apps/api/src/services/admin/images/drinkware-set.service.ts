@@ -50,7 +50,7 @@ function drinkwareSetService({
     return `${imagesBaseUrl}/${relativeUrl}`;
   }
 
-  async function getS3BaseImageUrl(relativeUrl: string, ttl = 60 * 60): Promise<string> {
+  async function getS3BaseImageUrl(relativeUrl: string, ttl = 3600): Promise<string> {
     if (cache && s3 && s3?.isEnabled()) {
       return await cache?.remember?.(`image-drinkware:base:${relativeUrl}`, ttl, async () => await s3?.presignedGetObject?.(relativeUrl, ttl));
     }
@@ -59,7 +59,7 @@ function drinkwareSetService({
     }
   }
 
-  async function getS3OverlayImageUrl(relativeUrl: string, ttl = 60 * 60): Promise<string> {
+  async function getS3OverlayImageUrl(relativeUrl: string, ttl = 3600): Promise<string> {
     if (cache && s3 && s3?.isEnabled()) {
       return await cache?.remember?.(`image-drinkware:overlay:${relativeUrl}`, ttl, async () => await s3?.presignedGetObject?.(relativeUrl, ttl));
     }
@@ -527,7 +527,7 @@ function drinkwareSetService({
     uploader: string,
     fileOrPath: ImageMulterFile | Express.Multer.File | string,
   ): Promise<ProcessedImage> => {
-    const sourceImage = await sourceImageService.uploadSourceImageS3(
+    const sourceImage = await sourceImageService.uploadSourceImage(
       {
         id,
         file:
@@ -542,7 +542,7 @@ function drinkwareSetService({
       'drink_scale',
     );
 
-    const processedImage = await processedImageService.createDrinkScaleBaseImageS3(id, sourceImage);
+    const processedImage = await processedImageService.createDrinkScaleBaseImage(id, sourceImage);
 
     return processedImage;
   };

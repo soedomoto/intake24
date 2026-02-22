@@ -35,6 +35,7 @@ import {
   i18nService,
   i18nStore,
   imageMapService,
+  imageStoreService,
   inheritableAttributesService,
   jwtRotationService,
   jwtService,
@@ -85,6 +86,7 @@ export default (container: AwilixContainer): void => {
     jwtRotationService: asFunction(jwtRotationService).singleton(),
     signInService: asFunction(signInService).singleton(),
 
+    imageStoreService: asFunction(imageStoreService).singleton(),
     asServedService: asFunction(asServedService).singleton(),
     drinkwareSetService: asFunction(drinkwareSetService).singleton(),
     guideImageService: asFunction(guideImageService).singleton(),
