@@ -15,6 +15,7 @@ import {
   Cache,
   cachedParentCategoriesService,
   categoryContentsService,
+  cryptoService,
   dataExportFields,
   dataExportMapper,
   dataExportService,
@@ -66,11 +67,11 @@ import {
   Subscriber,
   surveyService,
   surveySubmissionService,
+  syncService,
   userService,
 } from '@intake24/api/services';
 import { JobsQueueHandler, TasksQueueHandler } from '@intake24/api/services/core/queues';
 import { logger, Mailer } from '@intake24/common-backend';
-import cryptoService from '../services/core/crypto.service';
 
 export default (container: AwilixContainer): void => {
   container.register({
@@ -153,6 +154,7 @@ export default (container: AwilixContainer): void => {
     scheduler: asClass(Scheduler).singleton(),
     session: asClass(Session).singleton(),
     s3: asClass(S3).singleton(),
+    sync: asFunction(syncService).singleton(),
 
     jobsQueueHandler: asClass(JobsQueueHandler).singleton(),
     tasksQueueHandler: asClass(TasksQueueHandler).singleton(),

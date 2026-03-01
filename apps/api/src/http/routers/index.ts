@@ -17,6 +17,7 @@ import { portionSize } from './portion-size.router';
 import { subscription } from './subscription.router';
 import { surveyRespondent } from './survey-respondent.router';
 import { survey } from './survey.router';
+import { sync } from './sync.router';
 import user from './user';
 
 const server = initServer();
@@ -79,6 +80,16 @@ export function registerRouters(express: Router) {
         registerACLScope,
         isSurveyRespondent(),
       ],
+    },
+  );
+
+  createExpressEndpoints(
+    contract.sync,
+    server.router(contract.sync, sync()),
+    express,
+    {
+      responseValidation,
+      requestValidationErrorHandler,
     },
   );
 

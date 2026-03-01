@@ -38,6 +38,7 @@ module.exports = (env) => {
     entry: {
       server: path.resolve('./src/index.ts'),
       foodIndexBuilder: path.resolve('./src/food-index/workers/index-builder.ts'),
+      syncWorker: path.resolve('./src/services/sync/sync-worker.ts'),
     },
     output: {
       path: path.resolve(__dirname, 'dist'),

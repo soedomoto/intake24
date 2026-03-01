@@ -1,5 +1,5 @@
 export * from './auth';
-export * from './crypto.service';
+export { default as cryptoService, CryptoService } from './crypto.service';
 export { default as Filesystem } from './filesystem';
 export * from './i18n';
 export * from './pusher';

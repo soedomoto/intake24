@@ -4,6 +4,8 @@ export * from './core';
 export * from './feedback';
 export * from './foods';
 export * from './survey';
+export * from './sync';
+export { default as syncService } from './sync';
 export * from './user.service';
 export { default as userService } from './user.service';
 

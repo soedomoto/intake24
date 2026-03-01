@@ -76,6 +76,7 @@ import type {
   Subscriber,
   SurveyService,
   SurveySubmissionService,
+  SyncService,
   UserService,
 } from '@intake24/api/services';
 import type { JobsQueueHandler, TasksQueueHandler } from '@intake24/api/services/core/queues';
@@ -111,6 +112,7 @@ export interface IoC extends Jobs {
   securityConfig: Config['security'];
   servicesConfig: Config['services'];
   sessionConfig: Config['session'];
+  syncConfig: Config['sync'];
   imageProcessorConfig: Config['imageProcessor'];
   // Expose some config settings directly to avoid pulling in the whole config when it doesn't
   // make sense, e.g. for testing
@@ -151,6 +153,7 @@ export interface IoC extends Jobs {
   scheduler: Scheduler;
   session: Session;
   s3: S3;
+  sync: SyncService;
 
   // Queues
   jobsQueueHandler: JobsQueueHandler;
@@ -255,6 +258,7 @@ function configureContainer() {
     securityConfig: asValue(config.security),
     servicesConfig: asValue(config.services),
     sessionConfig: asValue(config.session),
+    syncConfig: asValue(config.sync),
     publisherConfig: asValue(config.publisher),
     subscriberConfig: asValue(config.subscriber),
     embeddingConfig: asValue(config.services.embedding),
