@@ -8,36 +8,20 @@
     </template>
     <div class="label">
       <slot name="label" />
-      <v-chip
-        v-if="label"
-        class="ma-1 ma-md-2 pa-3 pa-md-4 text-h6 font-weight-bold border-info-1"
-        color="info"
-      >
+      <v-chip v-if="label" class="ma-1 ma-md-2 pa-3 pa-md-4 text-h6 font-weight-bold border-info-1" color="info">
         {{ label }}
       </v-chip>
     </div>
-    <as-served-weight-factor
-      v-bind="weightFactorProps"
-      @update:model-value="updateWeightFactor"
-    />
+    <as-served-weight-factor v-bind="weightFactorProps" @update:model-value="updateWeightFactor" />
   </v-img>
   <v-container class="px-2">
     <v-row v-if="asServedData">
       <v-col class="pa-1 rounded-lg" :class="{ 'border-primary-2': isLessWeightFactorActive }" cols="3" lg sm="2">
         <v-card :disabled="isLessWeightFactorActive" @click="updateSelection(-1)">
           <v-img cover :src="firstThumbnail" />
-          <v-overlay
-            absolute
-            class="align-center justify-center"
-            contained
-            :model-value="true"
-            scroll-strategy="none"
-          >
+          <v-overlay absolute class="align-center justify-center" contained :model-value="true" scroll-strategy="none">
             <v-btn
-              color="transparent"
-              :disabled="isLessWeightFactorActive"
-              icon
-              size="x-large"
+              color="transparent" :disabled="isLessWeightFactorActive" icon size="x-large"
               :title="$t(`prompts.asServed.${type}.less`)"
             >
               <v-icon color="white" size="large">
@@ -48,32 +32,22 @@
         </v-card>
       </v-col>
       <v-col
-        v-for="(images, idx) in asServedData.images" :key="idx"
-        class="pa-1 rounded-lg"
-        :class="{ 'border-primary-2': isSelected(idx) }"
-        cols="3"
-        lg
-        sm="2"
+        v-for="(images, idx) in asServedData.images" :key="idx" class="pa-1 rounded-lg"
+        :class="{ 'border-primary-2': isSelected(idx) }" cols="3" lg sm="2"
       >
         <v-card @click="setSelection(idx)">
           <v-img cover :src="images.thumbnailUrl" />
         </v-card>
       </v-col>
-      <v-col v-if="showMoreWeightFactor" class="pa-1 rounded-lg" :class="{ 'border-primary-2': isMoreWeightFactorActive }" cols="3" lg sm="2">
+      <v-col
+        v-if="showMoreWeightFactor" class="pa-1 rounded-lg"
+        :class="{ 'border-primary-2': isMoreWeightFactorActive }" cols="3" lg sm="2"
+      >
         <v-card :disabled="isMoreWeightFactorActive" @click="updateSelection(1)">
           <v-img cover :src="lastThumbnail" />
-          <v-overlay
-            absolute
-            class="align-center justify-center"
-            contained
-            :model-value="true"
-            scroll-strategy="none"
-          >
+          <v-overlay absolute class="align-center justify-center" contained :model-value="true" scroll-strategy="none">
             <v-btn
-              color="transparent"
-              :disabled="isMoreWeightFactorActive"
-              icon
-              size="x-large"
+              color="transparent" :disabled="isMoreWeightFactorActive" icon size="x-large"
               :title="$t(`prompts.asServed.${type}.more`)"
             >
               <v-icon color="white" size="large">
@@ -97,13 +71,13 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 import type { WeightFactorProps } from './AsServedWeightFactor.vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import type { Prompts } from '@intake24/common/prompts';
 import type { EncodedFood, SelectedAsServedImage } from '@intake24/common/surveys';
 import type { AsServedSetResponse } from '@intake24/common/types/http/foods';
 import { ImagePlaceholder } from '@intake24/survey/components/elements';
+import { runInWorker, searchWorker } from '@intake24/survey/services/sync.service/worker.service';
 import AsServedWeightFactor from './AsServedWeightFactor.vue';
-import { useFetchImageData } from './use-fetch-image-data';
 import { useLabels } from './use-labels';
 
 const props = defineProps({
@@ -137,14 +111,25 @@ const emit = defineEmits(['confirm', 'update:modelValue']);
 const denominator = 4;
 const objectIdx = ref<number | undefined>(undefined);
 
-const asServedUrl = computed(() => `portion-sizes/as-served-sets/${props.asServedSetId}`);
+// TODO: deprecation in favour of using indexedDB and cached images
 
-const { imageData: asServedData } = useFetchImageData<AsServedSetResponse>({
-  url: asServedUrl,
-  onFetch: () => {
-    initSelection();
-  },
+// const asServedUrl = computed(() => `portion-sizes/as-served-sets/${props.asServedSetId}`);
+
+// const { imageData: asServedData } = useFetchImageData<AsServedSetResponse>({
+//   url: asServedUrl,
+//   onFetch: () => {
+//     initSelection();
+//   },
+// });
+
+const asServedData = ref<AsServedSetResponse | null>(null);
+onMounted(async () => {
+  const result = await runInWorker<AsServedSetResponse | null>(searchWorker, { procedure: 'getAsServedSet', params: { asServedSetId: props.asServedSetId } });
+  asServedData.value = result.data ?? null;
+  initSelection();
 });
+
+// END TODO
 
 const { labels } = useLabels(props, { type: 'asServed', data: asServedData });
 const label = computed(() => {

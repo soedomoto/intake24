@@ -123,6 +123,9 @@ export default defineConfig(({ mode }) => {
       }),
       VitePWA({
         disable: disablePwa,
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.ts',
         registerType: 'autoUpdate',
         includeAssets: [
           'icons/icon.svg',
@@ -162,10 +165,13 @@ export default defineConfig(({ mode }) => {
             },
           ],
         },
-        workbox: {
-          cleanupOutdatedCaches: true,
+        injectManifest: {
           maximumFileSizeToCacheInBytes: 4000000,
           globPatterns: ['**/*.{css,js,html,svg,png,ico,txt,woff2}'],
+        },
+        devOptions: {
+          enabled: true,
+          type: 'module',
         },
       }),
     ].filter(Boolean),

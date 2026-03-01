@@ -1,7 +1,9 @@
+import type { SearchWorkerParam } from './sync.service/worker.types';
 import type { RecipeFood } from '@intake24/common/types';
-import type { FoodSearchResponse, UserFoodData } from '@intake24/common/types/http';
 
+import type { FoodSearchResponse, UserFoodData } from '@intake24/common/types/http';
 import http from './http.service';
+import { runInWorker, searchWorker } from './sync.service/worker.service';
 
 export type SearchOptions = {
   recipe?: boolean;
@@ -22,7 +24,19 @@ export default {
   },
 
   getData: async (localeId: string, foodCode: string): Promise<UserFoodData> => {
-    const { data } = await http.get<UserFoodData>(`foods/${localeId}/${foodCode}`);
+    console.log('Fetching food data for', { localeId, foodCode });
+
+    const { data } = await runInWorker<UserFoodData>(searchWorker, {
+      procedure: 'getFoodData',
+      params: { localeId, foodCode },
+    } as SearchWorkerParam);
+
+    if (!data)
+      throw new Error(`No data received for food ${foodCode} in locale ${localeId}`);
+
+    // const { data } = await http.get<UserFoodData>(`foods/${localeId}/${foodCode}`);
+    // console.log('Received food data', { data, workerData });
+
     return data;
   },
 

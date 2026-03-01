@@ -8,7 +8,7 @@ import i18n from './i18n';
 import { loading } from './mixins';
 import vuetify from './plugins/vuetify';
 import router from './router';
-import { errorHandler, httpService } from './services';
+import { errorHandler, httpService, initializeSync, tsRestService } from './services';
 import { cookieConsentConfig, cookieConsentPlugin } from '@intake24/ui';
 import * as CookieConsent from 'vanilla-cookieconsent';
 import { createManager } from '@vue-youtube/core';
@@ -25,6 +25,7 @@ app.config.errorHandler = errorHandler;
 // app.config.warnHandler = warnHandler;
 
 app.config.globalProperties.$http = httpService;
+app.config.globalProperties.$tsRest = tsRestService;
 
 // @ts-expect-error vue mixin type issue
 app.mixin(loading);
@@ -45,6 +46,15 @@ const id = import.meta.env.VITE_CLARITY_PROJECT_ID;
 if (id) {
   Clarity.init(id);
 };
-app.mount('#app');
+
+// Initialize pub/sub before mounting
+initializeSync()
+  .then(() => {
+    app.mount('#app');
+  })
+  .catch((error) => {
+    console.error('Failed to initialize Sync:', error);
+  });
 
 app.config.globalProperties.$http.init(router, useAuth);
+app.config.globalProperties.$tsRest.init(router, useAuth);
