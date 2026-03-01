@@ -12,6 +12,7 @@ import { portionSize } from './portion-size.contract';
 import { subscription } from './subscription.contract';
 import { surveyRespondent } from './survey-respondent.contract';
 import { survey } from './survey.contract';
+import { sync } from './sync.contract';
 import user from './user';
 
 const c = initContract();
@@ -32,6 +33,7 @@ export const contract = c.router({
   portionSize,
   surveyRespondent,
   admin,
+  sync,
 });
 
 export default contract;
