@@ -2,6 +2,7 @@ packages:
   - apps/**
   - packages/**
 onlyBuiltDependencies:
+  - '@firebase/util'
   - '@parcel/watcher'
   - core-js
   - es5-ext
@@ -9,6 +10,7 @@ onlyBuiltDependencies:
   - json-editor-vue
   - msgpackr-extract
   - nodejieba
+  - protobufjs
   - puppeteer
   - sharp
   - simple-git-hooks
