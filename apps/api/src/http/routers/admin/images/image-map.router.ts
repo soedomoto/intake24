@@ -32,7 +32,6 @@ export function imageMap() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('ImageMap.id')), 'ASC']],
           include: ['baseImage'],
-          // transform: responseCollection.mapListResponse,
         });
 
         images.data = await Promise.all(images.data.map(set => responseCollection.mapListResponse(set)));

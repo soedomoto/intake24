@@ -26,46 +26,28 @@ export type UpdateDrinkwareSetInputWithFiles = UpdateDrinkwareSetInput & {
 
 function drinkwareSetService({
   kyselyDb,
-  imagesBaseUrl,
   logger,
   sourceImageService,
   processedImageService,
   fsConfig,
-  cache,
-  s3,
+  imageStoreService,
 }: Pick<
   IoC,
   | 'kyselyDb'
-  | 'imagesBaseUrl'
   | 'logger'
   | 'sourceImageService'
   | 'processedImageService'
   | 'fsConfig'
-  | 'cache'
-  | 's3'
+  | 'imageStoreService'
 >) {
   const { images: imagesPath } = fsConfig.local;
 
-  function getImageUrl(relativeUrl: string): string {
-    return `${imagesBaseUrl}/${relativeUrl}`;
+  async function getBaseImageUrl(relativeUrl: string, ttl = 3600): Promise<string> {
+    return imageStoreService.getImageUrl(relativeUrl, 'drink_scale', 'main', ttl);
   }
 
-  async function getS3BaseImageUrl(relativeUrl: string, ttl = 3600): Promise<string> {
-    if (cache && s3 && s3?.isEnabled()) {
-      return await cache?.remember?.(`image-drinkware:base:${relativeUrl}`, ttl, async () => await s3?.presignedGetObject?.(relativeUrl, ttl));
-    }
-    else {
-      return getImageUrl(relativeUrl);
-    }
-  }
-
-  async function getS3OverlayImageUrl(relativeUrl: string, ttl = 3600): Promise<string> {
-    if (cache && s3 && s3?.isEnabled()) {
-      return await cache?.remember?.(`image-drinkware:overlay:${relativeUrl}`, ttl, async () => await s3?.presignedGetObject?.(relativeUrl, ttl));
-    }
-    else {
-      return getImageUrl(relativeUrl);
-    }
+  async function getOverlayImageUrl(relativeUrl: string, ttl = 3600): Promise<string> {
+    return imageStoreService.getImageUrl(relativeUrl, 'drink_scale', 'overlay', ttl);
   }
 
   function parseLocaleTranslation(text: string | null): LocaleTranslation {
@@ -328,8 +310,8 @@ function drinkwareSetService({
       fullLevel: record.fullLevel,
       emptyLevel: record.emptyLevel,
       volumeSamples,
-      baseImageUrl: await getS3BaseImageUrl(record.baseImageUrl),
-      overlayImageUrl: await getS3OverlayImageUrl(record.overlayImageUrl),
+      baseImageUrl: await getBaseImageUrl(record.baseImageUrl),
+      overlayImageUrl: await getOverlayImageUrl(record.overlayImageUrl),
     };
   };
 
@@ -363,8 +345,8 @@ function drinkwareSetService({
       fullLevel: record.fullLevel,
       emptyLevel: record.emptyLevel,
       volumeSamples: volumeSamples[record.id],
-      baseImageUrl: getRelativePaths ? record.baseImageUrl : await getS3BaseImageUrl(record.baseImageUrl),
-      overlayImageUrl: getRelativePaths ? record.overlayImageUrl : await getS3OverlayImageUrl(record.overlayImageUrl),
+      baseImageUrl: getRelativePaths ? record.baseImageUrl : await getBaseImageUrl(record.baseImageUrl),
+      overlayImageUrl: getRelativePaths ? record.overlayImageUrl : await getOverlayImageUrl(record.overlayImageUrl),
     })));
   };
 
@@ -447,7 +429,7 @@ function drinkwareSetService({
         'volume_samples_normalised',
       ),
       volumeMethod: parseVolumeMethod(record.volumeMethod),
-      baseImageUrl: await getS3BaseImageUrl(record.baseImagePath),
+      baseImageUrl: await getBaseImageUrl(record.baseImagePath),
     };
   }
 
@@ -829,7 +811,7 @@ function drinkwareSetService({
         return {
           id: record.id,
           description: record.description,
-          imageUrl: await getS3BaseImageUrl(record.imagePath),
+          imageUrl: await getBaseImageUrl(record.imagePath),
         };
       })),
     };
