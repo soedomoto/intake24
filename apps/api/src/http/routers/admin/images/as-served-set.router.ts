@@ -32,7 +32,6 @@ export function asServedSet() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('AsServedSet.id')), 'ASC']],
           include: ['selectionImage'],
-          // transform: responseCollection.asServedSetListResponse,
         });
 
         asServedSets.data = await Promise.all(asServedSets.data.map(set => responseCollection.asServedSetListResponse(set)));

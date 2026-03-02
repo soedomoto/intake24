@@ -36,7 +36,6 @@ export function guideImage() {
           columns: ['id', 'description'],
           order: [[fn('lower', col('GuideImage.id')), 'ASC']],
           include: ['selectionImage'],
-          // transform: responseCollection.guideListResponse,
         });
 
         guideImages.data = await Promise.all(guideImages.data.map(image => responseCollection.guideListResponse(image)));

@@ -16,7 +16,7 @@ function imageStoreService({ fsConfig, cache, s3, logger, cryptoService }: Pick<
       .toFormat('jpeg');
   };
 
-  const getImageUrl = async (path: string, type: SourceImageType | SelectionImageType, subtype: 'selection' | 'main' | 'thumbnail', ttl = 3600) => {
+  const getImageUrl = async (path: string, type: SourceImageType | SelectionImageType, subtype: 'selection' | 'main' | 'thumbnail' | 'overlay', ttl = 3600) => {
     if (s3?.isEnabled?.()) {
       return await cache?.remember?.(`${type}:${subtype}:${path}` as any, ttl, async () => await s3?.presignedGetObject?.(path, ttl));
     }
