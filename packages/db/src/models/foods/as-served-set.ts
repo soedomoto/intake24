@@ -7,7 +7,8 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
-import { BelongsTo, Column, DataType, HasMany, Scopes, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { BelongsTo, Column, DataType, HasMany, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { LocaleTranslation } from '@intake24/common/types';
 import { AsServedImage, ProcessedImage } from '.';
@@ -60,6 +61,20 @@ export default class AsServedSet extends BaseModel<
     // @ts-expect-error: Sequelize/TS issue for setting custom values
     this.setDataValue('label', value && Object.keys(value).length ? JSON.stringify(value) : null);
   }
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
+
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
+  declare updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => ProcessedImage, 'selectionImageId')
   declare selectionImage?: NonAttribute<ProcessedImage>;

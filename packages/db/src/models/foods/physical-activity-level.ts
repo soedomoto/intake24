@@ -5,6 +5,7 @@ import type {
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { Column, DataType, Scopes, Table } from 'sequelize-typescript';
 
 import BaseModel from '../model';
@@ -41,6 +42,19 @@ export default class PhysicalActivityLevel extends BaseModel<
     type: DataType.DOUBLE,
   })
   declare coefficient: number;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 }
 
 export type PhysicalActivityLevelAttributes = Attributes<PhysicalActivityLevel>;

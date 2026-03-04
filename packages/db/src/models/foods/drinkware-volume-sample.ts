@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, DataType, Scopes, Table } from 'sequelize-typescript';
 
 import { DrinkwareScale } from '.';
@@ -49,6 +50,19 @@ export default class DrinkwareVolumeSample extends BaseModel<
     type: DataType.DOUBLE,
   })
   declare volume: number;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @BelongsTo(() => DrinkwareScale, 'drinkwareScaleId')
   declare scale?: NonAttribute<DrinkwareScale>;

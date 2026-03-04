@@ -8,6 +8,7 @@ import type {
 } from 'sequelize';
 import type { NutrientTableRecordCreationAttributes } from './nutrient-table-record';
 
+import { literal } from 'sequelize';
 import { Column, DataType, HasMany, HasOne, Scopes, Table } from 'sequelize-typescript';
 import {
   NutrientTableCsvMapping,
@@ -41,10 +42,27 @@ export default class NutrientTable extends BaseModel<
   declare id: CreationOptional<string>;
 
   @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
+
+  @Column({
     allowNull: false,
     type: DataType.STRING(512),
   })
   declare description: string;
+
+  // @Column({
+  //   type: DataType.BOOLEAN,
+  // })
+  // declare isHidden?: CreationOptional<boolean>;
+
+  // @Column({
+  //   type: DataType.BIGINT,
+  // })
+  // declare csvMappingId?: CreationOptional<number>;
 
   @HasMany(() => NutrientTableRecord, 'nutrientTableId')
   records?: NonAttribute<NutrientTableRecord[]>;
@@ -57,6 +75,13 @@ export default class NutrientTable extends BaseModel<
 
   @HasMany(() => NutrientTableCsvMappingNutrient, 'nutrientTableId')
   csvMappingNutrients?: NonAttribute<NutrientTableCsvMappingNutrient[]>;
+
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
+  declare updatedAt: CreationOptional<Date>;
 }
 
 export type NutrientTableAttributes = Attributes<NutrientTable>;

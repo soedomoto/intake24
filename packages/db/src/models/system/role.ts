@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BelongsToMany,
   Column,
@@ -57,6 +58,13 @@ export default class Role extends BaseModel<InferAttributes<Role>, InferCreation
     type: DataType.TEXT,
   })
   declare description: CreationOptional<string | null>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

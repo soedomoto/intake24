@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsToMany, Column, DataType, HasMany, HasOne, Table } from 'sequelize-typescript';
 
 import {
@@ -50,10 +51,17 @@ export default class Category extends BaseModel<
   declare isHidden: CreationOptional<boolean>;
 
   @Column({
-    allowNull: false,
-    type: DataType.UUID,
+    allowNull: true,
+    type: DataType.DATE,
   })
-  declare version: string;
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @HasOne(() => CategoryAttribute)
   declare attributes?: NonAttribute<CategoryAttribute>;

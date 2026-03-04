@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BelongsTo,
   Column,
@@ -90,6 +91,13 @@ export default class ClientErrorReport extends BaseModel<
     defaultValue: true,
   })
   declare new: boolean;
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

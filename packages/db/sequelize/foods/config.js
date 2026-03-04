@@ -3,6 +3,15 @@ const dotenv = require('dotenv');
 
 dotenv.config({ path: path.resolve('../../apps/api/.env') });
 
+const postgresOptions = {
+  supportBigNumbers: true,
+  bigNumberStrings: true,
+};
+
+if (process.env.DB_CONNECTION_SSL === 'true') {
+  postgresOptions.ssl = { rejectUnauthorized: true };
+}
+
 const dialectOptions = {
   mariadb: {
     supportBigNumbers: true,
@@ -13,9 +22,7 @@ const dialectOptions = {
     bigNumberStrings: true,
   },
   mssql: {},
-  postgres: {
-    ssl: process.env.DB_CONNECTION_SSL === 'true',
-  },
+  postgres: postgresOptions,
 };
 
 module.exports = {

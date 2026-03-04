@@ -7,6 +7,7 @@ import type {
   NonAttribute,
 } from 'sequelize';
 import { uniqBy } from 'lodash';
+import { literal } from 'sequelize';
 import {
   BelongsToMany,
   Column,
@@ -138,6 +139,13 @@ export default class User extends BaseModel<InferAttributes<User>, InferCreation
     type: DataType.DATE,
   })
   declare disabledAt: CreationOptional<Date | null>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

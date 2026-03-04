@@ -1,11 +1,13 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
-import { BelongsTo, Column, DataType, ForeignKey, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { BelongsTo, Column, DataType, ForeignKey, Table, UpdatedAt } from 'sequelize-typescript';
 
 import { User } from '.';
 import BaseModel from '../model';
@@ -46,6 +48,16 @@ export default class UserPassword extends BaseModel<
     type: DataType.STRING(64),
   })
   declare passwordHasher: string;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
+
+  @UpdatedAt
+  declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => User, 'userId')
   declare user?: NonAttribute<User[]>;

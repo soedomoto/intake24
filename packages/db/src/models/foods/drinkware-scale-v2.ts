@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, DataType, Scopes, Table } from 'sequelize-typescript';
 
 import type { LocaleTranslation } from '@intake24/common/types';
@@ -118,6 +119,19 @@ export default class DrinkwareScaleV2 extends BaseModel<
     defaultValue: 'lookUpTable',
   })
   declare volumeMethod: DrinkwareScaleVolumeMethod;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @BelongsTo(() => DrinkwareSet, 'drinkwareSetId')
   declare drinkwareSet?: NonAttribute<DrinkwareSet>;

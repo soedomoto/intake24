@@ -1,11 +1,13 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
-import { BelongsTo, Column, DataType, ForeignKey, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { BelongsTo, Column, DataType, ForeignKey, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { Sex, WeightTarget } from '@intake24/common/feedback';
 
@@ -82,6 +84,16 @@ export default class UserPhysicalData extends BaseModel<
     type: DataType.STRING(64),
   })
   declare weightTarget: WeightTarget | null;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
+
+  @UpdatedAt
+  declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => User, 'userId')
   declare user?: NonAttribute<User[]>;

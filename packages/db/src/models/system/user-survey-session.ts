@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, CreatedAt, DataType, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { SurveyState } from '@intake24/common/surveys';
@@ -58,6 +59,13 @@ export default class UserSurveySession extends BaseModel<
     // @ts-expect-error: Sequelize/TS issue for setting custom values
     this.setDataValue('sessionData', JSON.stringify(value));
   }
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

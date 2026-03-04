@@ -1,10 +1,12 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
-import { Column, DataType, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { Column, DataType, Table, UpdatedAt } from 'sequelize-typescript';
 
 import BaseModel from '../model';
 
@@ -31,6 +33,16 @@ export default class PopularityCounter extends BaseModel<
     type: DataType.INTEGER,
   })
   declare counter: number;
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
+
+  @UpdatedAt
+  declare readonly updatedAt: CreationOptional<Date>;
 }
 
 export type PopularityCounterAttributes = Attributes<PopularityCounter>;

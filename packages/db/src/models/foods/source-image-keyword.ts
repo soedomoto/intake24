@@ -1,10 +1,12 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, DataType, Scopes, Table } from 'sequelize-typescript';
 
 import { SourceImage } from '.';
@@ -29,6 +31,19 @@ export default class SourceImageKeyword extends BaseModel<
     type: DataType.BIGINT,
   })
   declare sourceImageId: string;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @Column({
     allowNull: false,

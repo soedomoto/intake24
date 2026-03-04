@@ -1,11 +1,13 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
-import { Column, DataType, HasMany, Scopes, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { Column, DataType, HasMany, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
 
 import { SystemNutrientType } from '.';
 import BaseModel from '../model';
@@ -41,6 +43,16 @@ export default class SystemNutrientUnit extends BaseModel<
     type: DataType.STRING(32),
   })
   declare symbol: string;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
+
+  @UpdatedAt
+  declare readonly updatedAt: CreationOptional<Date>;
 
   @HasMany(() => SystemNutrientType, 'unitId')
   declare nutrientTypes?: NonAttribute<SystemNutrientType[]>;

@@ -1,11 +1,13 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
-import { BelongsTo, Column, DataType, Scopes, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { BelongsTo, Column, DataType, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
 
 import { SurveySubmissionFood } from '.';
 import BaseModel from '../model';
@@ -47,6 +49,16 @@ export default class SurveySubmissionPortionSizeField extends BaseModel<
     type: DataType.STRING(512),
   })
   declare value: string;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
+
+  @UpdatedAt
+  declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => SurveySubmissionFood, 'foodId')
   declare food?: NonAttribute<SurveySubmissionFood>;

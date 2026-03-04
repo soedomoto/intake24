@@ -6,7 +6,8 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
-import { BelongsTo, Column, DataType, HasMany, Scopes, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { BelongsTo, Column, DataType, HasMany, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
 
 import { SurveySubmissionExternalSource, SurveySubmissionMeal } from '.';
 import BaseModel from '../model';
@@ -84,6 +85,16 @@ export default class SurveySubmissionMissingFood extends BaseModel<
     type: DataType.STRING(128),
   })
   declare barcode: string | null;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
+
+  @UpdatedAt
+  declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => SurveySubmissionMeal, 'mealId')
   declare meal?: NonAttribute<SurveySubmissionMeal>;

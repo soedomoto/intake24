@@ -7,6 +7,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, DataType, Table } from 'sequelize-typescript';
 
 import { FoodsNutrientType, NutrientTableRecord } from '@intake24/db';
@@ -49,6 +50,19 @@ export default class NutrientTableRecordNutrient extends BaseModel<
     type: DataType.DOUBLE,
   })
   declare unitsPer100g: number;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @BelongsTo(() => FoodsNutrientType, 'nutrientTypeId')
   declare nutrientType?: NonAttribute<FoodsNutrientType>;

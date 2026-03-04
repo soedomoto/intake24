@@ -7,6 +7,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   AfterCreate,
   AfterDestroy,
@@ -243,6 +244,13 @@ export default class Survey extends BaseModel<
     defaultValue: 600,
   })
   declare minimumSubmissionInterval: CreationOptional<number>;
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @Column({
     allowNull: true,

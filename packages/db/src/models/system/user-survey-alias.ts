@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BelongsTo,
   Column,
@@ -68,6 +69,13 @@ export default class UserSurveyAlias extends BaseModel<
     type: DataType.STRING(128),
   })
   declare urlAuthToken: string;
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

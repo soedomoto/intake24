@@ -5,6 +5,7 @@ import type {
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { Column, CreatedAt, DataType, ForeignKey, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { SecurableType } from '@intake24/common/security';
@@ -64,6 +65,13 @@ export default class UserSecurable extends BaseModel<
     // @ts-expect-error: Sequelize/TS issue for setting custom values
     this.setDataValue('fields', value ? JSON.stringify(value) : null);
   }
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

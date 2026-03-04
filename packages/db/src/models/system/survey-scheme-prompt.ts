@@ -5,6 +5,7 @@ import type {
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { Column, CreatedAt, DataType, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { SinglePrompt } from '@intake24/common/prompts';
@@ -52,6 +53,13 @@ export default class SurveySchemePrompt extends BaseModel<
     // @ts-expect-error: Sequelize/TS issue for setting custom values
     this.setDataValue('prompt', JSON.stringify(value));
   }
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

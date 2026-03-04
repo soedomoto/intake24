@@ -5,6 +5,7 @@ import type {
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { Column, CreatedAt, DataType, ForeignKey, Table, UpdatedAt } from 'sequelize-typescript';
 
 import { Permission, User } from '.';
@@ -33,6 +34,13 @@ export default class PermissionUser extends BaseModel<
     type: DataType.BIGINT,
   })
   declare userId: string;
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

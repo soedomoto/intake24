@@ -1,12 +1,6 @@
 import type { AuthenticatorTransportFuture, CredentialDeviceType } from '@simplewebauthn/server';
-import type {
-  Attributes,
-  CreationAttributes,
-  CreationOptional,
-  InferAttributes,
-  InferCreationAttributes,
-  NonAttribute,
-} from 'sequelize';
+import type { Attributes, CreationAttributes, CreationOptional, InferAttributes, InferCreationAttributes, NonAttribute } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, CreatedAt, DataType, Table, UpdatedAt } from 'sequelize-typescript';
 
 import { MFADevice } from '.';
@@ -78,6 +72,13 @@ export default class MFAAuthenticator extends BaseModel<
     // @ts-expect-error: Sequelize/TS issue for setting custom values
     this.setDataValue('transports', JSON.stringify(value ?? []));
   }
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BeforeCreate,
   BelongsTo,
@@ -73,6 +74,13 @@ export default class MFADevice extends BaseModel<
     type: DataType.BOOLEAN,
   })
   declare preferred: CreationOptional<boolean>;
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

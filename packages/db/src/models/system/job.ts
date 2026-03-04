@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BelongsTo,
   Column,
@@ -116,6 +117,13 @@ export default class Job extends BaseModel<InferAttributes<Job>, InferCreationAt
     type: DataType.DATE,
   })
   declare completedAt: CreationOptional<Date | null>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

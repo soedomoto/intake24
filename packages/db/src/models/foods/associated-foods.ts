@@ -6,7 +6,8 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
-import { BelongsTo, Column, DataType, ForeignKey, Scopes, Table } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { BelongsTo, Column, DataType, ForeignKey, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { LocaleTranslation } from '@intake24/common/types';
 import { Category, Food, FoodsLocale } from '@intake24/db';
@@ -108,6 +109,20 @@ export default class AssociatedFood extends BaseModel<
     type: DataType.BIGINT,
   })
   declare orderBy: string;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
+
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
+  declare updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => Food, 'foodCode')
   declare food?: Food;

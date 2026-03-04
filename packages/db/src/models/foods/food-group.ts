@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { Column, DataType, HasMany, Table } from 'sequelize-typescript';
 
 import { Food, FoodGroupLocal } from '.';
@@ -28,6 +29,19 @@ export default class FoodGroup extends BaseModel<
     type: DataType.BIGINT,
   })
   declare id: CreationOptional<string>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @Column({
     allowNull: false,

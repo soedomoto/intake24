@@ -1,11 +1,5 @@
-import type {
-  Attributes,
-  CreationAttributes,
-  CreationOptional,
-  InferAttributes,
-  InferCreationAttributes,
-  NonAttribute,
-} from 'sequelize';
+import type { Attributes, CreationAttributes, CreationOptional, InferAttributes, InferCreationAttributes, NonAttribute } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, CreatedAt, DataType, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { Application } from '@intake24/common/types';
@@ -65,6 +59,13 @@ export default class LanguageTranslation extends BaseModel<
     // @ts-expect-error: Sequelize/TS issue for setting custom values
     this.setDataValue('messages', JSON.stringify(value));
   }
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

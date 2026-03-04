@@ -1,10 +1,12 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, DataType, HasOne, Scopes, Table } from 'sequelize-typescript';
 
 import { FoodsNutrientUnit, NutrientTableRecordNutrient, NutrientTypeInKcal } from '.';
@@ -43,6 +45,19 @@ export default class NutrientType extends BaseModel<
     type: DataType.BIGINT,
   })
   declare unitId: string;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @BelongsTo(() => FoodsNutrientUnit, 'unitId')
   declare unit?: NonAttribute<FoodsNutrientUnit>;

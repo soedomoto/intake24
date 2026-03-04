@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, DataType, HasMany, Scopes, Table } from 'sequelize-typescript';
 
 import { AsServedImage, AsServedSet, ImageMap, SourceImage } from '.';
@@ -64,6 +65,19 @@ export default class ProcessedImage extends BaseModel<
     type: DataType.INTEGER,
   })
   declare purpose: ProcessedImagePurpose;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @Column({
     allowNull: false,

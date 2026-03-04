@@ -5,6 +5,7 @@ import type {
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { Column, CreatedAt, DataType, Table, UpdatedAt } from 'sequelize-typescript';
 
 import type { JobType, JobTypeParams } from '@intake24/common/types';
@@ -69,6 +70,13 @@ export default class Task extends BaseModel<InferAttributes<Task>, InferCreation
   set params(value: JobTypeParams) {
     this.setDataValue('params', JSON.stringify(value ?? {}));
   }
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

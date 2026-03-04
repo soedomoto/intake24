@@ -1,10 +1,12 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BelongsTo,
   BelongsToMany,
@@ -62,10 +64,18 @@ export default class Food extends BaseModel<InferAttributes<Food>, InferCreation
   declare foodGroupId: string;
 
   @Column({
-    allowNull: false,
+    allowNull: true,
     type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: string;
+  declare version?: CreationOptional<string>;
+
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
+  declare updatedAt: CreationOptional<Date>;
 
   @HasOne(() => FoodAttribute, 'foodCode')
   declare attributes?: NonAttribute<FoodAttribute>;

@@ -7,6 +7,7 @@ import type {
   NonAttribute,
   Transaction,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   AfterBulkCreate,
   AfterCreate,
@@ -75,6 +76,13 @@ export default class Permission extends BaseModel<
     type: DataType.TEXT,
   })
   declare description: CreationOptional<string | null>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare createdAt: CreationOptional<Date>;

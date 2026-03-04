@@ -8,6 +8,7 @@ import type {
 } from 'sequelize';
 import type { Securable } from '..';
 
+import { literal } from 'sequelize';
 import {
   BelongsTo,
   BelongsToMany,
@@ -201,6 +202,13 @@ export default class FeedbackScheme
     type: DataType.STRING(32),
   })
   declare visibility: CreationOptional<RecordVisibility>;
+
+  @Column({
+    allowNull: false,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;

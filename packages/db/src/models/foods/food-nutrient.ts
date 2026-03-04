@@ -1,11 +1,13 @@
 import type {
   Attributes,
   CreationAttributes,
+  CreationOptional,
   ForeignKey as ForeignKeyBrand,
   InferAttributes,
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BelongsTo,
   Column,
@@ -42,6 +44,19 @@ export default class FoodNutrient extends BaseModel<
     type: DataType.BIGINT,
   })
   declare nutrientTableRecordId: ForeignKeyBrand<NutrientTableRecord['id']>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @BelongsTo(() => FoodLocal, 'foodLocalId')
   declare foodLocal?: NonAttribute<FoodLocal>;

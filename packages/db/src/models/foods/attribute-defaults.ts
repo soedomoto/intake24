@@ -5,6 +5,7 @@ import type {
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { Column, DataType, Table } from 'sequelize-typescript';
 
 import type { UseInRecipeType } from '@intake24/common/types';
@@ -52,6 +53,19 @@ export default class AttributeDefaults extends BaseModel<
     type: DataType.INTEGER,
   })
   declare useInRecipes: UseInRecipeType;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 }
 
 export type AttributeDefaultsAttributes = Attributes<AttributeDefaults>;

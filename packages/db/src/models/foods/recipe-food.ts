@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import {
   BelongsTo,
   Column,
@@ -14,7 +15,6 @@ import {
   HasMany,
   Scopes,
   Table,
-  UpdatedAt,
 } from 'sequelize-typescript';
 
 import { FoodsLocale, SynonymSet } from '@intake24/db';
@@ -79,10 +79,21 @@ export default class RecipeFood extends BaseModel<
   })
   declare synonymsId: string | null;
 
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
+
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
   declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => FoodsLocale, 'localeId')

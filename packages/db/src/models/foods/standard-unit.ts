@@ -5,7 +5,8 @@ import type {
   InferAttributes,
   InferCreationAttributes,
 } from 'sequelize';
-import { Column, CreatedAt, DataType, Table, UpdatedAt } from 'sequelize-typescript';
+import { literal } from 'sequelize';
+import { Column, CreatedAt, DataType, Table } from 'sequelize-typescript';
 
 import type { RequiredLocaleTranslation } from '@intake24/common/types';
 
@@ -28,6 +29,13 @@ export default class StandardUnit extends BaseModel<
     type: DataType.STRING(64),
   })
   declare id: CreationOptional<string>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @Column({
     allowNull: false,
@@ -66,7 +74,11 @@ export default class StandardUnit extends BaseModel<
   @CreatedAt
   declare createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
   declare updatedAt: CreationOptional<Date>;
 }
 

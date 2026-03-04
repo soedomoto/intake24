@@ -7,6 +7,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, BelongsToMany, Column, DataType, HasMany, Table } from 'sequelize-typescript';
 
 import type { NutrientTableRecordNutrientCreationAttributes } from '@intake24/db';
@@ -39,6 +40,19 @@ export default class NutrientTableRecord extends BaseModel<
     type: DataType.BIGINT,
   })
   declare id: CreationOptional<string>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @Column({
     allowNull: false,

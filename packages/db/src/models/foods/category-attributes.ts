@@ -6,6 +6,7 @@ import type {
   InferCreationAttributes,
   NonAttribute,
 } from 'sequelize';
+import { literal } from 'sequelize';
 import { BelongsTo, Column, DataType, ForeignKey, Scopes, Table } from 'sequelize-typescript';
 
 import type { UseInRecipeType } from '@intake24/common/types';
@@ -64,6 +65,19 @@ export default class CategoryAttribute extends BaseModel<
     type: DataType.INTEGER,
   })
   declare useInRecipes: CreationOptional<UseInRecipeType | null>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.DATE,
+  })
+  declare updatedAt?: CreationOptional<Date>;
+
+  @Column({
+    allowNull: true,
+    type: DataType.UUID,
+    defaultValue: literal('gen_random_uuid()'),
+  })
+  declare version?: CreationOptional<string>;
 
   @BelongsTo(() => Category, 'categoryCode')
   declare category?: NonAttribute<Category>;
