@@ -1,5 +1,324 @@
 import { z } from 'zod';
 
+export const syncSurveyParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveyParam = z.infer<typeof syncSurveyParam>;
+
+export const syncSurveyResponse = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  schemeId: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveyResponse = z.infer<typeof syncSurveyResponse>;
+
+export const syncSurveySchemeParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySchemeParam = z.infer<typeof syncSurveySchemeParam>;
+
+export const syncSurveySchemeResponse = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  prompts: z.array(z.object({
+    id: z.string(),
+    type: z.enum(['text', 'number', 'select', 'multiselect', 'boolean']),
+    label: z.record(z.string(), z.string().nullable()),
+    options: z.array(z.object({
+      value: z.string(),
+      label: z.record(z.string(), z.string().nullable()),
+    })).optional(),
+    orderBy: z.number(),
+    createdAt: z.date().optional(),
+    updatedAt: z.date().optional(),
+    deletedAt: z.date().optional(),
+  })),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySchemeResponse = z.infer<typeof syncSurveySchemeResponse>;
+
+export const syncSurveySubmissionParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionParam = z.infer<typeof syncSurveySubmissionParam>;
+
+export const syncSurveySubmissionResponse = z.object({
+  id: z.string(),
+  surveyId: z.string(),
+  respondentId: z.string(),
+  submittedAt: z.date(),
+  customFields: z.array(z.object({
+    name: z.string(),
+    value: z.string(),
+  })),
+  externalSources: z.array(z.object({
+    name: z.string(),
+    value: z.string(),
+  })),
+  fields: z.array(z.object({
+    promptId: z.string(),
+    value: z.string(),
+  })),
+  meals: z.array(z.object({
+    name: z.string(),
+    customFields: z.array(z.object({
+      name: z.string(),
+      value: z.string(),
+    })),
+    foods: z.array(z.object({
+      code: z.string(),
+      name: z.string().nullable(),
+      foodGroupId: z.string().nullable(),
+      portionSizeFields: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+      })),
+      nutrientFields: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+      })),
+      customFields: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+      })),
+    })),
+  })),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionResponse = z.infer<typeof syncSurveySubmissionResponse>;
+
+export const syncSurveySubmissionCustomFieldParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionCustomFieldParam = z.infer<typeof syncSurveySubmissionCustomFieldParam>;
+
+export const syncSurveySubmissionCustomFieldResponse = z.object({
+  id: z.string(),
+  surveySubmissionId: z.string(),
+  name: z.string(),
+  value: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionCustomFieldResponse = z.infer<typeof syncSurveySubmissionCustomFieldResponse>;
+
+export const syncSurveySubmissionExternalSourceParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionExternalSourceParam = z.infer<typeof syncSurveySubmissionExternalSourceParam>;
+
+export const syncSurveySubmissionExternalSourceResponse = z.object({
+  id: z.string(),
+  surveySubmissionId: z.string(),
+  name: z.string(),
+  value: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionExternalSourceResponse = z.infer<typeof syncSurveySubmissionExternalSourceResponse>;
+
+export const syncSurveySubmissionFieldParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionFieldParam = z.infer<typeof syncSurveySubmissionFieldParam>;
+
+export const syncSurveySubmissionFieldResponse = z.object({
+  id: z.string(),
+  surveySubmissionId: z.string(),
+  promptId: z.string(),
+  value: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionFieldResponse = z.infer<typeof syncSurveySubmissionFieldResponse>;
+
+export const syncSurveySubmissionMealParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionMealParam = z.infer<typeof syncSurveySubmissionMealParam>;
+
+export const syncSurveySubmissionMealResponse = z.object({
+  id: z.string(),
+  surveySubmissionId: z.string(),
+  name: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionMealResponse = z.infer<typeof syncSurveySubmissionMealResponse>;
+
+// SurveySubmissionMealCustomField
+
+export const syncSurveySubmissionMealCustomFieldParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionMealCustomFieldParam = z.infer<typeof syncSurveySubmissionMealCustomFieldParam>;
+
+export const syncSurveySubmissionMealCustomFieldResponse = z.object({
+  id: z.string(),
+  surveySubmissionMealId: z.string(),
+  name: z.string(),
+  value: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionMealCustomFieldResponse = z.infer<typeof syncSurveySubmissionMealCustomFieldResponse>;
+
+// SurveySubmissionFood
+
+export const syncSurveySubmissionFoodParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionFoodParam = z.infer<typeof syncSurveySubmissionFoodParam>;
+
+export const syncSurveySubmissionFoodResponse = z.object({
+  id: z.string(),
+  surveySubmissionMealId: z.string(),
+  code: z.string(),
+  name: z.string().nullable(),
+  foodGroupId: z.string().nullable(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionFoodResponse = z.infer<typeof syncSurveySubmissionFoodResponse>;
+
+// SurveySubmissionFoodCustomField
+
+export const syncSurveySubmissionFoodCustomFieldParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionFoodCustomFieldParam = z.infer<typeof syncSurveySubmissionFoodCustomFieldParam>;
+
+export const syncSurveySubmissionFoodCustomFieldResponse = z.object({
+  id: z.string(),
+  surveySubmissionFoodId: z.string(),
+  name: z.string(),
+  value: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionFoodCustomFieldResponse = z.infer<typeof syncSurveySubmissionFoodCustomFieldResponse>;
+
+// SurveySubmissionMissingFood
+
+export const syncSurveySubmissionMissingFoodParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionMissingFoodParam = z.infer<typeof syncSurveySubmissionMissingFoodParam>;
+
+export const syncSurveySubmissionMissingFoodResponse = z.object({
+  id: z.string(),
+  surveySubmissionId: z.string(),
+  description: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionMissingFoodResponse = z.infer<typeof syncSurveySubmissionMissingFoodResponse>;
+
+// SurveySubmissionNutrient
+
+export const syncSurveySubmissionNutrientParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionNutrientParam = z.infer<typeof syncSurveySubmissionNutrientParam>;
+
+export const syncSurveySubmissionNutrientResponse = z.object({
+  id: z.string(),
+  surveySubmissionFoodId: z.string(),
+  name: z.string(),
+  value: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionNutrientResponse = z.infer<typeof syncSurveySubmissionNutrientResponse>;
+
+// SurveySubmissionPortionSizeField
+
+export const syncSurveySubmissionPortionSizeFieldParam = z.object({
+  id: z.string(),
+  version: z.string(),
+});
+
+export type SyncSurveySubmissionPortionSizeFieldParam = z.infer<typeof syncSurveySubmissionPortionSizeFieldParam>;
+
+export const syncSurveySubmissionPortionSizeFieldResponse = z.object({
+  id: z.string(),
+  surveySubmissionFoodId: z.string(),
+  name: z.string(),
+  value: z.string(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  deletedAt: z.date().optional(),
+  version: z.string().optional(),
+});
+
+export type SyncSurveySubmissionPortionSizeFieldResponse = z.infer<typeof syncSurveySubmissionPortionSizeFieldResponse>;
+
 export const syncFoodParam = z.object({
   code: z.string(),
   version: z.string(),
@@ -355,3 +674,117 @@ export const syncProcessedImageResponse = z.object({
 });
 
 export type SyncProcessedImageResponse = z.infer<typeof syncProcessedImageResponse>;
+
+export const entityEnum = z.enum([
+  // == SURVEY-RELATED ==
+  'Survey',
+  'SurveyScheme',
+  'SurveySubmission',
+  'SurveySubmissionCustomField',
+  'SurveySubmissionExternalSource',
+  'SurveySubmissionField',
+  'SurveySubmissionMeal',
+  'SurveySubmissionMealCustomField',
+  'SurveySubmissionFood',
+  'SurveySubmissionFoodCustomField',
+  'SurveySubmissionMissingFood',
+  'SurveySubmissionNutrient',
+  'SurveySubmissionPortionSizeField',
+
+  // == FOOD-RELATED ==
+  'AsServedImage',
+  'AsServedSet',
+  // 'AssociatedFood',
+  // 'AttributeDefaults',
+  // 'Brand',
+  'Category',
+  // 'CategoryAttribute',
+  'CategoryCategory',
+  'CategoryLocal',
+  'CategoryPortionSizeMethod',
+  // 'DrinkwareScale',
+  // 'DrinkwareScaleV2',
+  // 'DrinkwareSet',
+  // 'DrinkwareVolumeSample',
+  'Food',
+  // 'FoodAttribute',
+  'FoodCategory',
+  'FoodGroup',
+  // 'FoodGroupLocal',
+  'FoodLocal',
+  // 'FoodLocalList',
+  'FoodNutrient',
+  'FoodPortionSizeMethod',
+  // 'FoodThumbnailImage',
+  'FoodsLocale',
+  // 'GuideImage',
+  // 'GuideImageObject',
+  // 'ImageMap',
+  // 'ImageMapObject',
+  'NutrientTable',
+  // 'NutrientTableCsvMapping',
+  // 'NutrientTableCsvMappingField',
+  // 'NutrientTableCsvMappingNutrient',
+  'NutrientTableRecord',
+  // 'NutrientTableRecordField',
+  'NutrientTableRecordNutrient',
+  // 'NutrientTypeInKcal',
+  // 'FoodsNutrientType',
+  // 'FoodsNutrientUnit',
+  // 'PhysicalActivityLevel',
+  'ProcessedImage',
+  // 'RecipeFoodStep',
+  // 'RecipeFood',
+  // 'SourceImageKeyword',
+  // 'SourceImage',
+  // 'SplitList',
+  // 'SplitWord',
+  // 'StandardUnit',
+  // 'SynonymSet',
+]);
+export type EntityEnum = z.infer<typeof entityEnum>;
+
+const pagination = z.object({
+  offset: z.number().optional().default(0),
+  limit: z.number().optional().default(100),
+});
+
+const paginationMeta = pagination.merge(z.object({
+  total: z.number(),
+}));
+
+export const syncVersionsQuery = z.object({
+  entity: entityEnum,
+  pagination: pagination.optional().default({ offset: 0, limit: 100 }),
+  since: z.date().optional(),
+});
+
+export type SyncVersionsQuery = z.infer<typeof syncVersionsQuery>;
+
+export const syncVersionsResponse = z.object({
+  meta: z.object({
+    entity: entityEnum,
+    pagination: paginationMeta,
+  }),
+  data: z.union([
+    syncAsServedImageResponse.array(),
+    syncAsServedSetResponse.array(),
+    syncCategoryResponse.array(),
+    syncCategoryCategoryResponse.array(),
+    syncCategoryLocalResponse.array(),
+    syncCategoryPortionSizeMethodResponse.array(),
+    syncFoodResponse.array(),
+    syncFoodCategoryResponse.array(),
+    syncFoodGroupResponse.array(),
+    syncFoodLocalResponse.array(),
+    syncFoodNutrientResponse.array(),
+    syncFoodPortionSizeMethodResponse.array(),
+    syncFoodLocaleResponse.array(),
+    syncNutrientTableResponse.array(),
+    syncNutrientTableRecordResponse.array(),
+    syncNutrientTableRecordNutrientResponse.array(),
+    syncProcessedImageResponse.array(),
+  ]),
+});
+
+export type SyncVersionsResponse = z.infer<typeof syncVersionsResponse>;

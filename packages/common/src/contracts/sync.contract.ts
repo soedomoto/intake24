@@ -1,7 +1,22 @@
 import { initContract } from '@ts-rest/core';
-import { syncAsServedImageParam, syncAsServedImageResponse, syncAsServedSetParam, syncAsServedSetResponse, syncCategoryCategoryParam, syncCategoryCategoryResponse, syncCategoryLocalParam, syncCategoryLocalResponse, syncCategoryParam, syncCategoryPortionSizeMethodParam, syncCategoryPortionSizeMethodResponse, syncCategoryResponse, syncFoodCategoryParam, syncFoodCategoryResponse, syncFoodGroupParam, syncFoodGroupResponse, syncFoodLocaleParam, syncFoodLocaleResponse, syncFoodLocalParam, syncFoodLocalResponse, syncFoodNutrientParam, syncFoodNutrientResponse, syncFoodParam, syncFoodPortionSizeMethodParam, syncFoodPortionSizeMethodResponse, syncFoodResponse, syncNutrientTableParam, syncNutrientTableRecordNutrientParam, syncNutrientTableRecordNutrientResponse, syncNutrientTableRecordParam, syncNutrientTableRecordResponse, syncNutrientTableResponse, syncProcessedImageParam, syncProcessedImageResponse } from '../types/http';
+import { entityEnum, syncAsServedImageParam, syncAsServedImageResponse, syncAsServedSetParam, syncAsServedSetResponse, syncCategoryCategoryParam, syncCategoryCategoryResponse, syncCategoryLocalParam, syncCategoryLocalResponse, syncCategoryParam, syncCategoryPortionSizeMethodParam, syncCategoryPortionSizeMethodResponse, syncCategoryResponse, syncFoodCategoryParam, syncFoodCategoryResponse, syncFoodGroupParam, syncFoodGroupResponse, syncFoodLocaleParam, syncFoodLocaleResponse, syncFoodLocalParam, syncFoodLocalResponse, syncFoodNutrientParam, syncFoodNutrientResponse, syncFoodParam, syncFoodPortionSizeMethodParam, syncFoodPortionSizeMethodResponse, syncFoodResponse, syncNutrientTableParam, syncNutrientTableRecordNutrientParam, syncNutrientTableRecordNutrientResponse, syncNutrientTableRecordParam, syncNutrientTableRecordResponse, syncNutrientTableResponse, syncProcessedImageParam, syncProcessedImageResponse, syncVersionsQuery, syncVersionsResponse } from '../types/http';
 
 export const sync = initContract().router({
+  entities: {
+    method: 'GET',
+    path: '/sync/entities',
+    responses: {
+      200: entityEnum.array(),
+    },
+  },
+  versions: {
+    method: 'POST',
+    path: '/sync/versions',
+    body: syncVersionsQuery,
+    responses: {
+      200: syncVersionsResponse,
+    },
+  },
   foods: {
     method: 'POST',
     path: '/sync/foods',
