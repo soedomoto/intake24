@@ -48,7 +48,7 @@ export default class CategoryCategory extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => Category, 'subcategoryCode')
   declare subcategory?: NonAttribute<Category>;

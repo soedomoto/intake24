@@ -94,7 +94,7 @@ export default class RecipeFood extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare readonly updatedAt: CreationOptional<Date>;
+  declare readonly updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => FoodsLocale, 'localeId')
   declare locale?: NonAttribute<FoodsLocale>;

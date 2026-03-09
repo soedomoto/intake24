@@ -20,7 +20,6 @@ import {
   HasOne,
   Scopes,
   Table,
-  UpdatedAt,
 } from 'sequelize-typescript';
 
 import { surveyPermissions } from '@intake24/common/security';
@@ -250,7 +249,7 @@ export default class Survey extends BaseModel<
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: CreationOptional<string>;
+  declare version?: CreationOptional<string>;
 
   @Column({
     allowNull: true,
@@ -303,7 +302,11 @@ export default class Survey extends BaseModel<
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
   declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => User, 'ownerId')

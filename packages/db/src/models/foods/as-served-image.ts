@@ -86,7 +86,7 @@ export default class AsServedImage extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => AsServedSet, 'asServedSetId')
   declare asServedSet?: NonAttribute<AsServedSet>;

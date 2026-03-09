@@ -81,7 +81,7 @@ export default class NutrientTable extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 }
 
 export type NutrientTableAttributes = Attributes<NutrientTable>;

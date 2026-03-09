@@ -72,7 +72,7 @@ export default class DrinkwareSet extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => ImageMap, 'imageMapId')
   declare imageMap?: NonAttribute<ImageMap>;

@@ -8,7 +8,7 @@ import type {
   NonAttribute,
 } from 'sequelize';
 import { literal } from 'sequelize';
-import { BelongsTo, Column, DataType, HasMany, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
+import { BelongsTo, Column, DataType, HasMany, Scopes, Table } from 'sequelize-typescript';
 
 import type { LocaleTranslation } from '@intake24/common/types';
 import { AsServedImage, ProcessedImage } from '.';
@@ -74,7 +74,7 @@ export default class AsServedSet extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => ProcessedImage, 'selectionImageId')
   declare selectionImage?: NonAttribute<ProcessedImage>;

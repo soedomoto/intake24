@@ -7,7 +7,7 @@ import type {
   NonAttribute,
 } from 'sequelize';
 import { literal } from 'sequelize';
-import { BelongsTo, Column, DataType, ForeignKey, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
+import { BelongsTo, Column, DataType, ForeignKey, Scopes, Table } from 'sequelize-typescript';
 
 import type { LocaleTranslation } from '@intake24/common/types';
 import { Category, Food, FoodsLocale } from '@intake24/db';
@@ -122,7 +122,7 @@ export default class AssociatedFood extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => Food, 'foodCode')
   declare food?: Food;

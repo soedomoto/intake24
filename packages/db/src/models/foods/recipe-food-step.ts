@@ -158,7 +158,7 @@ export default class RecipeFoodStep extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare readonly updatedAt: CreationOptional<Date>;
+  declare readonly updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => RecipeFood, 'recipeFoodsId')
   declare recipeFood?: NonAttribute<RecipeFood>;

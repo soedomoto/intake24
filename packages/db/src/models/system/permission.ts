@@ -18,7 +18,6 @@ import {
   HasMany,
   Scopes,
   Table,
-  UpdatedAt,
 } from 'sequelize-typescript';
 
 import { aclConfig } from '@intake24/common-backend';
@@ -82,12 +81,16 @@ export default class Permission extends BaseModel<
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: CreationOptional<string>;
+  declare version?: CreationOptional<string>;
 
   @CreatedAt
   declare createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
   declare updatedAt: CreationOptional<Date>;
 
   @BelongsToMany(() => Role, () => PermissionRole)

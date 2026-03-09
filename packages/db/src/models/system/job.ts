@@ -14,7 +14,6 @@ import {
   DataType,
   ForeignKey,
   Table,
-  UpdatedAt,
 } from 'sequelize-typescript';
 
 import type { JobType, JobTypeParams } from '@intake24/common/types';
@@ -123,12 +122,16 @@ export default class Job extends BaseModel<InferAttributes<Job>, InferCreationAt
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: CreationOptional<string>;
+  declare version?: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
   declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => User, 'userId')

@@ -7,7 +7,7 @@ import type {
   NonAttribute,
 } from 'sequelize';
 import { literal } from 'sequelize';
-import { BelongsTo, Column, DataType, Scopes, Table, UpdatedAt } from 'sequelize-typescript';
+import { BelongsTo, Column, DataType, Scopes, Table } from 'sequelize-typescript';
 
 import { SurveySubmissionFood, SystemNutrientType } from '.';
 import BaseModel from '../model';
@@ -56,10 +56,14 @@ export default class SurveySubmissionNutrient extends BaseModel<
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: CreationOptional<string>;
+  declare version?: CreationOptional<string>;
 
-  @UpdatedAt
-  declare readonly updatedAt: CreationOptional<Date>;
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
+  declare readonly updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => SurveySubmissionFood, 'foodId')
   declare food?: NonAttribute<SurveySubmissionFood>;

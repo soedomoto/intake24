@@ -75,7 +75,7 @@ export default class Food extends BaseModel<InferAttributes<Food>, InferCreation
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 
   @HasOne(() => FoodAttribute, 'foodCode')
   declare attributes?: NonAttribute<FoodAttribute>;

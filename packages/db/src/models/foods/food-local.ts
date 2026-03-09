@@ -124,7 +124,7 @@ export default class FoodLocal extends BaseModel<
     type: DataType.DATE,
     defaultValue: literal('CURRENT_TIMESTAMP'),
   })
-  declare updatedAt: CreationOptional<Date>;
+  declare updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => Food, 'foodCode')
   declare main?: NonAttribute<Food>;

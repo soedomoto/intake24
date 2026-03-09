@@ -1,6 +1,6 @@
 import type { Attributes, CreationAttributes, CreationOptional, InferAttributes, InferCreationAttributes, NonAttribute } from 'sequelize';
 import { literal } from 'sequelize';
-import { BelongsTo, Column, CreatedAt, DataType, Table, UpdatedAt } from 'sequelize-typescript';
+import { BelongsTo, Column, CreatedAt, DataType, Table } from 'sequelize-typescript';
 
 import type { Application } from '@intake24/common/types';
 import type { LocaleMessageDictionary } from '@intake24/i18n';
@@ -65,12 +65,16 @@ export default class LanguageTranslation extends BaseModel<
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: CreationOptional<string>;
+  declare version?: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
   declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => Language, 'languageId')

@@ -18,7 +18,6 @@ import {
   HasMany,
   Scopes,
   Table,
-  UpdatedAt,
 } from 'sequelize-typescript';
 import type { RecordVisibility } from '@intake24/common/security';
 
@@ -134,12 +133,16 @@ export default class SystemLocale
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: CreationOptional<string>;
+  declare version?: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
   declare readonly updatedAt: CreationOptional<Date>;
 
   @BelongsTo(() => Language, {

@@ -14,7 +14,6 @@ import {
   DataType,
   Scopes,
   Table,
-  UpdatedAt,
 } from 'sequelize-typescript';
 import type { Subscription, SubscriptionType } from '@intake24/common/types';
 
@@ -72,13 +71,17 @@ export default class UserSubscription extends BaseModel<
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version: CreationOptional<string>;
+  declare version?: CreationOptional<string>;
 
   @CreatedAt
   declare readonly createdAt: CreationOptional<Date>;
 
-  @UpdatedAt
-  declare readonly updatedAt: CreationOptional<Date>;
+  @Column({
+    allowNull: false,
+    type: DataType.DATE,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  })
+  declare readonly updatedAt?: CreationOptional<Date>;
 
   @BelongsTo(() => User, 'userId')
   declare user?: NonAttribute<User>;
