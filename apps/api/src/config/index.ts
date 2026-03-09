@@ -28,7 +28,6 @@ import s3, { S3Config } from './s3';
 import security from './security';
 import services from './services';
 import session from './session';
-import sync, { SyncConfig } from './sync';
 
 export * from './app';
 export * from './cache';
@@ -59,7 +58,6 @@ export type Config = {
   security: SecurityConfig;
   services: ServicesConfig;
   session: SessionConfig;
-  sync: SyncConfig;
   imageProcessor: ImageProcessorConfig;
   publisher: PublisherConfig;
   subscriber: SubscriberConfig;
@@ -84,7 +82,6 @@ const config: Config = {
   publisher,
   subscriber,
   s3,
-  sync,
 };
 
 export default config;

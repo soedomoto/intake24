@@ -67,7 +67,6 @@ import {
   Subscriber,
   surveyService,
   surveySubmissionService,
-  syncService,
   userService,
 } from '@intake24/api/services';
 import { JobsQueueHandler, TasksQueueHandler } from '@intake24/api/services/core/queues';
@@ -154,7 +153,6 @@ export default (container: AwilixContainer): void => {
     scheduler: asClass(Scheduler).singleton(),
     session: asClass(Session).singleton(),
     s3: asClass(S3).singleton(),
-    sync: asFunction(syncService).singleton(),
 
     jobsQueueHandler: asClass(JobsQueueHandler).singleton(),
     tasksQueueHandler: asClass(TasksQueueHandler).singleton(),

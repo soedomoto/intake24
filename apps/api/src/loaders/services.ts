@@ -54,8 +54,6 @@ export default async (ops: Ops): Promise<void> => {
   ioc.cradle.reindexingSubscriberService.init();
   await ioc.cradle.reindexingSubscriberService.subscribeToChannel();
 
-  await ioc.cradle.sync.init();
-
   // Exit signal handlers
   process.on('SIGINT', exitSignalHandler);
   process.on('SIGTERM', exitSignalHandler);
