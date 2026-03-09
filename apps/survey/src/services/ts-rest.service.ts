@@ -5,7 +5,8 @@ import type { AuthStoreDef } from '../stores';
 import { initClient, tsRestFetchApi } from '@ts-rest/core';
 import { initQueryClient } from '@ts-rest/vue-query';
 import trim from 'lodash/trim';
-import { sync as contract } from '@intake24/common/contracts/sync.contract';
+import { sync } from '@intake24/common/contracts/sync.contract';
+import { profile } from '@intake24/common/contracts/user/profile.contract';
 import type { SubscribeCallback } from '@intake24/ui/types';
 
 const baseUrl = [import.meta.env.VITE_API_HOST, import.meta.env.VITE_API_URL]
@@ -20,6 +21,11 @@ const subscribeTokenRefresh = (cb: SubscribeCallback) => tokenSubscribers.push(c
 function onTokenRefreshed(errRefreshing?: Error) {
   return tokenSubscribers.map(cb => cb(errRefreshing as AxiosError));
 }
+
+// Using whole contract resulting: Cannot access "node:stream.Readable" in client code
+// Most likely from feedback.contract.ts
+// Use it partially
+const contract = { sync, user: { profile } };
 
 export let tsRestClient = initClient(contract, {
   baseUrl,

@@ -1,9 +1,9 @@
-import type { SearchWorkerParam } from './sync.service/worker.types';
-import type { RecipeFood } from '@intake24/common/types';
+import type { RPCRequest, RPCResponse } from './sync.service/worker.types';
 
+import type { RecipeFood } from '@intake24/common/types';
 import type { FoodSearchResponse, UserFoodData } from '@intake24/common/types/http';
 import http from './http.service';
-import { runInWorker, searchWorker } from './sync.service/worker.service';
+import { mainRpc } from './sync.service';
 
 export type SearchOptions = {
   recipe?: boolean;
@@ -26,10 +26,12 @@ export default {
   getData: async (localeId: string, foodCode: string): Promise<UserFoodData> => {
     console.log('Fetching food data for', { localeId, foodCode });
 
-    const { data } = await runInWorker<UserFoodData>(searchWorker, {
-      procedure: 'getFoodData',
-      params: { localeId, foodCode },
-    } as SearchWorkerParam);
+    // const { data } = await runInWorker<UserFoodData>(searchWorker, {
+    //   procedure: 'getFoodData',
+    //   params: { localeId, foodCode },
+    // } as SearchWorkerParam);
+
+    const data = await mainRpc.rpc<RPCRequest<'getFoodData'>, RPCResponse<'getFoodData'>>('getFoodData', { localeId, foodCode });
 
     if (!data)
       throw new Error(`No data received for food ${foodCode} in locale ${localeId}`);

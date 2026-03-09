@@ -1,16 +1,11 @@
 import type { NavigationGuard } from 'vue-router';
-import type { SyncWorkerParam, SyncWorkerSyncParam } from '../services/sync.service/worker.service';
-
+import type { RPCRequest, RPCResponse } from '../services/sync.service/worker.types';
 import { HttpStatusCode, isAxiosError } from 'axios';
-import cloneDeep from 'lodash/cloneDeep';
-import type { SurveyEntryResponse } from '@intake24/common/types/http';
-import { getSync, idbService, surveyService, userService } from '../services';
-import { syncWorker } from '../services/sync.service/worker.service';
+import type { SearchSortingAlgorithm, SurveyStatus } from '@intake24/common/surveys/survey';
+import type { SyncSystemSurveyResponseSnake, SyncSystemSurveySchemeResponseSnake } from '@intake24/common/types/http';
+import { surveyService } from '../services';
+import { mainRpc } from '../services/sync.service';
 import { useAuth, useSurvey, useUser } from '../stores';
-
-syncWorker.postMessage({
-  procedure: 'sync',
-} as SyncWorkerSyncParam);
 
 export const feedbackParametersGuard: NavigationGuard = async (to, from, next) => {
   const {
@@ -190,37 +185,101 @@ export const dataSyncMiddleware: NavigationGuard = async (to, _from, next) => {
   const { params: { surveyId } } = to;
   const survey = useSurvey();
 
-  // Load data from IDB to stores
+  // setTimeout(() => {
+  mainRpc.rpc<RPCRequest<'syncMaster'>, RPCResponse<'syncMaster'>>('syncMaster', { surveySlug: surveyId.toString() });
+  // }, 3000);
 
-  const parameters = await idbService.get('surveyInfo', surveyId.toString());
-  if (parameters) {
-    survey.setParameters(parameters as SurveyEntryResponse);
+  try {
+    console.log('Data sync middleware - fetching survey info from sqlite worker', surveyId);
+
+    const sSurveys = await mainRpc.rpc<RPCRequest<'proxyToWorker'>, SyncSystemSurveyResponseSnake[]>('proxyToWorker', {
+      workerId: 'sqlite',
+      method: 'sqliteExecute',
+      payload: {
+        query: `select s.* from system_surveys s where s.slug = ?`,
+        values: [surveyId.toString()],
+      },
+    });
+    const [{ id, slug, name, state, number_of_submissions_for_feedback, survey_scheme_id, search_settings, session, suspension_reason }] = sSurveys || [];
+    const { sortingAlgorithm, matchScoreWeight } = JSON.parse(search_settings || '{}') as { sortingAlgorithm: string; matchScoreWeight: string };
+
+    console.log(`Survey info for ${surveyId}:`, sSurveys);
+
+    const sSurveySchemas = await mainRpc.rpc<RPCRequest<'proxyToWorker'>, SyncSystemSurveySchemeResponseSnake[]>('proxyToWorker', {
+      workerId: 'sqlite',
+      method: 'sqliteExecute',
+      payload: {
+        query: `select ss.* from system_survey_schemes ss WHERE ss.id = ?`,
+        values: [survey_scheme_id],
+      },
+    });
+    const [{ id: ssId, meals, prompts, settings }] = sSurveySchemas || [];
+
+    survey.setParameters({
+      id,
+      slug: slug!,
+      name: name!,
+      state: state as SurveyStatus,
+      locale: {
+        id: '8',
+        code: 'en_AU',
+        respondentLanguageId: 'en',
+      },
+      surveyScheme: {
+        id: ssId,
+        meals: JSON.parse(meals || '[]'),
+        prompts: JSON.parse(prompts || '{}'),
+        settings: JSON.parse(settings || '{}'),
+      },
+      //   feedbackScheme: feedbackScheme
+      //     ? {
+      //       ...feedbackScheme.get(),
+      //       cards: feedbackScheme.cards.map(card => ({
+      //         ...card,
+      //         image: `${imagesBaseUrl}/feedback/${card.image}.jpg`,
+      //       })),
+      //     }
+      //     : undefined,
+      numberOfSubmissionsForFeedback: number_of_submissions_for_feedback!,
+      searchMatchScoreWeight: Number.parseFloat(matchScoreWeight!),
+      searchSortingAlgorithm: sortingAlgorithm! as SearchSortingAlgorithm,
+      session: JSON.parse(session || '{}'),
+      suspensionReason: suspension_reason!,
+    });
   }
+  catch (error) {
+    console.error('Error fetching survey info from sqlite worker', error);
+  }
+
+  // const parameters = await idbService.get('surveyInfo', surveyId.toString());
+  // if (parameters) {
+  //   survey.setParameters(parameters as SurveyEntryResponse);
+  // }
 
   // Subscribe to sync updates and update IDB accordingly
 
-  syncWorker.postMessage({
-    procedure: 'syncSurveyData',
-    params: { surveyId: surveyId.toString() },
-  } as SyncWorkerParam);
+  // syncWorker.postMessage({
+  //   procedure: 'syncSurveyData',
+  //   params: { surveyId: surveyId.toString() },
+  // } as SyncWorkerParam);
 
-  getSync().subscribe(`surveys`, async (_version) => {
-    console.log('survey updated', surveyId, _version);
-  });
+  // getSync().subscribe(`surveys`, async (_version) => {
+  //   console.log('survey updated', surveyId, _version);
+  // });
 
-  getSync().subscribe(`parameters/surveys`, async (_version) => {
-    console.log('survey parameters updated', surveyId, _version);
-    await survey.loadParameters(surveyId.toString());
-    idbService.set('surveyInfo', surveyId.toString(), cloneDeep(survey.parameters));
-  });
+  // getSync().subscribe(`parameters/surveys`, async (_version) => {
+  //   console.log('survey parameters updated', surveyId, _version);
+  //   await survey.loadParameters(surveyId.toString());
+  //   idbService.set('surveyInfo', surveyId.toString(), cloneDeep(survey.parameters));
+  // });
 
-  getSync().subscribe(`submissions/surveys/${surveyId}`, async (_version) => {
-    console.log('survey submissions updated', surveyId, _version);
-    const submissions = await userService.submissions(surveyId);
-    for (const submission of submissions) {
-      idbService.set('submission', submission.id, cloneDeep(submission));
-    }
-  });
+  // getSync().subscribe(`submissions/surveys/${surveyId}`, async (_version) => {
+  //   console.log('survey submissions updated', surveyId, _version);
+  //   const submissions = await userService.submissions(surveyId);
+  //   for (const submission of submissions) {
+  //     idbService.set('submission', submission.id, cloneDeep(submission));
+  //   }
+  // });
 
   next();
 };

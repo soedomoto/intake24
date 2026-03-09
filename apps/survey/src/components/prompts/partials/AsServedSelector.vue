@@ -71,13 +71,12 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 import type { WeightFactorProps } from './AsServedWeightFactor.vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Prompts } from '@intake24/common/prompts';
 import type { EncodedFood, SelectedAsServedImage } from '@intake24/common/surveys';
 import type { AsServedSetResponse } from '@intake24/common/types/http/foods';
 import { ImagePlaceholder } from '@intake24/survey/components/elements';
-import { runInWorker, searchWorker } from '@intake24/survey/services/sync.service/worker.service';
-import AsServedWeightFactor from './AsServedWeightFactor.vue';
+import { useFetchImageData } from './use-fetch-image-data';
 import { useLabels } from './use-labels';
 
 const props = defineProps({
@@ -113,21 +112,21 @@ const objectIdx = ref<number | undefined>(undefined);
 
 // TODO: deprecation in favour of using indexedDB and cached images
 
-// const asServedUrl = computed(() => `portion-sizes/as-served-sets/${props.asServedSetId}`);
+const asServedUrl = computed(() => `portion-sizes/as-served-sets/${props.asServedSetId}`);
 
-// const { imageData: asServedData } = useFetchImageData<AsServedSetResponse>({
-//   url: asServedUrl,
-//   onFetch: () => {
-//     initSelection();
-//   },
-// });
-
-const asServedData = ref<AsServedSetResponse | null>(null);
-onMounted(async () => {
-  const result = await runInWorker<AsServedSetResponse | null>(searchWorker, { procedure: 'getAsServedSet', params: { asServedSetId: props.asServedSetId } });
-  asServedData.value = result.data ?? null;
-  initSelection();
+const { imageData: asServedData } = useFetchImageData<AsServedSetResponse>({
+  url: asServedUrl,
+  onFetch: () => {
+    initSelection();
+  },
 });
+
+// const asServedData = ref<AsServedSetResponse | null>(null);
+// onMounted(async () => {
+//   const result = await runInWorker<AsServedSetResponse | null>(searchWorker, { procedure: 'getAsServedSet', params: { asServedSetId: props.asServedSetId } });
+//   asServedData.value = result.data ?? null;
+//   initSelection();
+// });
 
 // END TODO
 

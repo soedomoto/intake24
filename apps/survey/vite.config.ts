@@ -59,6 +59,9 @@ export default defineConfig(({ mode }) => {
         '@intake24/ui': fileURLToPath(new URL('../../packages/ui/src', import.meta.url)),
       },
     },
+    optimizeDeps: {
+      exclude: ['@sqlite.org/sqlite-wasm'],
+    },
     base,
     build: {
       emptyOutDir,
@@ -67,6 +70,11 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           assetFileNames: ({ name }) => {
+            // SQLite files should be served from root without hashing
+            if (name?.includes('sqlite3')) {
+              return '[name][extname]';
+            }
+
             let subDir = '';
 
             if (name?.match(/\.(woff2|ttf)$/))
@@ -93,8 +101,48 @@ export default defineConfig(({ mode }) => {
           secure: false,
         },
       },
+      headers: {
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'require-corp',
+      },
+      middlewareMode: false,
     },
     plugins: [
+      {
+        name: 'sqlite3-files-middleware',
+        configureServer(server: any) {
+          return () => {
+            server.middlewares.use((req: any, res: any, next: any) => {
+              // Intercept and redirect requests for sqlite3 files from node_modules
+              if (req.url?.includes('sqlite3')) {
+                // Match patterns like /node_modules/.vite/deps/sqlite3-*.js?worker_file or direct requests
+                if (
+                  req.url?.includes('sqlite3.wasm') ||
+                  req.url?.includes('sqlite3-opfs-async-proxy') ||
+                  req.url?.includes('sqlite3-worker1')
+                ) {
+                  // Extract just the filename
+                  const filename = req.url.split('?')[0].split('/').pop();
+
+                  // Rewrite to serve from public directory
+                  req.url = `/${filename}`;
+                }
+              }
+
+              // Set proper MIME types
+              if (req.url?.endsWith('.wasm')) {
+                res.setHeader('Content-Type', 'application/wasm');
+                res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+              }
+              else if (req.url?.endsWith('.mjs') || (req.url?.includes('sqlite3') && req.url?.includes('.js'))) {
+                res.setHeader('Content-Type', 'application/javascript');
+              }
+
+              next();
+            });
+          };
+        },
+      },
       vue(),
       vuetify({
         autoImport: true,

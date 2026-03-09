@@ -1,48 +1,59 @@
-import type { BaseSyncService, SyncConfig, SyncServiceType } from '@intake24/common/sync';
-import { SyncFactory } from '@intake24/common/sync';
-import IdbSyncService from './idbSync';
+import type { RPCRequest } from './worker.types';
+import { RpcProvider } from 'worker-rpc';
+import SearchWorker from './search.worker?worker';
+import SqliteWorker from './sqlite.worker?worker';
 
-const config: SyncConfig = {
-  service: (import.meta.env.VITE_SYNC_SERVICE || 'firebase') as SyncServiceType,
-};
+export const search = new SearchWorker({ name: 'search-worker' });
+export const sqlite = new SqliteWorker({ name: 'sqlite-worker' });
 
-if (config.service === 'firebase') {
-  config.firebase = {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-    appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
-    databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || '',
-  };
-}
-else if (config.service === 'appsync') {
-  config.appsync = {
-    endpoint: import.meta.env.VITE_APPSYNC_API_ENDPOINT || '',
-    apiKey: import.meta.env.VITE_APPSYNC_API_KEY || '',
-    region: import.meta.env.VITE_APPSYNC_REGION || '',
-  };
-}
+// eslint-disable-next-line import/no-mutable-exports
+export let mainRpc: RpcProvider;
 
-let syncInstance = null as BaseSyncService | null;
+async function init() {
+  const registration = await navigator.serviceWorker.ready;
+  const sw = registration.active!;
 
-// Initialize and get the pub/sub service
-export async function initializeSync() {
-  if (syncInstance) {
-    return syncInstance;
+  // 1. Setup Main Thread's own RPC link to SW
+  mainRpc = new RpcProvider(msg => sw.postMessage(msg));
+  navigator.serviceWorker.onmessage = (e: MessageEvent) => mainRpc.dispatch(e.data);
+
+  mainRpc.registerRpcHandler('logMessage', async (msg) => {
+    console.log('[Main Thread] Received:', msg);
+  });
+
+  // 2. Spawn multiple Web Workers and connect them to the SW
+  const workers: Record<string, Worker> = { search, sqlite };
+  for (const id in workers) {
+    const worker = workers[id];
+    const channel = new MessageChannel();
+
+    // Send port 1 to SW
+    sw.postMessage({ type: 'INIT_PORT', id, port: channel.port1 }, [channel.port1]);
+    // Send port 2 to Worker
+    worker.postMessage({ type: 'INIT_PORT', id, port: channel.port2 }, [channel.port2]);
   }
 
-  syncInstance = new IdbSyncService(SyncFactory.create(config));
-  await syncInstance.connect();
-
-  return syncInstance;
+  // 3. CALL: Trigger a broadcast from the Main Thread
+  setTimeout(() => {
+    mainRpc.rpc('broadcastToAll', 'Hello everyone from the UI!');
+  }, 2000);
 }
 
-// Get the initialized pub/sub service
-export function getSync() {
-  if (!syncInstance) {
-    throw new Error(
-      'Sync service not initialized. Call initializeSync() in your app setup.',
-    );
-  }
-  return syncInstance;
+/**
+ * Helper function to execute SQLite queries via RPC
+ * @param query - SQL query string
+ * @param values - Query parameter values
+ * @returns Promise resolving to array of query results with type T
+ */
+export async function sqliteQuery<T>(query: string, values: unknown[] = []): Promise<T[]> {
+  return mainRpc.rpc<RPCRequest<'proxyToWorker'>, T[]>('proxyToWorker', {
+    workerId: 'sqlite',
+    method: 'sqliteExecute',
+    payload: {
+      query,
+      values,
+    },
+  });
 }
+
+init();

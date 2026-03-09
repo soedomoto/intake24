@@ -8,7 +8,7 @@ import i18n from './i18n';
 import { loading } from './mixins';
 import vuetify from './plugins/vuetify';
 import router from './router';
-import { errorHandler, httpService, initializeSync, tsRestService } from './services';
+import { errorHandler, httpService, tsRestService } from './services';
 import { cookieConsentConfig, cookieConsentPlugin } from '@intake24/ui';
 import * as CookieConsent from 'vanilla-cookieconsent';
 import { createManager } from '@vue-youtube/core';
@@ -47,14 +47,7 @@ if (id) {
   Clarity.init(id);
 };
 
-// Initialize pub/sub before mounting
-initializeSync()
-  .then(() => {
-    app.mount('#app');
-  })
-  .catch((error) => {
-    console.error('Failed to initialize Sync:', error);
-  });
+app.mount('#app');
 
 app.config.globalProperties.$http.init(router, useAuth);
 app.config.globalProperties.$tsRest.init(router, useAuth);
