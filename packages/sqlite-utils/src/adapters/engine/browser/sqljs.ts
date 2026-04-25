@@ -1,0 +1,55 @@
+import initSqlJs from 'sql.js';
+import { IDatabase } from '../../../interfaces/IDatabase';
+import { registerEngine } from '../../../registry';
+import { BrowserStorage } from '../../storage/BrowserStorage';
+
+class SqlJsEngine implements IDatabase {
+  private db: any;
+
+  static async create(path: string, _isBrowser: boolean): Promise<{ engine: SqlJsEngine; storage: BrowserStorage }> {
+    const SQL = await initSqlJs({ locateFile: file => `https://sql.js.org/dist/${file}` });
+    const instance = new SqlJsEngine();
+
+    const storage = new BrowserStorage(path);
+    const data = await storage.read();
+    instance.db = new SQL.Database(data || undefined);
+
+    return { engine: instance, storage };
+  }
+
+  async exec(sql: string): Promise<void> {
+    this.db.run(sql);
+  }
+
+  async query<T>(sql: string, params: any[] = []): Promise<T[]> {
+    const stmt = this.db.prepare(sql);
+    stmt.bind(params);
+    const rows: T[] = [];
+    while (stmt.step()) {
+      rows.push(stmt.getAsObject() as T);
+    }
+    stmt.free();
+    return rows;
+  }
+
+  async serialize(): Promise<Uint8Array> {
+    return this.db.export();
+  }
+
+  async load(data: Uint8Array): Promise<void> {
+    this.db.close();
+    const SQL = await initSqlJs({ locateFile: file => `https://sql.js.org/dist/${file}` });
+    this.db = new SQL.Database(data);
+  }
+}
+
+// Register as default browser engine
+registerEngine({
+  name: 'sqljs',
+  environment: 'browser',
+  create: (path: string, isBrowser: boolean) => SqlJsEngine.create(path, isBrowser),
+  isAvailable: () => typeof window !== 'undefined',
+  priority: 10,
+});
+
+export { SqlJsEngine };

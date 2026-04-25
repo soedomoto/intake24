@@ -1,7 +1,13 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: [
+    'src/index.ts',
+    'src/adapters/engine/browser/sqljs.ts',
+    'src/adapters/engine/browser/sqlite-wasm.ts',
+    'src/adapters/engine/node/better-sqlite3.ts',
+    'src/adapters/engine/node/sqljs.ts',
+  ],
   format: ['esm'],
   dts: {
     compilerOptions: {
@@ -10,6 +16,11 @@ export default defineConfig({
   },
   clean: true,
   minify: true,
-  external: ['better-sqlite3', 'node:fs'], // Important: Node internals must be external
-  noExternal: ['sql.js'], // Bundle sql.js for the browser
+  external: [
+    'better-sqlite3',
+    '@sqlite.org/sqlite-wasm',
+    'node:fs',
+    'node:path',
+  ],
+  noExternal: ['sql.js'],
 });
