@@ -1,0 +1,22 @@
+{
+  "name": "sqlite-tools",
+  "version": "2026.0.1",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "sql.js": "^1.10.3"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.15.30",
+    "@types/better-sqlite3": "^7.6.10",
+    "@types/sql.js": "^1.4.9",
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.5"
+  }
+}
