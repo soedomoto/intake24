@@ -1,4 +1,5 @@
 import initSqlJs from 'sql.js';
+import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { IDatabase } from '../../../interfaces/IDatabase';
 import { registerEngine } from '../../../registry';
 import { BrowserStorage } from '../../storage/BrowserStorage';
@@ -6,13 +7,19 @@ import { BrowserStorage } from '../../storage/BrowserStorage';
 class SqlJsEngine implements IDatabase {
   private db: any;
 
-  static async create(path: string, _isBrowser: boolean): Promise<{ engine: SqlJsEngine; storage: BrowserStorage }> {
-    const SQL = await initSqlJs({ locateFile: file => `https://sql.js.org/dist/${file}` });
+  static async create(path: string, _isBrowser: boolean, initialData?: Uint8Array): Promise<{ engine: SqlJsEngine; storage: BrowserStorage }> {
+    const SQL = await initSqlJs({ locateFile: () => wasmUrl });
     const instance = new SqlJsEngine();
 
     const storage = new BrowserStorage(path);
-    const data = await storage.read();
-    instance.db = new SQL.Database(data || undefined);
+
+    if (initialData) {
+      instance.db = new SQL.Database(initialData);
+    }
+    else {
+      const data = await storage.read();
+      instance.db = new SQL.Database(data || undefined);
+    }
 
     return { engine: instance, storage };
   }
@@ -47,7 +54,7 @@ class SqlJsEngine implements IDatabase {
 registerEngine({
   name: 'sqljs',
   environment: 'browser',
-  create: (path: string, isBrowser: boolean) => SqlJsEngine.create(path, isBrowser),
+  create: (path: string, isBrowser: boolean, initialData?: Uint8Array) => SqlJsEngine.create(path, isBrowser, initialData),
   isAvailable: () => typeof window !== 'undefined',
   priority: 10,
 });

@@ -11,8 +11,9 @@ export interface EngineProvider {
    * Create and initialize a new database instance
    * @param path Database path/identifier
    * @param isBrowser True if running in browser environment
+   * @param initialData Optional initial database buffer to load
    */
-  create: (path: string, isBrowser: boolean) => Promise<{
+  create: (path: string, isBrowser: boolean, initialData?: Uint8Array) => Promise<{
     engine: IDatabase;
     storage?: any;
   }>;

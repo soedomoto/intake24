@@ -6,13 +6,19 @@ import { NodeStorage } from '../../storage/NodeStorage';
 class NodeSqlJsEngine implements IDatabase {
   private db: any;
 
-  static async create(path: string, _isBrowser: boolean): Promise<{ engine: NodeSqlJsEngine; storage: NodeStorage }> {
+  static async create(path: string, _isBrowser: boolean, initialData?: Uint8Array): Promise<{ engine: NodeSqlJsEngine; storage: NodeStorage }> {
     const SQL = await initSqlJs();
     const instance = new NodeSqlJsEngine();
 
     const storage = new NodeStorage(path);
-    const data = await storage.read();
-    instance.db = new SQL.Database(data || undefined);
+
+    if (initialData) {
+      instance.db = new SQL.Database(initialData);
+    }
+    else {
+      const data = await storage.read();
+      instance.db = new SQL.Database(data || undefined);
+    }
 
     return { engine: instance, storage };
   }
@@ -47,7 +53,7 @@ class NodeSqlJsEngine implements IDatabase {
 registerEngine({
   name: 'sqljs-node',
   environment: 'node',
-  create: (path: string, isBrowser: boolean) => NodeSqlJsEngine.create(path, isBrowser),
+  create: (path: string, isBrowser: boolean, initialData?: Uint8Array) => NodeSqlJsEngine.create(path, isBrowser, initialData),
   isAvailable: () => typeof window === 'undefined',
   priority: 5,
 });

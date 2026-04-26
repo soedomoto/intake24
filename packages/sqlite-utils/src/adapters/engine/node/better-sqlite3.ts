@@ -5,9 +5,18 @@ import { registerEngine } from '../../../registry';
 class BetterSqlite3Engine implements IDatabase {
   private db: any;
 
-  static async create(path: string, _isBrowser: boolean): Promise<{ engine: BetterSqlite3Engine }> {
+  static async create(path: string, _isBrowser: boolean, initialData?: Uint8Array): Promise<{ engine: BetterSqlite3Engine }> {
     const instance = new BetterSqlite3Engine();
-    instance.db = new Database(path);
+
+    if (initialData) {
+      // Always use in-memory when initial buffer is provided
+      instance.db = new Database(':memory:');
+      instance.db.deserialize(Buffer.from(initialData));
+    }
+    else {
+      instance.db = new Database(path);
+    }
+
     return { engine: instance };
   }
 
@@ -33,7 +42,7 @@ class BetterSqlite3Engine implements IDatabase {
 registerEngine({
   name: 'better-sqlite3',
   environment: 'node',
-  create: (path: string, isBrowser: boolean) => BetterSqlite3Engine.create(path, isBrowser),
+  create: (path: string, isBrowser: boolean, initialData?: Uint8Array) => BetterSqlite3Engine.create(path, isBrowser, initialData),
   isAvailable: () => typeof window === 'undefined',
   priority: 10,
 });

@@ -13,24 +13,31 @@ class SqliteWasmEngine implements IDatabase {
     this.usingOpfs = usingOpfs;
   }
 
-  static async create(path: string, _isBrowser: boolean): Promise<{ engine: SqliteWasmEngine }> {
+  static async create(path: string, _isBrowser: boolean, initialData?: Uint8Array): Promise<{ engine: SqliteWasmEngine }> {
     const sqlite3 = await sqlite3InitModule();
 
-    const dbPath = `/${path}.sqlite3`;
     let db: any;
     let usingOpfs = false;
 
-    if ('opfs' in sqlite3.oo1) {
-      // Use OPFS native persistence directly
-      db = new sqlite3.oo1.OpfsDb(dbPath, 'ct');
-      usingOpfs = true;
+    if (initialData) {
+      // Always use in-memory when initial buffer is provided
+      db = new sqlite3.oo1.DB(':memory:', 'ct');
+      db.deserialize(initialData);
     }
     else {
-      // Fallback to in-memory with manual serialization
-      db = new sqlite3.oo1.DB(':memory:', 'ct');
+      const dbPath = `/${path}.sqlite3`;
+      if ('opfs' in sqlite3.oo1) {
+        // Use OPFS native persistence directly
+        db = new sqlite3.oo1.OpfsDb(dbPath, 'ct');
+        usingOpfs = true;
+      }
+      else {
+        // Fallback to in-memory with manual serialization
+        db = new sqlite3.oo1.DB(':memory:', 'ct');
+      }
     }
 
-    const instance = new SqliteWasmEngine(db, dbPath, usingOpfs);
+    const instance = new SqliteWasmEngine(db, path, usingOpfs);
     return { engine: instance };
   }
 
@@ -72,7 +79,7 @@ class SqliteWasmEngine implements IDatabase {
 registerEngine({
   name: 'sqlite-wasm',
   environment: 'browser',
-  create: (path: string, isBrowser: boolean) => SqliteWasmEngine.create(path, isBrowser),
+  create: (path: string, isBrowser: boolean, initialData?: Uint8Array) => SqliteWasmEngine.create(path, isBrowser, initialData),
   isAvailable: () => typeof window !== 'undefined' && 'WebAssembly' in window,
   priority: 20,
 });
