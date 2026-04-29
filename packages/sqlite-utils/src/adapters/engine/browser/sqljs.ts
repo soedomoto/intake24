@@ -1,6 +1,6 @@
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
-import { IDatabase } from '../../../interfaces/IDatabase';
+import { IDatabase, ITransactionClient } from '../../../interfaces/IDatabase';
 import { registerEngine } from '../../../registry';
 import { BrowserStorage } from '../../storage/BrowserStorage';
 
@@ -47,6 +47,54 @@ class SqlJsEngine implements IDatabase {
     this.db.close();
     const SQL = await initSqlJs({ locateFile: file => `https://sql.js.org/dist/${file}` });
     this.db = new SQL.Database(data);
+  }
+
+  async transaction<T>(callback: (tx: ITransactionClient) => Promise<T>): Promise<T> {
+    const txClient: ITransactionClient = {
+      exec: async (sql: string) => {
+        this.db.run(sql);
+      },
+      query: async <U>(sql: string, params: any[] = []) => {
+        const stmt = this.db.prepare(sql);
+        stmt.bind(params);
+        const rows: U[] = [];
+        while (stmt.step()) {
+          rows.push(stmt.getAsObject() as U);
+        }
+        stmt.free();
+        return rows;
+      },
+      lastInsertId: async () => {
+        const stmt = this.db.prepare('SELECT last_insert_rowid() as id');
+        let id: bigint | null = null;
+        if (stmt.step()) {
+          id = BigInt(stmt.getAsObject().id as number);
+        }
+        stmt.free();
+        return id;
+      },
+    };
+
+    try {
+      this.db.run('BEGIN');
+      const result = await callback(txClient);
+      this.db.run('COMMIT');
+      return result;
+    }
+    catch (error) {
+      this.db.run('ROLLBACK');
+      throw error;
+    }
+  }
+
+  async lastInsertId(): Promise<bigint | string | null> {
+    const stmt = this.db.prepare('SELECT last_insert_rowid() as id');
+    let id: bigint | null = null;
+    if (stmt.step()) {
+      id = BigInt(stmt.getAsObject().id as number);
+    }
+    stmt.free();
+    return id;
   }
 }
 

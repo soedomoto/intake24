@@ -17,6 +17,7 @@
     "@swc/core": "^1.15.30",
     "@types/better-sqlite3": "^7.6.10",
     "@types/sql.js": "^1.4.9",
+    "esbuild": "^0.28.0",
     "tsup": "^8.0.2",
     "typescript": "^5.4.5",
     "vitest": "^4.1.5"

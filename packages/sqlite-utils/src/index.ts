@@ -7,7 +7,28 @@ import { getAvailableEngines, getEngineByName } from './registry';
 
 export interface CreateClientOptions {
   /** Explicitly select which engine to use */
-  engine?: string;
+  engine?: 'sqljs' | 'better-sqlite3' | 'sqlite-wasm';
+}
+
+async function importEnginesForEnvironment(options: CreateClientOptions): Promise<void> {
+  const isBrowser = typeof window !== 'undefined';
+
+  if (isBrowser) {
+    if (options.engine === 'sqljs') {
+      await import('./adapters/engine/browser/sqljs');
+    }
+    else if (options.engine === 'sqlite-wasm') {
+      await import('./adapters/engine/browser/sqlite-wasm');
+    }
+  }
+  else {
+    if (options.engine === 'better-sqlite3') {
+      await import('./adapters/engine/node/better-sqlite3');
+    }
+    else if (options.engine === 'sqljs') {
+      await import('./adapters/engine/node/sqljs');
+    }
+  }
 }
 
 /**
@@ -17,6 +38,8 @@ export interface CreateClientOptions {
  */
 export async function createClient(path: string, options: CreateClientOptions = {}): Promise<SQLiteClient> {
   const isBrowser = typeof window !== 'undefined';
+
+  await importEnginesForEnvironment(options);
 
   // Find appropriate engine
   let result;
@@ -53,6 +76,8 @@ export async function createClientFromBuffer(
   const isBrowser = typeof window !== 'undefined';
   const tempPath = `in-memory-${Date.now()}`;
 
+  await importEnginesForEnvironment(options);
+
   let result;
 
   if (options.engine) {
@@ -74,7 +99,8 @@ export async function createClientFromBuffer(
   return new SQLiteClient(result.engine, result.storage);
 }
 
+export type { AndWhereClause, ArrayOperator, ComparisonOperator, FieldCondition, FieldWhereClause, OperatorCondition, OperatorValue, OrWhereClause, QueryOperator, RangeOperator, WhereClause } from './client';
 export * from './interfaces/IDatabase';
 export * from './interfaces/IStorage';
-export * from './registry';
 export { SQLiteClient };
+export * from './registry';

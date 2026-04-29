@@ -1,5 +1,5 @@
 import initSqlJs from 'sql.js';
-import { IDatabase } from '../../../interfaces/IDatabase';
+import { IDatabase, ITransactionClient } from '../../../interfaces/IDatabase';
 import { registerEngine } from '../../../registry';
 import { NodeStorage } from '../../storage/NodeStorage';
 
@@ -46,6 +46,54 @@ class NodeSqlJsEngine implements IDatabase {
     this.db.close();
     const SQL = await initSqlJs();
     this.db = new SQL.Database(data);
+  }
+
+  async transaction<T>(callback: (tx: ITransactionClient) => Promise<T>): Promise<T> {
+    const txClient: ITransactionClient = {
+      exec: async (sql: string) => {
+        this.db.run(sql);
+      },
+      query: async <U>(sql: string, params: any[] = []) => {
+        const stmt = this.db.prepare(sql);
+        stmt.bind(params);
+        const rows: U[] = [];
+        while (stmt.step()) {
+          rows.push(stmt.getAsObject() as U);
+        }
+        stmt.free();
+        return rows;
+      },
+      lastInsertId: async () => {
+        const stmt = this.db.prepare('SELECT last_insert_rowid() as id');
+        let id: bigint | null = null;
+        if (stmt.step()) {
+          id = BigInt(stmt.getAsObject().id as number);
+        }
+        stmt.free();
+        return id;
+      },
+    };
+
+    try {
+      this.db.run('BEGIN');
+      const result = await callback(txClient);
+      this.db.run('COMMIT');
+      return result;
+    }
+    catch (error) {
+      this.db.run('ROLLBACK');
+      throw error;
+    }
+  }
+
+  async lastInsertId(): Promise<bigint | string | null> {
+    const stmt = this.db.prepare('SELECT last_insert_rowid() as id');
+    let id: bigint | null = null;
+    if (stmt.step()) {
+      id = BigInt(stmt.getAsObject().id as number);
+    }
+    stmt.free();
+    return id;
   }
 }
 
