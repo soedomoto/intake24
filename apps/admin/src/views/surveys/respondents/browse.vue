@@ -164,6 +164,7 @@
           </template>
           <v-list>
             <respondents-upload :survey-id="id" />
+            <respondents-moh-upload :survey-id="id" />
             <respondents-auth-url-export :survey-id="id" />
           </v-list>
         </v-menu>
@@ -224,6 +225,7 @@ import { useMessages } from '@intake24/ui/stores';
 
 import RespondentFeedback from './respondent-feedback.vue';
 import RespondentsAuthUrlExport from './respondents-auth-url-export.vue';
+import RespondentsMohUpload from './respondents-moh-upload.vue';
 import RespondentsUpload from './respondents-upload.vue';
 
 export type SurveyRespondentsForm = {
@@ -246,6 +248,7 @@ export default defineComponent({
     RespondentFeedback,
     RespondentsAuthUrlExport,
     RespondentsUpload,
+    RespondentsMohUpload,
   },
 
   mixins: [detailMixin],

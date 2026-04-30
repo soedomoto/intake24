@@ -5,6 +5,7 @@ import SurveyFeedbackNotification from './survey-feedback-notification';
 import SurveyHelpRequestNotification from './survey-help-request-notification';
 import SurveyNutrientsRecalculation from './survey-nutrients-recalculation';
 import SurveyRatingsExport from './survey-ratings-export';
+import SurveyRespondentsBatchAdd from './survey-respondents-batch-add';
 import SurveyRespondentsImport from './survey-respondents-import';
 import SurveySessionsExport from './survey-sessions-export';
 import SurveySubmission from './survey-submission';
@@ -18,6 +19,7 @@ export default {
   SurveyNutrientsRecalculation,
   SurveyRatingsExport,
   SurveyRespondentsImport,
+  SurveyRespondentsBatchAdd,
   SurveySessionsExport,
   SurveySubmission,
 };

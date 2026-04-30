@@ -4,6 +4,8 @@ packages:
 onlyBuiltDependencies:
   - '@firebase/util'
   - '@parcel/watcher'
+  - '@swc/core'
+  - better-sqlite3
   - core-js
   - es5-ext
   - esbuild

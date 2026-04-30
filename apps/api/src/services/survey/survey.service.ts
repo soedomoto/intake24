@@ -14,6 +14,8 @@ import { userCustomField } from '@intake24/common/types';
 import type { JobParams } from '@intake24/common/types';
 import type {
   CreateUserResponse,
+  ImportUsersRequest,
+  ImportUsersResponse,
   SurveyRatingRequest,
   SurveyUserInfoResponse,
 } from '@intake24/common/types/http';
@@ -176,6 +178,40 @@ function surveyService({
 
       throw new ForbiddenError(err instanceof Error ? err.message : undefined);
     }
+  };
+
+  /**
+   * Import respondents in bulk
+   *
+   * @param {string} slug
+   * @param {ImportUsersRequest} data
+   * @returns {Promise<ImportUsersResponse>}
+   */
+  const importRespondents = async (slug: string, data: ImportUsersRequest): Promise<ImportUsersResponse> => {
+    const survey = await Survey.findBySlug(slug, {
+      attributes: [
+        'id',
+        'slug',
+        'allowGenUsers',
+        'genUserKey',
+        'authUrlTokenCharset',
+        'authUrlTokenLength',
+        'userCustomFields',
+        'userPersonalIdentifiers',
+      ],
+      include: [{ association: 'counter' }],
+    });
+    if (!survey)
+      throw new NotFoundError();
+
+    const { id: surveyId, allowGenUsers, genUserKey } = survey;
+
+    if (!allowGenUsers || genUserKey)
+      throw new ForbiddenError();
+
+    const respondents = await adminSurveyService.createRespondents(surveyId, data);
+
+    return respondents.map(r => ({ username: r?.username }));
   };
 
   /**
@@ -534,6 +570,7 @@ function surveyService({
   return {
     generateRespondent,
     createRespondentWithJWT,
+    importRespondents,
     userInfo,
     getSession,
     startSession,

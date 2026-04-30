@@ -75,5 +75,15 @@ export function survey() {
 
       return { status: 200, body: data };
     },
+    importUsers: {
+      middleware: [generateUserLimiter],
+      handler: async ({ body: { captcha, data }, params: { slug }, req }) => {
+        await captchaCheck(captcha, captchaConfig);
+
+        const respondents = await req.scope.cradle.surveyService.importRespondents(slug, data);
+
+        return { status: 200, body: respondents };
+      },
+    },
   });
 }

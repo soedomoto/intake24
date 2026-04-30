@@ -1,7 +1,7 @@
 import { initContract } from '@ts-rest/core';
 import { isJWT } from 'validator';
 
-import { captcha, createUserResponse, generateUserResponse, publicSurveyEntry } from '../types/http';
+import { captcha, createUserResponse, generateUserResponse, importUsersRequest, importUsersResponse, publicSurveyEntry } from '../types/http';
 import { z } from '../util';
 
 export const survey = initContract().router({
@@ -50,5 +50,16 @@ export const survey = initContract().router({
     summary: 'Create user',
     description:
       'Create user for survey survey using JWT encoded parameters. Payload must be a valid JWT token signed with secret set up in survey settings.',
+  },
+  importUsers: {
+    method: 'POST',
+    path: '/surveys/:slug/import-users',
+    body: z.object({ captcha, data: importUsersRequest }),
+    responses: {
+      200: importUsersResponse,
+    },
+    summary: 'Import users',
+    description:
+      'Import users for survey public survey. Automatically create new user accounts with a respondent role and random credentials if allowed by the survey settings.',
   },
 });

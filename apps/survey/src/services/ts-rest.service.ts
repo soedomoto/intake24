@@ -5,6 +5,12 @@ import type { AuthStoreDef } from '../stores';
 import { initClient, tsRestFetchApi } from '@ts-rest/core';
 import { initQueryClient } from '@ts-rest/vue-query';
 import trim from 'lodash/trim';
+import { authentication } from '@intake24/common/contracts/authentication.contract';
+import { category } from '@intake24/common/contracts/category.contract';
+import { food } from '@intake24/common/contracts/food.contract';
+import { portionSize } from '@intake24/common/contracts/portion-size.contract';
+import { surveyRespondent } from '@intake24/common/contracts/survey-respondent.contract';
+import { survey } from '@intake24/common/contracts/survey.contract';
 import { sync } from '@intake24/common/contracts/sync.contract';
 import { profile } from '@intake24/common/contracts/user/profile.contract';
 import type { SubscribeCallback } from '@intake24/ui/types';
@@ -25,7 +31,7 @@ function onTokenRefreshed(errRefreshing?: Error) {
 // Using whole contract resulting: Cannot access "node:stream.Readable" in client code
 // Most likely from feedback.contract.ts
 // Use it partially
-const contract = { sync, user: { profile } };
+const contract = { sync, user: { profile }, survey, surveyRespondent, category, food, authentication, portionSize };
 
 export let tsRestClient = initClient(contract, {
   baseUrl,

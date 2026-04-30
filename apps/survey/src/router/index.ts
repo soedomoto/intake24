@@ -3,7 +3,6 @@ import { createRouter, createWebHistory } from 'vue-router';
 import {
   authGuard,
   createUserGuard,
-  dataSyncMiddleware,
   feedbackParametersGuard,
   globalGuard,
   surveyParametersErrorGuard,
@@ -27,10 +26,11 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/:surveyId',
     name: 'survey-root',
-    beforeEnter: dataSyncMiddleware,
+    props: true,
+    component: () => import('../views/survey/index.vue'),
     children: [
       {
-        path: '/',
+        path: '/:surveyId',
         name: 'survey-login',
         component: () => import('../views/survey/login.vue'),
         meta: { module: 'login', title: 'common.login._' },
@@ -56,6 +56,13 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../views/survey/login.vue'),
         meta: { module: 'public' },
         beforeEnter: createUserGuard,
+      },
+      {
+        path: 'import-moh-respondents',
+        name: 'survey-import-moh-respondents',
+        component: () => import('../views/survey/import-moh-respondents.vue'),
+        meta: { module: 'public', title: 'common.login._' },
+        props: true,
       },
       {
         path: 'home',

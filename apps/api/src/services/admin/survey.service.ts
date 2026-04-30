@@ -168,6 +168,24 @@ function adminSurveyService({
     return db.system.transaction(async (transaction) => {
       const { id: permissionId } = await getSurveyRespondentPermission(survey.slug, { transaction });
 
+      const eUserSurveyAliases = await UserSurveyAlias.findAll({
+        where: { surveyId, username: { [Op.in]: inputs.map(i => i?.username) } },
+        attributes: ['username', 'userId'],
+        transaction,
+      });
+      const ePermissionUsers = await PermissionUser.findAll({
+        where: { permissionId },
+        attributes: ['userId'],
+        transaction,
+      });
+      const eUsersCustomFields = userCustomFields
+        ? await UserCustomField.findAll({
+            where: { userId: { [Op.in]: eUserSurveyAliases.map(alias => alias.userId) } },
+            attributes: ['userId', 'name', 'value'],
+            transaction,
+          })
+        : [];
+
       const aliasRecords = [];
       const customFieldsRecords: UserCustomFieldCreationAttributes[] = [];
       const passwordRecords = [];
@@ -175,27 +193,45 @@ function adminSurveyService({
 
       for (const input of inputs) {
         const { name, email, phone, customFields, password, username } = input;
+
         // User records are created one-by-one
         // This is to keep it MySQL+others-like compatible, where bulk operation doesn't return generated IDs
-        const { id: userId } = await User.create(
-          userPersonalIdentifiers ? { name, email, phone, simpleName: toSimpleName(name) } : {},
-          { transaction },
-        );
+        const alias = eUserSurveyAliases.find(alias => alias.username === username);
+        let userId: string | undefined;
+        if (alias?.userId) {
+          userId = alias.userId;
+        }
+        else {
+          const user = await User.create(
+            userPersonalIdentifiers ? { name, email, phone, simpleName: toSimpleName(name) } : {},
+            { transaction },
+          );
 
-        if (userCustomFields && customFields?.length) {
-          customFields.forEach((field) => {
-            customFieldsRecords.push({ ...field, userId });
+          userId = user.id;
+
+          aliasRecords.push({
+            userId,
+            surveyId,
+            username,
+            urlAuthToken: randomString(urlTokenLength, urlTokenCharset),
           });
         }
 
-        aliasRecords.push({
-          userId,
-          surveyId,
-          username,
-          urlAuthToken: randomString(urlTokenLength, urlTokenCharset),
-        });
         passwordRecords.push({ userId, password: password ?? randomString(12) });
-        permissionRecords.push({ userId, permissionId });
+
+        const permissionUser = ePermissionUsers.find(pu => pu.userId === userId);
+        if (!permissionUser) {
+          permissionRecords.push({ userId, permissionId });
+        }
+
+        if (userCustomFields && customFields?.length) {
+          const eUserCustomFields = eUsersCustomFields.filter(cf => cf.userId === userId);
+          customFields.forEach((field) => {
+            if (!eUserCustomFields.find(e => e.name === field.name)) {
+              customFieldsRecords.push({ ...field, userId });
+            }
+          });
+        }
       }
 
       const [aliases] = await Promise.all([

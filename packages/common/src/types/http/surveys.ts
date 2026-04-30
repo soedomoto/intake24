@@ -33,6 +33,24 @@ export const createUserResponse = z.object({
 
 export type CreateUserResponse = z.infer<typeof createUserResponse>;
 
+export const importUsersRequest = z.object({
+  username: z.string().min(2).max(100),
+  password: z.string().min(8).max(100).optional(),
+  passwordConfirm: z.string().min(8).max(100).optional(),
+  name: z.string().min(2).max(100).nullish(),
+  customFields: z.array(userCustomField).optional(),
+  email: z.string().email().toLowerCase().nullish(),
+  phone: z.string().nullish(),
+}).array();
+
+export type ImportUsersRequest = z.infer<typeof importUsersRequest>;
+
+export const importUsersResponse = generateUserResponse
+  .extend({ password: z.string().optional() })
+  .array();
+
+export type ImportUsersResponse = z.infer<typeof importUsersResponse>;
+
 export const publicSurveyEntry = z.object({
   id: z.string(),
   slug: z.string(),

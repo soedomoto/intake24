@@ -82,6 +82,27 @@
           </v-btn>
         </v-card-text>
       </template>
+      <template v-if="isOpenAccess">
+        <v-divider />
+        <v-card-text class="d-flex flex-column ga-4 pa-6">
+          <div class="text-h3 font-weight-medium text-center">
+            {{ $t('survey.importRespondent.moh.title', 'MoH Survey?') }}
+          </div>
+          <v-card-subtitle class="text-center font-weight-medium">
+            {{ $t('survey.importRespondent.moh.subtitle', 'Import MoH Respondent') }}
+          </v-card-subtitle>
+          <v-btn
+            block
+            color="accent"
+            rounded
+            size="x-large"
+            :to="{ name: 'survey-import-moh-respondents', params: { surveyId } }"
+            variant="outlined"
+          >
+            {{ $t('survey.importRespondent.moh._', 'Import .csdb') }}
+          </v-btn>
+        </v-card-text>
+      </template>
     </app-entry-screen>
   </v-container>
 </template>

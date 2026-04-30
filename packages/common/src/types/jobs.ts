@@ -4,6 +4,7 @@ import pick from 'lodash/pick';
 
 import { z } from 'zod';
 
+import { strongPasswordOptional } from '../security/password';
 import { searchSortingAlgorithms } from '../surveys';
 
 export const repeatableBullJob = z.object({
@@ -160,6 +161,16 @@ export const SurveyRespondentsImport = z.object({
   surveyId: z.string(),
   file: z.string(),
 });
+export const SurveyRespondentsBatchAdd = z.object({
+  surveyId: z.string(),
+  data: z.object({
+    username: z.string().min(1).max(256),
+    password: strongPasswordOptional.transform(val => val || undefined),
+    name: z.string().max(512).optional().transform(val => val || undefined),
+    email: z.string().max(512).email().toLowerCase().optional().transform(val => val || undefined),
+    phone: z.string().max(32).optional().transform(val => val || undefined),
+  }).array(),
+});
 export const SurveySchemesSync = z.object({});
 export const SurveySessionsExport = z.object({
   surveyId: z.string(),
@@ -202,6 +213,7 @@ export const jobParams = z.object({
   SurveyNutrientsRecalculation,
   SurveyRatingsExport,
   SurveyRespondentsImport,
+  SurveyRespondentsBatchAdd,
   SurveySchemesSync,
   SurveySessionsExport,
   SurveySubmission,
@@ -233,6 +245,7 @@ export const jobTypeParams = z.union([
   SurveyNutrientsRecalculation,
   SurveyRatingsExport,
   SurveyRespondentsImport,
+  SurveyRespondentsBatchAdd,
   SurveySchemesSync,
   SurveySessionsExport,
   SurveySubmission,
@@ -290,6 +303,7 @@ export const surveyJobs = [
   'SurveyNutrientsRecalculation',
   'SurveyRatingsExport',
   'SurveyRespondentsImport',
+  'SurveyRespondentsBatchAdd',
   'SurveySessionsExport',
 ] as const;
 export type SurveyJob = (typeof surveyJobs)[number];
@@ -314,6 +328,10 @@ export const surveyTasks = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('SurveyRespondentsImport'),
     params: SurveyRespondentsImport.omit({ file: true }),
+  }),
+  z.object({
+    type: z.literal('SurveyRespondentsBatchAdd'),
+    params: SurveyRespondentsBatchAdd,
   }),
   z.object({
     type: z.literal('SurveySessionsExport'),
@@ -434,6 +452,10 @@ export const defaultJobsParams: JobParams = {
   SurveyRespondentsImport: {
     surveyId: '',
     file: '',
+  },
+  SurveyRespondentsBatchAdd: {
+    surveyId: '',
+    data: [],
   },
   SurveyHelpRequestNotification: {
     surveySlug: '',

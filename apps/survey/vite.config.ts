@@ -7,7 +7,7 @@ import vue from '@vitejs/plugin-vue';
 import IconsResolver from 'unplugin-icons/resolver';
 import Icons from 'unplugin-icons/vite';
 import Components from 'unplugin-vue-components/vite';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, PluginOption } from 'vite';
 import { createHtmlPlugin } from 'vite-plugin-html';
 import mkcert from 'vite-plugin-mkcert';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -57,6 +57,7 @@ export default defineConfig(({ mode }) => {
         '@intake24/common': fileURLToPath(new URL('../../packages/common/src', import.meta.url)),
         '@intake24/i18n': fileURLToPath(new URL('../../packages/i18n/src', import.meta.url)),
         '@intake24/ui': fileURLToPath(new URL('../../packages/ui/src', import.meta.url)),
+        '@intake24/sqlite-utils': fileURLToPath(new URL('../../packages/sqlite-utils/src', import.meta.url)),
       },
     },
     optimizeDeps: {
@@ -222,6 +223,6 @@ export default defineConfig(({ mode }) => {
           type: 'module',
         },
       }),
-    ].filter(Boolean),
+    ].filter(Boolean) as PluginOption[],
   };
 });

@@ -51,6 +51,7 @@ export default defineConfig(({ mode }) => {
         '@intake24/common': fileURLToPath(new URL('../../packages/common/src', import.meta.url)),
         '@intake24/i18n': fileURLToPath(new URL('../../packages/i18n/src', import.meta.url)),
         '@intake24/ui': fileURLToPath(new URL('../../packages/ui/src', import.meta.url)),
+        '@intake24/sqlite-utils': fileURLToPath(new URL('../../packages/sqlite-utils/src', import.meta.url)),
       },
     },
     base,
@@ -102,8 +103,8 @@ export default defineConfig(({ mode }) => {
       webfontDownload([
         'https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap',
       ]),
-      vueDevTools ? vueDevToolsPlugin() : undefined,
-      https ? mkcert({ savePath: DEV_MKCERT_PATH }) : undefined,
+      vueDevTools && vueDevToolsPlugin(),
+      https && mkcert({ savePath: DEV_MKCERT_PATH }),
       createHtmlPlugin({
         inject: {
           data: {
@@ -161,6 +162,6 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 3500000,
         },
       }),
-    ].filter(Boolean),
+    ].filter(Boolean) as any[],
   };
 });

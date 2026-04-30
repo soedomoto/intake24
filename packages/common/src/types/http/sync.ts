@@ -1848,7 +1848,7 @@ export const entityEnum = z.enum([
   'FoodNutrientTableCsvMappingNutrient',
   'FoodNutrientTableRecord',
   'FoodNutrientTableRecordField',
-  // 'FoodNutrientTableRecordNutrient',
+  'FoodNutrientTableRecordNutrient',
   'FoodNutrientTypeInKcal',
   'FoodNutrientType',
   'FoodNutrientUnit',
