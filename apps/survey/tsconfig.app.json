@@ -10,6 +10,7 @@
     ],
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
+    "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
       "@intake24/survey/*": ["./src/*"],

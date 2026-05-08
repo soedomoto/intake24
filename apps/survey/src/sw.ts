@@ -1,168 +1,1514 @@
-import type { RPCRequest, RPCResponse } from './services/sync.service/worker.types';
+import type { IDocumentsStore, IIndex, ISorter, Orama } from '@orama/orama';
+import type { DocumentsStore } from 'node_modules/@orama/orama/dist/esm/components/documents-store';
+import type { Index } from 'node_modules/@orama/orama/dist/esm/components/index';
+import type { Sorter } from 'node_modules/@orama/orama/dist/esm/components/sorter';
+import { create, insertMultiple, load as oramaLoad, save as oramaSave, search } from '@orama/orama';
+import { pluginQPS } from '@orama/plugin-qps';
+import * as Comlink from 'comlink';
+import omit from 'lodash/omit';
+import { pack, unpack } from 'msgpackr';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { CacheFirst } from 'workbox-strategies';
-import { RpcProvider } from 'worker-rpc';
-import type { EntityEnum, ModelMetadataSchema, SyncEntityResponse } from '@intake24/common/types/http/sync';
-import { tsRestClient } from './services/ts-rest.service';
+import { NetworkFirst } from 'workbox-strategies';
+import type { EntityEnum, ModelMetadataSchema } from '@intake24/common/types/http/sync';
+import type { OramaSchema, SQLiteApis, SQLiteSyncCheckpoint, SWApis, SyncAndPushStatus } from '@intake24/survey/services/sw.service/types';
+import { tsRestClient } from '@intake24/survey/services/ts-rest.service';
 
 const CACHE_NAME = 'survey-images-large';
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjYWFhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgVW5hdmFpbGFibGU8L3RleHQ+PC9zdmc+';
 declare let self: ServiceWorkerGlobalScope;
-
-// Store all active connections (Main Thread + Workers)
-const workerMap = new Map<string, RpcProvider>();
 
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
 registerRoute(
   ({ url }) => url.searchParams.has('X-Amz-Credential'),
-  new CacheFirst({
-    cacheName: CACHE_NAME,
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 500000, // Large enough for a survey
-        maxAgeSeconds: 60 * 60 * 24 * 90, // 90 Days for long surveys
-      }),
-    ],
-  }),
-);
+  async (handler) => {
+    try {
+      console.log(`[OVERRIDE] Attempting to fetch S3 image from ${handler.request.url}`);
+      const cache = await caches.open(CACHE_NAME);
 
-async function save(rpc: RpcProvider, entity?: ModelMetadataSchema, data?: SyncEntityResponse['data']) {
-  if (!entity || !data) {
-    console.warn('No entity or data provided for saving to SQLite');
-    return;
-  }
+      try {
+        const response = await fetch(handler.request.url);
+        const newHeaders = new Headers(response.headers);
+        newHeaders.set('Cross-Origin-Resource-Policy', 'cross-origin');
 
-  // Send to main thread via to sqlite.worker
-  rpc.rpc<RPCRequest<'sqliteInsertUpdate'>, RPCResponse<'sqliteInsertUpdate'>>('sqliteInsertUpdate', {
-    entity,
-    data,
-  });
-}
-
-async function syncMaster(rpc: RpcProvider, params: RPCRequest<'syncMaster'>) {
-  console.log('Syncing master data for survey:', params.surveySlug);
-
-  const limit = 1000;
-  const entitiesResp = await tsRestClient.sync.entities();
-  if (entitiesResp.status === 200) {
-    // Create tables if not exists
-    await rpc.rpc<RPCRequest<'sqliteInitDb'>, RPCResponse<'sqliteInitDb'>>('sqliteInitDb', { entities: entitiesResp.body });
-
-    // Check which entities have new data
-    const entityCheckBody = await Promise.all(entitiesResp.body.map(async (entity) => {
-      const entityName = `${entity.schema}${entity.modelName}` as EntityEnum;
-      const tableName = `${entity.schema.toLowerCase()}_${entity.tableName}`;
-
-      // Get last updated
-      const result = await rpc.rpc<RPCRequest<'sqliteExecute'>, RPCResponse<'sqliteExecute'>>('sqliteExecute', {
-        query: `SELECT MAX(updated_at) as updated_at FROM ${tableName}`,
-      });
-      const [row] = result as { updatedAt: string }[];
-
-      return {
-        entity,
-        entityName,
-        since: row.updatedAt ? new Date(row.updatedAt) : undefined,
-      };
-    }));
-
-    const checkDataResp = await tsRestClient.sync.checkData({
-      body: entityCheckBody.map(({ entityName, since }) => ({ entity: entityName, since })),
-    });
-
-    if (checkDataResp.status === 200) {
-      for (const entityName of checkDataResp.body.entities) {
-        const { entity, since } = entityCheckBody.find(e => e.entityName === entityName) || {};
-
-        let versionsResp = await tsRestClient.sync.entity({
-          params: {
-            entity: entityName,
-          },
-          body: {
-            surveySlug: params.surveySlug,
-            pagination: { offset: 0, limit },
-            since,
-          },
+        const cachedResponse = new Response(response.body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: newHeaders,
         });
 
-        if (versionsResp.status === 200) {
-          const pagination = versionsResp.body?.meta?.pagination;
-          const totalPages = pagination ? Math.ceil(pagination.total / pagination.limit) : 0;
-          save(rpc, entity, versionsResp.body.data as SyncEntityResponse['data']);
+        // Cache successful responses
+        if (response.ok) {
+          await cache.put(handler.request, cachedResponse.clone());
+          console.log(`[OVERRIDE] Successfully fetched and cached S3 image from ${handler.request.url}`);
+          return cachedResponse;
+        }
 
-          // page 1 is already fetched, so start from page 2
-          for (let page = 1; page < totalPages; page++) {
-            versionsResp = await tsRestClient.sync.entity({
-              params: {
-                entity: entityName,
-              },
-              body: {
-                surveySlug: params.surveySlug,
-                pagination: { offset: page * limit, limit },
-                since,
-              },
-            });
-            if (versionsResp.status === 200) {
-              save(rpc, entity, versionsResp.body.data as SyncEntityResponse['data']);
+        console.warn(`[OVERRIDE] Network response was not ok: ${response.statusText}`);
+      }
+      catch (fetchError) {
+        console.warn(`[OVERRIDE] Network fetch failed for ${handler.request.url}, trying cache:`, fetchError);
+
+        // Try offline cache
+        const cachedResponse = await cache.match(handler.request);
+        if (cachedResponse) {
+          console.log(`[OVERRIDE] Using cached version for ${handler.request.url}`);
+          return cachedResponse;
+        }
+      }
+
+      // Fall back to NetworkFirst strategy
+      const strategy = new NetworkFirst({
+        cacheName: CACHE_NAME,
+        networkTimeoutSeconds: 5,
+        plugins: [
+          new ExpirationPlugin({
+            maxEntries: 500000,
+            maxAgeSeconds: 60 * 60 * 24 * 90,
+          }),
+        ],
+      });
+
+      return await strategy.handle(handler);
+    }
+    catch (error) {
+      console.warn(`Failed to fetch S3 image from ${handler.request.url}:`, error);
+      // Return the placeholder image instead of throwing
+      return new Response(new Uint8Array(
+        atob(PLACEHOLDER_IMAGE.split(',')[1])
+          .split('')
+          .map(c => c.charCodeAt(0)),
+      ), {
+        headers: { 'Content-Type': 'image/svg+xml' },
+      });
+    }
+  },
+);
+
+const entityMetadataMap: Map<string, ModelMetadataSchema> = new Map();
+let db: Orama<OramaSchema, IIndex<Index>, IDocumentsStore<DocumentsStore>, ISorter<Sorter>, any> | undefined;
+
+/**
+ * Converts schema prefix + table name to SQLite table name format
+ * e.g., "Food" + "user_surveys" -> "food_user_surveys"
+ */
+function buildSqliteTableName(schema: string, tableName: string): string {
+  const schemaPrefix = schema.toLowerCase();
+  const tableNameLower = tableName.toLowerCase();
+  return `${schemaPrefix}_${tableNameLower}`;
+}
+
+/**
+ * Maps PostgreSQL types to SQLite types
+ */
+function mapPostgresToSqliteType(pgType: string): string {
+  const typeMap: Record<string, string> = {
+    // Numeric types
+    bigint: 'INTEGER',
+    integer: 'INTEGER',
+    smallint: 'INTEGER',
+    serial: 'INTEGER',
+    bigserial: 'INTEGER',
+    smallserial: 'INTEGER',
+    numeric: 'REAL',
+    decimal: 'REAL',
+    'double precision': 'REAL',
+    double: 'REAL',
+    real: 'REAL',
+    float: 'REAL',
+    float4: 'REAL',
+    float8: 'REAL',
+
+    // String types
+    'character varying': 'TEXT',
+    character: 'TEXT',
+    varchar: 'TEXT',
+    text: 'TEXT',
+    char: 'TEXT',
+    string: 'TEXT',
+
+    // Boolean
+    boolean: 'INTEGER', // SQLite uses 0/1 for boolean
+    bool: 'INTEGER',
+
+    // Date/Time types
+    timestamp: 'TEXT',
+    'timestamp without time zone': 'TEXT',
+    'timestamp with time zone': 'TEXT',
+    timestamptz: 'TEXT',
+    date: 'TEXT',
+    time: 'TEXT',
+    'time without time zone': 'TEXT',
+    'time with time zone': 'TEXT',
+    timetz: 'TEXT',
+    dateonly: 'TEXT',
+
+    // JSON types
+    json: 'TEXT',
+    jsonb: 'TEXT',
+
+    // Binary
+    bytea: 'BLOB',
+    blob: 'BLOB',
+
+    // UUID
+    uuid: 'TEXT',
+
+    // Other
+    name: 'TEXT',
+    enum: 'TEXT',
+  };
+
+  const lowerType = pgType.toLowerCase().trim();
+
+  // Check for exact match
+  if (typeMap[lowerType]) {
+    return typeMap[lowerType];
+  }
+
+  // Check for partial match (e.g., "character varying(255)" -> "character varying")
+  const baseType = lowerType.split('(')[0].trim();
+  if (typeMap[baseType]) {
+    return typeMap[baseType];
+  }
+
+  // Default to TEXT if type is not recognized
+  console.warn(`Unknown PostgreSQL type: ${pgType}, defaulting to TEXT`);
+  return 'TEXT';
+}
+
+const provider: SWApis = {
+  sqlite: undefined as unknown as Comlink.Remote<SQLiteApis>,
+  async initSQLite(workerPort: MessagePort) {
+    this.sqlite = Comlink.wrap(workerPort);
+    console.log('[SW] SQLite worker initialized and wrapped with Comlink');
+  },
+
+  async checkSQLite(timeout = 10000) {
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const checkInterval = setInterval(() => {
+          if (this.sqlite) {
+            clearInterval(checkInterval);
+            resolve();
+          }
+        }, 100);
+
+        setTimeout(() => {
+          clearInterval(checkInterval);
+          reject(new Error('API not initialized'));
+        }, timeout);
+      });
+
+      const isAlive = await Promise.race([
+        this.sqlite.sqlitePing(),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Ping timeout')), timeout),
+        ),
+      ]);
+
+      if (!isAlive) {
+        throw new Error('Ping returned false');
+      }
+    }
+    catch (error) {
+      throw new Error(`[SW] SQLite: ${error}`);
+    }
+  },
+
+  /**
+   * Apply conflict resolution rule:
+   * - If server timestamp >= local timestamp: use server data (return true)
+   * - If local timestamp > server timestamp: keep local (return false, skip upsert)
+   */
+  _shouldApplyServerData(serverUpdatedAt, localUpdatedAt) {
+    // No local record = apply server data
+    if (localUpdatedAt === null) {
+      return true;
+    }
+
+    // No server timestamp = apply server data (error case, but be permissive)
+    if (serverUpdatedAt === null) {
+      return true;
+    }
+
+    // Both timestamps exist: compare them
+    const serverTime = new Date(serverUpdatedAt).getTime();
+    const localTime = new Date(localUpdatedAt).getTime();
+
+    // Server wins if equal or newer
+    return serverTime >= localTime;
+  },
+
+  /**
+   * Get local record's updated_at timestamp for conflict detection
+   * Returns null if record doesn't exist locally
+   */
+  async _getLocalRecordUpdatedAt(tableName, primaryKeyValues) {
+    try {
+      const pkColumns = Object.keys(primaryKeyValues);
+      const whereClause = pkColumns.map(col => `[${col}] = ?`).join(' AND ');
+      const values = Object.values(primaryKeyValues);
+
+      const result = await this.sqlite.sqliteExecute(
+        `SELECT [updated_at] FROM [${tableName}] WHERE ${whereClause}`,
+        values,
+      );
+
+      if (!result || result.length === 0) {
+        return null;
+      }
+
+      return result[0].updated_at || null;
+    }
+    catch (error) {
+      console.warn(`Warning fetching local updated_at from ${tableName}:`, error);
+      return null;
+    }
+  },
+
+  async _save(entity, records) {
+    if (!entity || !records) {
+      console.warn('No entity or records provided for saving to SQLite');
+      return;
+    }
+
+    if (!records || records.length === 0) {
+      return;
+    }
+
+    const { schema, tableName, columns } = entity;
+    const sqliteTableName = buildSqliteTableName(schema, tableName);
+
+    // Create mapping from fieldName to columnName
+    const fieldToColumn = new Map(
+      columns.map(col => [col.fieldName, col.columnName]),
+    );
+
+    try {
+      // Find primary key columns
+      const primaryKeyColumns = columns
+        .filter(col => col.primaryKey)
+        .map(col => col.columnName);
+
+      // Group unique columns by constraint name for composite uniques
+      const uniqueConstraintGroups = new Map<string, string[]>();
+      const singleUniqueColumns: string[] = [];
+
+      for (const column of columns) {
+        if ((column as any).unique && !column.primaryKey) {
+          const uniqueValue = (column as any).unique;
+          if (typeof uniqueValue === 'string') {
+            // Named composite unique constraint
+            if (!uniqueConstraintGroups.has(uniqueValue)) {
+              uniqueConstraintGroups.set(uniqueValue, []);
             }
+            uniqueConstraintGroups.get(uniqueValue)!.push(column.columnName);
+          }
+          else if (uniqueValue === true) {
+            // Single column unique
+            singleUniqueColumns.push(column.columnName);
           }
         }
       }
+
+      // Determine conflict columns - prefer composite unique constraints (most specific), then primary key, then single uniques
+      let conflictColumns: string[] = [];
+      if (uniqueConstraintGroups.size > 0) {
+        // Use the first composite unique constraint - more meaningful for upserts than surrogate keys
+        const firstGroup = uniqueConstraintGroups.values().next().value;
+        if (firstGroup) {
+          // Sort columns consistently to match the table schema column order
+          conflictColumns = firstGroup.sort();
+        }
+      }
+      else if (primaryKeyColumns.length > 0) {
+        conflictColumns = primaryKeyColumns.sort();
+      }
+      else if (singleUniqueColumns.length > 0) {
+        conflictColumns = singleUniqueColumns.sort();
+      }
+
+      if (conflictColumns.length === 0) {
+        console.warn(`No primary key or unique constraint found for ${sqliteTableName}, skipping batch insert`);
+        return;
+      }
+
+      // Apply conflict detection: filter records based on timestamp comparison
+      const recordsToUpsert: any[] = [];
+      const skippedRecords: { record: any; reason: string }[] = [];
+
+      for (const record of records) {
+        // Extract primary key values from record for conflict checking
+        const primaryKeyValues: Record<string, any> = {};
+        for (const pkCol of conflictColumns) {
+          // Find the field name that maps to this column
+          const fieldName = Array.from(fieldToColumn.entries()).find(
+            ([_, colName]) => colName === pkCol,
+          )?.[0];
+
+          if (fieldName) {
+            const value = (record as any)[fieldName];
+            if (value !== undefined) {
+              primaryKeyValues[pkCol] = value;
+            }
+          }
+        }
+
+        // Get server timestamp from record
+        const serverUpdatedAt = (record as any).updated_at || null;
+
+        // Only check conflicts if we have primary key values and updated_at
+        if (Object.keys(primaryKeyValues).length > 0 && serverUpdatedAt) {
+          const localUpdatedAt = await this._getLocalRecordUpdatedAt(sqliteTableName, primaryKeyValues);
+
+          if (!this._shouldApplyServerData(serverUpdatedAt, localUpdatedAt)) {
+            // Local data is newer, skip this record
+            skippedRecords.push({
+              record,
+              reason: `Local version (${localUpdatedAt}) is newer than server (${serverUpdatedAt})`,
+            });
+            continue;
+          }
+        }
+
+        recordsToUpsert.push(record);
+      }
+
+      if (skippedRecords.length > 0) {
+        console.log(
+          `⊘ Skipped ${skippedRecords.length} records in ${sqliteTableName} due to local versions being newer`,
+        );
+        skippedRecords.slice(0, 5).forEach(({ record, reason }) => {
+          console.debug(`  - ${JSON.stringify(record)}: ${reason}`);
+        });
+      }
+
+      if (recordsToUpsert.length === 0) {
+        console.log(`✓ All records for ${sqliteTableName} skipped (local versions are current)`);
+        return;
+      }
+
+      // Transform records and collect all column names used
+      const allColumnNames = new Set<string>();
+      const transformedRecords: Record<string, any>[] = [];
+
+      for (const record of recordsToUpsert) {
+        const transformedRecord: Record<string, any> = {};
+
+        for (const [fieldName, columnName] of fieldToColumn.entries()) {
+          const value = (record as any)[fieldName];
+
+          // Skip null/undefined values
+          if (value === null || value === undefined) {
+            continue;
+          }
+
+          // Transform value based on type
+          let transformedValue = value;
+          if (value instanceof Date) {
+            transformedValue = value.toISOString();
+          }
+          else if (typeof value === 'boolean') {
+            transformedValue = value ? 1 : 0;
+          }
+          else if (typeof value === 'object') {
+            transformedValue = JSON.stringify(value);
+          }
+
+          transformedRecord[columnName] = transformedValue;
+          allColumnNames.add(columnName);
+        }
+
+        if (Object.keys(transformedRecord).length === 0) {
+          console.warn(`Skipping record with no valid columns in ${sqliteTableName}`);
+          continue;
+        }
+
+        transformedRecords.push(transformedRecord);
+      }
+
+      if (transformedRecords.length === 0) {
+        return;
+      }
+
+      // Build multi-insert with ON CONFLICT DO UPDATE
+      const columnsList = Array.from(allColumnNames).sort();
+      const columnNamesStr = columnsList.map(c => `[${c}]`).join(', ');
+
+      // Build values placeholders and collect all values
+      const allValues: any[] = [];
+      const valuePlaceholders = transformedRecords.map((record) => {
+        const placeholders: string[] = [];
+        for (const colName of columnsList) {
+          const value = record[colName];
+          if (value !== undefined) {
+            placeholders.push('?');
+            allValues.push(value);
+          }
+          else {
+            placeholders.push('NULL');
+          }
+        }
+        return `(${placeholders.join(', ')})`;
+      }).join(',\n    ');
+
+      // Build ON CONFLICT clause
+      const conflictColumnsList = conflictColumns.map(c => `[${c}]`).join(', ');
+      const updateSetClauses = columnsList
+        .filter(c => !conflictColumns.includes(c))
+        .map(c => `[${c}] = excluded.[${c}]`)
+        .join(', ');
+
+      const upsertSql = `INSERT INTO [${sqliteTableName}] (${columnNamesStr})
+    VALUES
+    ${valuePlaceholders}
+    ON CONFLICT(${conflictColumnsList}) DO UPDATE SET
+    ${updateSetClauses}`;
+
+      console.log(`Upserting ${transformedRecords.length} records into ${sqliteTableName} with SQL:\n${upsertSql}\nValues:`, allValues);
+
+      await this.sqlite.sqliteExecute(upsertSql, allValues);
+
+      console.log(`✓ Upserted ${recordsToUpsert.length} records in ${sqliteTableName}${skippedRecords.length > 0 ? ` (${skippedRecords.length} skipped)` : ''}`);
     }
-  }
-}
+    catch (error) {
+      console.error(`Error inserting records into ${sqliteTableName}:`, error);
+      throw error;
+    }
+  },
 
+  async _buildOramaIndex(params, progressCallback) {
+    const root = await navigator.storage.getDirectory();
+
+    await progressCallback?.({ stage: 'index', percentage: 50 });
+
+    if (!db) {
+      db = create({
+        schema: {
+          code: 'string',
+          name: 'string',
+          foodLocal: {
+            name: 'string',
+            simpleName: 'string',
+          },
+        },
+        plugins: [
+          pluginQPS(),
+          // pluginPT15(),
+        ],
+      });
+    }
+
+    console.log(`Building Orama index for survey "${params.surveySlug}"...`);
+
+    const locales = await this.sqlite.sqliteExecute(
+      `select code as localeId from
+      system_locales l inner join system_surveys s on s.locale_id = l.id
+      where s.slug = ?;`,
+      [params.surveySlug],
+    );
+
+    console.log(`Locales for survey "${params.surveySlug}":`, locales);
+
+    const [{ localeId }] = locales as { localeId: string }[];
+
+    const [{ updatedAt }] = await this.sqlite.sqliteExecute(
+      `SELECT MAX(f.updated_at) AS "updatedAt"
+      FROM food_food_locals fl
+      left join food_foods f on f.code  = fl.food_code
+      WHERE fl.locale_id = ?;`,
+      [localeId],
+    );
+
+    try {
+      const fileHandle = await root.getFileHandle(`orama_index_${params.surveySlug}_${updatedAt}.bin`, { create: false });
+      const file = await fileHandle.getFile();
+      const buffer = await file.arrayBuffer();
+      const data = unpack(new Uint8Array(buffer));
+      oramaLoad(db, data);
+
+      console.log(`Orama index loaded from cache for survey "${params.surveySlug}"`);
+      await progressCallback?.({ stage: 'index', percentage: 100 });
+    }
+    catch (err) {
+      console.error('Error loading Orama index:', err);
+
+      const rows = await this.sqlite.sqliteExecute(
+        `SELECT
+          COALESCE(fl.name, '') as "food_local.name",
+          COALESCE(fl.simple_name, '') as "food_local.simple_name",
+          COALESCE(f.code, '') AS "code",
+          COALESCE(f."name", '') AS "name",
+          f.updated_at AS "updatedAt"
+        FROM food_food_locals fl
+        left join food_foods f on f.code  = fl.food_code
+        WHERE fl.locale_id = ?
+        order by fl.name ASC;`,
+        [localeId],
+      );
+
+      console.log(`Loaded rows for survey "${params.surveySlug}" with locale ID ${localeId}:`, rows);
+
+      const indexRows = rows.map(r => omit(r, 'updatedAt'));
+
+      insertMultiple(db, indexRows);
+      console.log(`Orama index built with "${indexRows.length} documents" for survey "${params.surveySlug}"`);
+
+      const lastUpdated = rows.map(r => r?.updatedAt).sort().reverse()[0];
+      const binary = pack(oramaSave(db));
+
+      const fileHandle = await root.getFileHandle(`orama_index_${params.surveySlug}_${lastUpdated}.bin`, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(new Uint8Array(binary));
+      await writable.close();
+    }
+  },
+
+  /**
+   * Create sync_checkpoints table for tracking resumable sync state
+   * This table is NOT synced to server (local-only metadata)
+   * Extended with push fields for bidirectional sync (Phase 4)
+   */
+  async _createSyncCheckpointsTable() {
+    try {
+      const createCheckpointTableSql = `
+        CREATE TABLE IF NOT EXISTS [sync_checkpoints] (
+          [entity_name] TEXT PRIMARY KEY,
+          [last_synced_at] TEXT NOT NULL,
+          [sync_status] TEXT NOT NULL DEFAULT 'init',
+          [error_message] TEXT,
+          [pagination_offset] INTEGER DEFAULT 0,
+          [last_pushed_at] TEXT NOT NULL DEFAULT '1970-01-01T00:00:00Z',
+          [push_status] TEXT NOT NULL DEFAULT 'completed',
+          [push_pagination_offset] INTEGER DEFAULT 0,
+          [push_error_message] TEXT,
+          [version] TEXT,
+          [updated_at] TEXT NOT NULL,
+          [created_at] TEXT NOT NULL
+        )
+      `;
+
+      await this.sqlite.sqliteExecute(createCheckpointTableSql);
+      console.log('✓ Sync checkpoints table created');
+    }
+    catch (error) {
+      console.warn('Warning creating sync_checkpoints table:', error);
+    }
+  },
+
+  /**
+   * Generates CREATE TABLE SQL statements from ModelMetadataSchema entities
+   */
+  _generateTableSchemas(entities) {
+    const tableSchemas: Record<string, string> = {};
+
+    for (const entity of entities) {
+      const { schema, tableName, columns } = entity;
+      const sqliteTableName = buildSqliteTableName(schema, tableName);
+      const columnDefs: string[] = [];
+      const primaryKeys: string[] = [];
+
+      // Group columns by unique constraint name for composite unique constraints
+      const uniqueConstraintGroups = new Map<string, string[]>();
+      const singleUniqueColumns = new Set<string>();
+
+      for (const column of columns) {
+        if ((column as any).unique && !column.primaryKey) {
+          const uniqueValue = (column as any).unique;
+          // If unique is boolean true, it's a single column unique
+          // If unique is a string, it's a named composite constraint
+          if (typeof uniqueValue === 'string') {
+            if (!uniqueConstraintGroups.has(uniqueValue)) {
+              uniqueConstraintGroups.set(uniqueValue, []);
+            }
+            uniqueConstraintGroups.get(uniqueValue)!.push(column.columnName);
+          }
+          else if (uniqueValue === true) {
+            singleUniqueColumns.add(column.columnName);
+          }
+        }
+      }
+
+      // Build column definitions
+      for (const column of columns) {
+        const { columnName, type, primaryKey, allowNull } = column;
+        const sqliteType = mapPostgresToSqliteType(type);
+
+        let def = `[${columnName}] ${sqliteType}`;
+
+        // Handle NOT NULL constraint
+        if (!allowNull) {
+          def += ' NOT NULL';
+        }
+
+        // Handle UNIQUE constraint only for single-column uniques
+        if (singleUniqueColumns.has(columnName)) {
+          def += ' UNIQUE';
+        }
+
+        // Track primary keys for later
+        if (primaryKey) {
+          primaryKeys.push(columnName);
+        }
+
+        columnDefs.push(def);
+      }
+
+      // Add PRIMARY KEY constraint
+      if (primaryKeys.length > 0) {
+        if (primaryKeys.length === 1) {
+          // Single primary key - already added to the column definition
+          // Find and update the column definition
+          const pkColName = primaryKeys[0];
+          const pkColIndex = columnDefs.findIndex(def => def.startsWith(`[${pkColName}]`));
+          if (pkColIndex >= 0) {
+            columnDefs[pkColIndex] += ' PRIMARY KEY';
+          }
+        }
+        else {
+          // Composite primary key
+          columnDefs.push(`PRIMARY KEY (${primaryKeys.join(', ')})`);
+        }
+      }
+
+      // Add composite unique constraints
+      for (const [, cols] of uniqueConstraintGroups.entries()) {
+        // Sort columns for consistent constraint ordering
+        const sortedCols = cols.sort();
+        if (sortedCols.length > 1) {
+          columnDefs.push(`UNIQUE (${sortedCols.map(c => `[${c}]`).join(', ')})`);
+        }
+        else if (sortedCols.length === 1) {
+          // Single column with named unique constraint - treat as single unique
+          const colName = sortedCols[0];
+          const colIndex = columnDefs.findIndex(def => def.startsWith(`[${colName}]`));
+          if (colIndex >= 0 && !columnDefs[colIndex].includes('UNIQUE')) {
+            columnDefs[colIndex] += ' UNIQUE';
+          }
+        }
+      }
+
+      tableSchemas[sqliteTableName] = `
+      CREATE TABLE IF NOT EXISTS [${sqliteTableName}] (
+        ${columnDefs.join(',\n      ')}
+      )
+    `;
+    }
+
+    return tableSchemas;
+  },
+
+  async _createTables(entities) {
+    try {
+      try {
+        const sqls: string[] = [];
+        for (const [_, createTableSql] of Object.entries(this._generateTableSchemas(entities))) {
+          sqls.push(createTableSql);
+        }
+
+        try {
+          await this.sqlite.sqliteExecute(`BEGIN;\n\n ${sqls.join(';\n\n')};\n\nCOMMIT;`);
+        }
+        catch (err) {
+          void err;
+          await this.sqlite.sqliteExecute(`ROLLBACK;`);
+        }
+
+        console.log('✓ All tables initialized');
+      }
+      catch (error) {
+        console.warn(`Warning creating tables:`, error);
+      }
+    }
+    catch (error) {
+      console.error('Error creating tables:', error);
+      throw error;
+    }
+  },
+
+  async _sqliteInitDb(entities) {
+    try {
+      // Create sync checkpoints table (always)
+      await this._createSyncCheckpointsTable();
+
+      // Create all tables if entities provided
+      if (entities && entities.length > 0) {
+        // Populate entity metadata map for local change tracking
+        entityMetadataMap.clear();
+        for (const entity of entities) {
+          entityMetadataMap.set(`${entity.schema}${entity.modelName}`, entity);
+        }
+
+        await this._createTables(entities);
+      }
+      else {
+        console.warn('No entities provided for table creation');
+      }
+    }
+    catch (err) {
+      console.error('Failed to initialize SQLite:', err);
+      throw err;
+    }
+  },
+
+  /**
+   * Retrieve local records modified since a given timestamp (for push sync)
+   * Detects operation type based on timestamps:
+   * - 'create': created_at ≈ updated_at (within 1 second)
+   * - 'update': updated_at > created_at
+   * - 'delete': deleted_at is set
+   *
+   * Gracefully handles tables without timestamp columns by returning empty array
+   */
+  async _getLocalChanges(entityName, { since, countOnly = false, limit, offset }) {
+    try {
+      await this.checkSQLite();
+
+      if (!offset) {
+        offset = 0;
+      }
+
+      const entity = entityMetadataMap.get(entityName);
+      if (!entity) {
+        // System entities or non-synced entities - skip them
+        console.debug(`Entity ${entityName} not in sync metadata - skipping push for this entity`);
+        return { count: 0, records: [] };
+      }
+      const tableName = buildSqliteTableName(entity.schema, entity.tableName);
+
+      // Try to query with both timestamp columns first
+      let rowCount: number = 0;
+      let records: any[] = [];
+
+      try {
+        const [count]: { count: number }[] = await this.sqlite.sqliteExecute(
+          `SELECT COUNT(*) as count FROM [${tableName}]
+           WHERE [updated_at] > ?1 OR [created_at] > ?1`,
+          [since],
+        );
+        rowCount = count?.count || 0;
+
+        if (!limit) {
+          limit = (count?.count || 1000);
+        }
+
+        if (!countOnly) {
+          records = await this.sqlite.sqliteExecute(
+            `SELECT * FROM [${tableName}]
+            WHERE [updated_at] > ?1 OR [created_at] > ?1
+            ORDER BY [updated_at] ASC
+            LIMIT ?2 OFFSET ?3`,
+            [since, limit, offset],
+          );
+        }
+      }
+      catch (err) {
+        void err; // Consume error - if both columns don't exist, try with just updated_at
+        try {
+          const [count]: { count: number }[] = await this.sqlite.sqliteExecute(
+            `SELECT COUNT(*) as count FROM [${tableName}]
+             WHERE [updated_at] > ?1`,
+            [since],
+          );
+          rowCount = count?.count || 0;
+
+          if (!limit) {
+            limit = (count?.count || 1000);
+          }
+
+          if (!countOnly) {
+            records = await this.sqlite.sqliteExecute(
+              `SELECT * FROM [${tableName}]
+              WHERE [updated_at] > ?1
+              ORDER BY [updated_at] ASC
+              LIMIT ?2 OFFSET ?3`,
+              [since, limit, offset],
+            );
+          }
+        }
+        catch (err2) {
+          void err2; // Consume error - if updated_at doesn't exist either, try with created_at
+          try {
+            const [count]: { count: number }[] = await this.sqlite.sqliteExecute(
+              `SELECT COUNT(*) as count FROM [${tableName}]
+               WHERE [created_at] > ?1`,
+              [since],
+            );
+            rowCount = count?.count || 0;
+
+            if (!limit) {
+              limit = (count?.count || 1000);
+            }
+
+            if (!countOnly) {
+              records = await this.sqlite.sqliteExecute(
+                `SELECT * FROM [${tableName}]
+                WHERE [created_at] > ?1
+                ORDER BY [created_at] ASC
+                LIMIT ?2 OFFSET ?3`,
+                [since, limit, offset],
+              );
+            }
+          }
+          catch (err3) {
+            void err3; // Consume error - No timestamp columns at all - skip this table
+            console.debug(`Table ${tableName} has no timestamp columns - skipping change detection`);
+            return { count: 0, records: [] };
+          }
+        }
+      }
+
+      // Add operation field based on timestamps
+      return {
+        count: rowCount,
+        records: (records || []).map((record: any) => {
+          const createdTime = record?.created_at ? new Date(record.created_at).getTime() : 0;
+          const updatedTime = record?.updated_at ? new Date(record.updated_at).getTime() : 0;
+
+          // Detect operation type
+          let operation = 'update'; // Default
+          if (createdTime > 0 && updatedTime > 0 && Math.abs(updatedTime - createdTime) < 1000) {
+            // Within 1 second = probably just created
+            operation = 'create';
+          }
+          if (record?.deletedAt) {
+            // Has soft-delete timestamp
+            operation = 'delete';
+          }
+
+          return { ...record, operation };
+        }),
+      };
+    }
+    catch (error) {
+      console.error(`Error retrieving local changes from ${entityName}:`, error);
+      return { count: 0, records: [] };
+    }
+  },
+
+  /**
+   * Get sync checkpoints for multiple entities
+   */
+  async _getSyncCheckpoints(entityNames) {
+    try {
+      if (entityNames.length === 0) {
+        return {};
+      }
+
+      const placeholders = entityNames.map(() => '?').join(',');
+      const results: SQLiteSyncCheckpoint[] = await this.sqlite.sqliteExecute(
+        `SELECT * FROM [sync_checkpoints] WHERE [entity_name] IN (${placeholders})`,
+        entityNames,
+      );
+
+      const checkpoints: Record<string, SQLiteSyncCheckpoint | null> = {};
+
+      for (const entityName of entityNames) {
+        const checkpoint = results?.find(cp => cp.entity_name === entityName) || null;
+        checkpoints[entityName] = checkpoint;
+      }
+
+      return checkpoints;
+    }
+    catch (error) {
+      console.error(`Error fetching sync checkpoints:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Set or update sync checkpoints for multiple entities
+   */
+  async _setSyncCheckpoints(updates) {
+    try {
+      if (updates.length === 0) {
+        return;
+      }
+
+      const now = new Date().toISOString();
+
+      for (const { entityName, checkpoint } of updates) {
+        // Build update fields
+        const updateFields: string[] = [];
+        const values: any[] = [];
+
+        if (checkpoint.last_synced_at !== undefined) {
+          updateFields.push(`[last_synced_at] = ?`);
+          values.push(checkpoint.last_synced_at);
+        }
+        if (checkpoint.sync_status !== undefined) {
+          updateFields.push(`[sync_status] = ?`);
+          values.push(checkpoint.sync_status);
+        }
+        if (checkpoint.error_message !== undefined) {
+          updateFields.push(`[error_message] = ?`);
+          values.push(checkpoint.error_message);
+        }
+        if (checkpoint.pagination_offset !== undefined) {
+          updateFields.push(`[pagination_offset] = ?`);
+          values.push(checkpoint.pagination_offset);
+        }
+        if (checkpoint.version !== undefined) {
+          updateFields.push(`[version] = ?`);
+          values.push(checkpoint.version);
+        }
+
+        // Always update updated_at
+        updateFields.push(`[updated_at] = ?`);
+        values.push(now);
+
+        // Use UPSERT (INSERT ON CONFLICT DO UPDATE) to handle both insert and update cases
+        const upsertSql = `INSERT INTO [sync_checkpoints]
+          ([entity_name], [last_synced_at], [sync_status], [error_message], [pagination_offset], [version], [updated_at], [created_at])
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT([entity_name]) DO UPDATE SET
+          ${updateFields.join(', ')}`;
+
+        const upsertValues = [
+          entityName,
+          checkpoint.last_synced_at || now,
+          checkpoint.sync_status || 'init',
+          checkpoint.error_message || null,
+          checkpoint.pagination_offset || 0,
+          checkpoint.version || null,
+          now,
+          now,
+          ...values,
+        ];
+
+        await this.sqlite.sqliteExecute(upsertSql, upsertValues);
+        console.log(`✓ Checkpoint saved for ${entityName}`);
+      }
+    }
+    catch (error) {
+      console.error(`Error setting sync checkpoints:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Set or update push status for multiple entities
+   */
+  async _setSyncCheckpointPushStatuses(updates) {
+    try {
+      if (updates.length === 0) {
+        return;
+      }
+
+      const now = new Date().toISOString();
+
+      for (const { entityName, status } of updates) {
+        // Build update fields
+        const updateFields: string[] = [];
+        const values: any[] = [];
+
+        if (status.last_pushed_at !== undefined) {
+          updateFields.push(`[last_pushed_at] = ?`);
+          values.push(status.last_pushed_at);
+        }
+        if (status.push_status !== undefined) {
+          updateFields.push(`[push_status] = ?`);
+          values.push(status.push_status);
+        }
+        if (status.push_error_message !== undefined) {
+          updateFields.push(`[push_error_message] = ?`);
+          values.push(status.push_error_message);
+        }
+        if (status.push_pagination_offset !== undefined) {
+          updateFields.push(`[push_pagination_offset] = ?`);
+          values.push(status.push_pagination_offset);
+        }
+
+        // Always update updated_at
+        updateFields.push(`[updated_at] = ?`);
+        values.push(now);
+
+        // Use UPSERT (INSERT ON CONFLICT DO UPDATE) to handle both insert and update cases
+        const upsertSql = `INSERT INTO [sync_checkpoints]
+          ([entity_name], [last_synced_at], [sync_status], [error_message], [pagination_offset], [last_pushed_at], [push_status], [push_pagination_offset], [push_error_message], [version], [updated_at], [created_at])
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT([entity_name]) DO UPDATE SET
+          ${updateFields.join(', ')}`;
+
+        const upsertValues = [
+          entityName,
+          now,
+          'completed',
+          null,
+          0,
+          status.last_pushed_at || '1970-01-01T00:00:00Z',
+          status.push_status || 'completed',
+          status.push_pagination_offset || 0,
+          status.push_error_message || null,
+          null,
+          now,
+          now,
+          ...values,
+        ];
+
+        await this.sqlite.sqliteExecute(upsertSql, upsertValues);
+        console.log(`✓ Push status saved for ${entityName}`);
+      }
+    }
+    catch (error) {
+      console.error(`Error setting push statuses:`, error);
+      throw error;
+    }
+  },
+
+  async syncMaster(params, progressCallback) {
+    await this.checkSQLite();
+    const pullProgress = { current: 0, total: 0 };
+
+    try {
+      console.log('[SW][Pull] Syncing master data for survey:', params.surveySlug);
+      await progressCallback?.({ stage: 'pull', total: 0, percentage: 0 });
+
+      const limit = 1000;
+
+      const entitiesResp = await tsRestClient.sync.entities();
+      if (entitiesResp.status !== 200) {
+        console.error('[SW][Pull] Failed to fetch entities list');
+        return 'Failed to fetch entities';
+      }
+
+      // Initialize database with all entity schemas
+      await this._sqliteInitDb(entitiesResp.body);
+
+      await progressCallback?.({ stage: 'pull', total: entitiesResp.body.length, percentage: 0 });
+
+      const checkpoints = await this._getSyncCheckpoints(entitiesResp.body.map(entity => `${entity.schema}${entity.modelName}` as EntityEnum));
+      const entityCheckpoints = Object.entries(checkpoints).reduce((acc, [entityName, checkpoint]) => ({
+        ...acc,
+        [entityName]: {
+          entityName,
+          entity: entitiesResp.body.find(e => `${e.schema}${e.modelName}` === entityName) || null,
+          checkpoint,
+          // lastSyncedAt: new Date(new Date(checkpoint?.last_synced_at || 10000).getTime() - 10000),
+          lastSyncedAt: new Date(checkpoint?.last_synced_at || 0),
+        },
+      }), {} as Record<EntityEnum, { entityName: EntityEnum; entity: ModelMetadataSchema | null; checkpoint: SQLiteSyncCheckpoint | null; lastSyncedAt: Date }>);
+
+      const checkDataResp = await tsRestClient.sync.checkData({
+        body: Object.values(entityCheckpoints).map(({ entityName, lastSyncedAt }) => ({
+          entity: entityName,
+          since: lastSyncedAt,
+        })),
+      });
+
+      if (checkDataResp.status !== 200) {
+        console.error('[SW][Pull] Failed to check for data changes');
+        return 'Failed to check data';
+      }
+
+      const entityEstimates = await Promise.all(
+        checkDataResp.body.entities.map(async (entityName) => {
+          const data = entityCheckpoints[entityName];
+          if (!data) {
+            return { entityName, total: 0 };
+          }
+
+          const { lastSyncedAt } = data;
+
+          const firstPageResp = await tsRestClient.sync.entity({
+            params: { entity: entityName },
+            body: {
+              surveySlug: params.surveySlug,
+              pagination: { offset: 0, limit },
+              since: lastSyncedAt,
+            },
+          });
+
+          if (firstPageResp.status === 200) {
+            return {
+              entityName,
+              offset: firstPageResp.body.meta.pagination.offset,
+              limit: firstPageResp.body.meta.pagination.limit,
+              total: firstPageResp.body.meta.pagination.total,
+              firstPageResp,
+            };
+          }
+
+          return { entityName, total: 0 };
+        }),
+      );
+
+      pullProgress.total = entityEstimates.reduce((sum, e) => sum + e.total, 0);
+      await progressCallback?.({
+        stage: 'pull',
+        total: pullProgress.total,
+        percentage: 0,
+      });
+
+      // Fetch all pages for each changed entity
+      for (const estimate of entityEstimates) {
+        const { entityName, total, limit, firstPageResp } = estimate;
+        const data = entityCheckpoints[entityName];
+        if (!data || !firstPageResp) {
+          continue;
+        }
+
+        let { entity, lastSyncedAt } = data;
+        if (!entity) {
+          continue;
+        }
+
+        const totalPages = Math.ceil(total / limit);
+
+        try {
+          // Save first page (already fetched)
+          if (firstPageResp.body.data?.length > 0) {
+            await this._save(entity, firstPageResp.body.data);
+            pullProgress.current += firstPageResp.body.data.length;
+
+            lastSyncedAt = new Date(
+              firstPageResp.body.data
+                .reduce((max, record: any) => {
+                  const updatedAt = record?.updatedAt || record?.updated_at;
+                  if (!updatedAt) {
+                    return max;
+                  }
+                  const updatedTime = new Date(updatedAt).getTime();
+                  return updatedTime > max ? updatedTime : max;
+                }, lastSyncedAt.getTime()),
+            );
+
+            // Mark entity as in_progress with actual last_synced_at value
+            await this._setSyncCheckpoints([{
+              entityName: entityName as EntityEnum,
+              checkpoint: {
+                sync_status: 'in_progress' as SyncAndPushStatus,
+                last_synced_at: lastSyncedAt.toISOString(),
+                pagination_offset: 0,
+              },
+            }]);
+
+            if (pullProgress.total > 0) {
+              await progressCallback?.({
+                stage: 'pull',
+                total: pullProgress.total,
+                percentage: Math.round((pullProgress.current / pullProgress.total) * 100),
+              });
+            }
+          }
+
+          // Fetch remaining pages
+          for (let page = 1; page < totalPages; page++) {
+            const pageResp = await tsRestClient.sync.entity({
+              params: { entity: entityName },
+              body: {
+                surveySlug: params.surveySlug,
+                pagination: { offset: page * limit, limit },
+                since: lastSyncedAt,
+              },
+            });
+
+            if (pageResp.status === 200) {
+              if (pageResp.body.data?.length > 0) {
+                await this._save(entity, pageResp.body.data);
+                pullProgress.current += pageResp.body.data.length;
+
+                lastSyncedAt = new Date(
+                  pageResp.body.data
+                    .reduce((max, record: any) => {
+                      const updatedAt = record?.updatedAt || record?.updated_at;
+                      if (!updatedAt) {
+                        return max;
+                      }
+                      const updatedTime = new Date(updatedAt).getTime();
+                      return updatedTime > max ? updatedTime : max;
+                    }, lastSyncedAt.getTime()),
+                );
+
+                // Update pagination offset and last_synced_at in checkpoint in case of interruption
+                await this._setSyncCheckpoints([{
+                  entityName: entityName as EntityEnum,
+                  checkpoint: {
+                    pagination_offset: page + 1,
+                    last_synced_at: lastSyncedAt.toISOString(),
+                  },
+                }]);
+              }
+              else {
+                // Update pagination offset even if no data in this page
+                await this._setSyncCheckpoints([{
+                  entityName: entityName as EntityEnum,
+                  checkpoint: {
+                    pagination_offset: page + 1,
+                  },
+                }]);
+              }
+
+              if (pullProgress.total > 0) {
+                await progressCallback?.({
+                  stage: 'pull',
+                  total: pullProgress.total,
+                  percentage: Math.round((pullProgress.current / pullProgress.total) * 100),
+                });
+              }
+            }
+            else {
+              throw new Error(`Failed to fetch page ${page} for ${entityName}`);
+            }
+          }
+
+          // ===== PHASE 3: COMMIT (Update checkpoint after successful sync) =====
+          await this._setSyncCheckpoints([{
+            entityName: entityName as EntityEnum,
+            checkpoint: {
+              last_synced_at: lastSyncedAt.toISOString(),
+              sync_status: 'completed',
+              pagination_offset: 0,
+              error_message: null,
+            },
+          }]);
+
+          console.log(`[SW][Pull] ✓ Completed sync for ${entityName}`);
+        }
+        catch (error) {
+          // Mark checkpoint as failed with error message
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          await this._setSyncCheckpoints([{
+            entityName: entityName as EntityEnum,
+            checkpoint: {
+              sync_status: 'failed',
+              error_message: errorMessage,
+            },
+          }]);
+
+          console.error(`[SW][Pull] ✗ Failed to sync ${entityName}:`, error);
+        }
+      }
+    }
+    catch (error) {
+      console.error('[SW][Pull] Error during syncMaster:', error);
+      return 'Sync failed';
+    }
+    finally {
+      await this._buildOramaIndex({ surveySlug: params.surveySlug }, progressCallback);
+      await progressCallback?.({ stage: 'complete', percentage: 100 });
+
+      // After pull sync completes, attempt push sync
+      await this.pushMaster(params, progressCallback).catch((error) => {
+        console.error('[SW] Push master error (non-critical):', error);
+      });
+
+      // setTimeout(() => {
+      //   void this.syncMaster(params, progressCallback);
+      // }, 1 * 60 * 1000); // repeat every 1 minute
+    }
+
+    return 'Sync completed';
+  },
+
+  async pushMaster(params, progressCallback) {
+    await this.checkSQLite();
+    const pushProgress = { current: 0, total: 0 };
+
+    try {
+      console.log('[SW][Push] Pushing local changes for survey:', params.surveySlug);
+      await progressCallback?.({ stage: 'push', total: 0, percentage: 0 });
+
+      const limit = 1000;
+
+      const entitiesResp = await tsRestClient.sync.entities();
+      if (entitiesResp.status !== 200) {
+        console.error('[SW][Push] Failed to fetch entities list');
+        return 'Failed to fetch entities';
+      }
+
+      await progressCallback?.({ stage: 'push', total: entitiesResp.body.length, percentage: 0 });
+
+      const checkpoints = await this._getSyncCheckpoints(entitiesResp.body.map(entity => `${entity.schema}${entity.modelName}` as EntityEnum));
+      const entityLocalChanges = await Promise.all(entitiesResp.body.map(async (entity) => {
+        const entityName = `${entity.schema}${entity.modelName}` as EntityEnum;
+        const checkpoint = checkpoints[entityName];
+
+        let lastPushedAt = checkpoint?.last_pushed_at || new Date(0).toISOString();
+        if (new Date(lastPushedAt).toISOString() === new Date(0).toISOString()) {
+          lastPushedAt = checkpoint?.last_synced_at || new Date(0).toISOString();
+        }
+
+        const localChanges = await this._getLocalChanges(entityName, { since: lastPushedAt, countOnly: true });
+        return { entity, entityName, lastPushedAt, localChangesCount: localChanges?.count || 0 };
+      }));
+
+      pushProgress.total = entityLocalChanges.reduce((sum, e) => sum + e.localChangesCount, 0);
+
+      if (pushProgress.total === 0) {
+        console.log('[SW][Push] No local changes to push');
+        return 'No changes to push';
+      }
+
+      for (const status of entityLocalChanges) {
+        const { entityName, entity, lastPushedAt, localChangesCount } = status;
+
+        if (localChangesCount === 0) {
+          continue;
+        }
+
+        console.log(`[SW][Push] Pushing changes for ${entityName}...`);
+
+        try {
+          let pageOffset = 0; // status.push_pagination_offset;
+          let pageCount = 0;
+          let hasMorePages = true;
+          let lastUpdatedAt: number = 0;
+
+          while (hasMorePages) {
+            const localChanges = await this._getLocalChanges(entityName, { since: lastPushedAt, limit, offset: pageOffset });
+            if (localChanges.count === 0) {
+              hasMorePages = false;
+              break;
+            }
+
+            lastUpdatedAt = localChanges.records.reduce((max, record) => {
+              const updatedAt = record?.updated_at || record?.updatedAt;
+              if (!updatedAt) {
+                return max;
+              }
+              const updatedTime = new Date(updatedAt).getTime();
+              return updatedTime > max ? updatedTime : max;
+            }, lastUpdatedAt);
+
+            // Build push request
+            const pushRequest = {
+              surveySlug: params.surveySlug,
+              pagination: { offset: pageOffset, limit },
+              records: localChanges.records.map((record: Record<string, unknown>) => {
+                return Object.keys(record).reduce((acc, key) => {
+                  if (key === 'operation') {
+                    return { ...acc, operation: record[key] };
+                  }
+
+                  const column = entity.columns.find(col => col.columnName === key);
+                  return column ? { ...acc, [column?.fieldName]: record[key] } : acc;
+                }, {} as Record<string, unknown>);
+              }),
+            };
+
+            // Push this page to server
+            const pushResp = await tsRestClient.sync.push({
+              params: { entity: entityName },
+              body: pushRequest as any, // ts-rest will validate with Zod schema
+            });
+
+            if (pushResp.status !== 200) {
+              // Mark push as failed with error
+              await this._setSyncCheckpointPushStatuses([{
+                entityName,
+                status: {
+                  push_status: 'failed',
+                  push_pagination_offset: pageOffset,
+                  push_error_message: `Failed to push page ${pageCount}`,
+                },
+              }]);
+
+              throw new Error(`Push failed for page ${pageCount} of ${entityName}`);
+            }
+
+            const { accepted, rejected, conflicted } = pushResp.body;
+            pushProgress.current += localChanges.records.length;
+            pageCount++;
+
+            await this._setSyncCheckpointPushStatuses([{
+              entityName,
+              status: {
+                last_pushed_at: new Date(lastUpdatedAt).toISOString(),
+                push_status: 'in_progress',
+                push_pagination_offset: 0,
+                push_error_message: null,
+              },
+            }]);
+
+            // Update push checkpoint with new offset for resumption
+            await this._setSyncCheckpointPushStatuses([{
+              entityName,
+              status: { push_pagination_offset: pageOffset + limit },
+            }]);
+
+            if (pushProgress.total > 0) {
+              await progressCallback?.({
+                stage: 'push',
+                total: pushProgress.total,
+                percentage: Math.round((pushProgress.current / pushProgress.total) * 100),
+              });
+
+              console.log(`[SW][Push] Pushed page ${pageCount} for ${entityName}. Accepted: ${accepted}, Rejected: ${rejected}, Conflicted: ${conflicted}`);
+            }
+
+            // Check if there are more pages
+            if (localChanges.records.length < limit) {
+              hasMorePages = false;
+            }
+            else {
+              pageOffset += limit;
+            }
+          }
+
+          await this._setSyncCheckpointPushStatuses([{
+            entityName,
+            status: {
+              last_pushed_at: new Date(lastUpdatedAt).toISOString(),
+              push_status: 'completed',
+              push_pagination_offset: 0,
+              push_error_message: null,
+            },
+          }]);
+
+          console.log(`[SW][Push] ✓ Completed push for ${entityName}`);
+        }
+        catch (error) {
+          await this._setSyncCheckpointPushStatuses([{
+            entityName,
+            status: {
+              push_status: 'failed',
+              push_error_message: error instanceof Error ? error.message : String(error),
+            },
+          }]);
+
+          console.error(`[SW][Push] ✗ Failed to push ${entityName}:`, error);
+        }
+      }
+
+      console.log('[SW][Push] ✓ All pushes completed');
+      return 'Push completed';
+    }
+    catch (error) {
+      console.log('[SW][Push] ✗ Push master error:', error);
+      return 'Push failed';
+    }
+    finally {
+      await progressCallback?.({
+        stage: 'complete',
+        percentage: Math.round((pushProgress.current / pushProgress.total) * 100),
+      });
+    }
+  },
+
+  async searchFood(params) {
+    if (!db) {
+      console.warn('Orama DB not initialized yet');
+      throw new Error('Orama DB not initialized');
+    }
+
+    if (!params?.term) {
+      console.warn('No keyword provided for searchFood');
+      throw new Error('No search term provided');
+    }
+
+    return await search(db, params);
+  },
+};
+
+// Handle Comlink port setup from Main Thread
 self.addEventListener('message', (event) => {
-  // Internal setup: Receiving a new Web Worker port
-  if (event.data.type === 'INIT_PORT') {
-    const port = event.data.port;
-    setupRpc(event.data.id, port, msg => port.postMessage(msg));
-    return;
-  }
-
-  // Internal setup: Direct message from Main Thread
-  if (event.source instanceof Client) {
-    const client = event.source;
-    setupRpc('main', event.data, msg => client.postMessage(msg));
+  if (event.data?.type === 'INIT_COMLINK_PORT') {
+    const port = event.data.port as MessagePort;
+    Comlink.expose(provider, port);
   }
 });
-
-function setupRpc(id: string, dispatchSource: any, sendFn: (msg: any) => void) {
-  const rpc = new RpcProvider(sendFn);
-  workerMap.set(id, rpc);
-
-  // HANDLER: SW-specific logic
-  rpc.registerRpcHandler<RPCRequest<'calculateSquare'>, RPCResponse<'calculateSquare'>>('calculateSquare', async (n: number) => n * n);
-
-  rpc.registerRpcHandler<RPCRequest<'syncMaster'>, RPCResponse<'syncMaster'>>('syncMaster', async (params) => {
-    console.log('Syncing master data for survey:', params.surveySlug, workerMap);
-
-    if (workerMap.get('sqlite'))
-      syncMaster(workerMap.get('sqlite')!, params);
-  });
-
-  // HANDLER: The "Broker" logic (Forwarding)
-  rpc.registerRpcHandler<RPCRequest<'proxyToWorker'>, RPCResponse<'proxyToWorker'>>('proxyToWorker', async (params: { workerId: string; method: string; payload: any }) => {
-    const worker = workerMap.get(params.workerId);
-    if (!worker) {
-      throw new Error(`Worker with ID ${params.workerId} not found`);
-    }
-    return await worker.rpc(params.method, params.payload);
-  });
-
-  rpc.registerRpcHandler<RPCRequest<'broadcastToAll'>, RPCResponse<'broadcastToAll'>>('broadcastToAll', async (msg: string) => {
-    workerMap.forEach(conn => conn.rpc('logMessage', `Broadcast: ${msg}`));
-    return true;
-  });
-
-  // Start processing
-  if (dispatchSource.onmessage !== undefined) {
-    dispatchSource.onmessage = (e: MessageEvent) => rpc.dispatch(e.data);
-  }
-  else {
-    rpc.dispatch(dispatchSource);
-  }
-}

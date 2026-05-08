@@ -24,8 +24,8 @@
 
 <script lang="ts" setup>
 import { onMounted } from 'vue';
-import { syncMaster } from '@intake24/survey/services/sync.service';
-import { useSyncProgress } from '../../stores';
+import { syncMaster } from '@intake24/survey/services/sw.service';
+import { useSyncProgress } from '@intake24/survey/stores/sync-progress';
 
 defineOptions({
   name: 'SurveyIndex',
@@ -42,7 +42,6 @@ const syncProgress = useSyncProgress();
 
 onMounted(() => {
   syncMaster?.({ surveySlug: props.surveyId }, async (progress) => {
-    console.log('Sync progress update:', progress);
     syncProgress.setProgress(progress);
   });
 });

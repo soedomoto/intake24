@@ -287,6 +287,9 @@ export const useSurvey = defineStore('survey', {
         const userSession = !this.isSubmitted && surveyInfo.session.store ? await surveyService.getUserSession(surveyId) : undefined;
         this.loadUserSession(userSession?.sessionData);
       }
+      catch (error) {
+        console.error('Error loading survey parameters', error);
+      }
       finally {
         loading.removeItem('loadParameters');
       }

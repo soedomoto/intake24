@@ -119,7 +119,7 @@ function adminFoodService({ cache, db, opensearchSyncService }: Pick<IoC, 'cache
       }
 
       const newMethod = await FoodPortionSizeMethod.create(
-        { ...rest, foodLocalId },
+        { ...rest, foodLocalId, updatedAt: new Date() },
         { transaction },
       );
       newMethods.push(newMethod);
@@ -254,7 +254,7 @@ function adminFoodService({ cache, db, opensearchSyncService }: Pick<IoC, 'cache
             promises.push(
               main.attributes
                 ? main.attributes.update(attributesInput, { transaction })
-                : FoodAttribute.create({ foodCode: main.code, ...attributesInput }, { transaction }),
+                : FoodAttribute.create({ foodCode: main.code, ...attributesInput, updatedAt: new Date() }, { transaction }),
             );
           }
         }
@@ -338,6 +338,7 @@ function adminFoodService({ cache, db, opensearchSyncService }: Pick<IoC, 'cache
               {
                 ...pick(sourceFoodLocal.main.attributes, ['sameAsBeforeOption', 'readyMealOption', 'reasonableAmount', 'useInRecipes']),
                 foodCode: input.code,
+                updatedAt: new Date(),
               },
               { transaction },
             ),
@@ -386,6 +387,7 @@ function adminFoodService({ cache, db, opensearchSyncService }: Pick<IoC, 'cache
                   'parameters',
                 ]),
                 foodLocalId: foodLocal.id,
+                updatedAt: new Date(),
               },
               { transaction },
             ),

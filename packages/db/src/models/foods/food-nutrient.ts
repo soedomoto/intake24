@@ -46,7 +46,7 @@ export default class FoodNutrient extends BaseModel<
   declare nutrientTableRecordId: ForeignKeyBrand<NutrientTableRecord['id']>;
 
   @Column({
-    allowNull: true,
+    allowNull: false,
     type: DataType.DATE,
   })
   declare updatedAt?: CreationOptional<Date>;

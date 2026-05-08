@@ -55,6 +55,7 @@ function globalFoodsService({ db, opensearchSyncService }: Pick<IoC, 'db'> & { o
             sameAsBeforeOption: attributes.sameAsBeforeOption ?? null,
             reasonableAmount: attributes.reasonableAmount ?? null,
             useInRecipes: attributes.useInRecipes ?? null,
+            updatedAt: new Date(),
           },
           { transaction: t },
         );
@@ -127,6 +128,7 @@ function globalFoodsService({ db, opensearchSyncService }: Pick<IoC, 'db'> & { o
               sameAsBeforeOption: input.attributes.sameAsBeforeOption ?? null,
               reasonableAmount: input.attributes.reasonableAmount ?? null,
               useInRecipes: input.attributes.useInRecipes ?? null,
+              updatedAt: new Date(),
             },
             { transaction: t },
           );

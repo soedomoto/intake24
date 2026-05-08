@@ -61,7 +61,7 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const surveys = ref<PublicSurveyEntry[]>([]);
-const hasDemo = computed(() => surveys.value.find(({ slug }) => slug === 'demo'));
+const hasDemo = computed(() => surveys?.value?.find(({ slug }) => slug === 'demo'));
 
 async function fetchSurveyPublicInfo() {
   isLoading.value = true;

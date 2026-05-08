@@ -2103,3 +2103,105 @@ export const syncEntityResponse = z.object({
 });
 
 export type SyncEntityResponse = z.infer<typeof syncEntityResponse>;
+
+/**
+ * Sync Checkpoint: Tracks last successful sync point per entity
+ * Used for resumable, fault-tolerant syncing with conflict detection
+ * Extended with push metadata for bidirectional sync
+ */
+export const syncCheckpointSchema = z.object({
+  entity_name: z.string(),
+  last_synced_at: z.string(), // ISO 8601 UTC timestamp (pull)
+  sync_status: z.enum(['init', 'in_progress', 'completed', 'failed']).default('init'),
+  error_message: z.string().nullable().optional(),
+  pagination_offset: z.number().default(0),
+  // Push-related fields
+  last_pushed_at: z.string().default('1970-01-01T00:00:00Z'), // ISO 8601 UTC timestamp (push), epoch for first push
+  push_status: z.enum(['init', 'in_progress', 'completed', 'failed']).default('completed'),
+  push_pagination_offset: z.number().default(0),
+  push_error_message: z.string().nullable().optional(),
+  version: z.string().uuid().optional(),
+  updated_at: z.string(), // ISO 8601 UTC timestamp
+  created_at: z.string(), // ISO 8601 UTC timestamp
+});
+
+export type SyncCheckpoint = z.infer<typeof syncCheckpointSchema>;
+
+/**
+ * Sync metadata for responses: includes server timestamp for checkpoint tracking
+ */
+export const syncMetaSchema = z.object({
+  entity: entityEnum,
+  pagination: paginationMeta,
+  syncTimestamp: z.string(), // Server timestamp (ISO 8601 UTC) for checkpoint update
+});
+
+export type SyncMeta = z.infer<typeof syncMetaSchema>;
+
+/**
+ * Updated SyncEntityResponse with syncTimestamp in meta
+ */
+export const syncEntityResponseWithMeta = z.object({
+  meta: syncMetaSchema,
+  data: syncEntityResponse.shape.data,
+});
+
+export type SyncEntityResponseWithMeta = z.infer<typeof syncEntityResponseWithMeta>;
+
+/**
+ * Push-related schemas for bidirectional sync (Phase 4)
+ */
+
+/**
+ * Operation type for push records
+ */
+export const pushOperationEnum = z.enum(['create', 'update', 'delete']);
+export type PushOperation = z.infer<typeof pushOperationEnum>;
+
+/**
+ * Individual record in a push request
+ * Includes operation type to distinguish between create, update, delete
+ * Uses passthrough to allow any fields from the entity
+ */
+export const pushEntityRecordSchema = z.object({
+  operation: pushOperationEnum,
+}).passthrough();
+
+export type PushEntityRecord = z.infer<typeof pushEntityRecordSchema>;
+
+/**
+ * Push request body: batch of records to upload
+ */
+export const pushEntityRequestSchema = z.object({
+  surveySlug: z.string(),
+  pagination: pagination.optional().default({ offset: 0, limit: 1000 }),
+  records: pushEntityRecordSchema.array(),
+});
+
+export type PushEntityRequest = z.infer<typeof pushEntityRequestSchema>;
+
+/**
+ * Error detail for a rejected record
+ */
+export const pushRecordErrorSchema = z.object({
+  recordId: z.any(),
+  operation: pushOperationEnum,
+  reason: z.string(),
+  clientUpdatedAt: z.string().optional(),
+  serverUpdatedAt: z.string().optional(),
+});
+
+export type PushRecordError = z.infer<typeof pushRecordErrorSchema>;
+
+/**
+ * Push response: statistics on accepted/rejected/conflicted records
+ */
+export const pushEntityResponseSchema = z.object({
+  accepted: z.number(),
+  rejected: z.number(),
+  conflicted: z.number(),
+  errors: pushRecordErrorSchema.array().optional(),
+  syncTimestamp: z.string(), // Server timestamp for checkpoint update
+});
+
+export type PushEntityResponse = z.infer<typeof pushEntityResponseSchema>;

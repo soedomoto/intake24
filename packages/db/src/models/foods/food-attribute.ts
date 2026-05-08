@@ -66,17 +66,18 @@ export default class FoodAttribute extends BaseModel<
   declare useInRecipes: CreationOptional<UseInRecipeType | null>;
 
   @Column({
-    allowNull: true,
+    allowNull: false,
     type: DataType.DATE,
+    defaultValue: literal('NOW()'),
   })
-  declare updatedAt?: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
   @Column({
-    allowNull: true,
+    allowNull: false,
     type: DataType.UUID,
     defaultValue: literal('gen_random_uuid()'),
   })
-  declare version?: CreationOptional<string>;
+  declare version: CreationOptional<string>;
 
   @BelongsTo(() => Food, 'foodCode')
   declare food?: NonAttribute<Food>;

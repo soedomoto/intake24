@@ -1,5 +1,5 @@
 import { initContract } from '@ts-rest/core';
-import { checkDataBody, checkDataResponse, modelMetadataSchema, syncEntityBody, syncEntityParam, syncEntityResponse } from '../types/http';
+import { checkDataBody, checkDataResponse, modelMetadataSchema, pushEntityRequestSchema, pushEntityResponseSchema, syncEntityBody, syncEntityParam, syncEntityResponseWithMeta } from '../types/http';
 
 export const sync = initContract().router({
   entities: {
@@ -23,7 +23,18 @@ export const sync = initContract().router({
     pathParams: syncEntityParam,
     body: syncEntityBody,
     responses: {
-      200: syncEntityResponse,
+      200: syncEntityResponseWithMeta,
+    },
+  },
+  push: {
+    method: 'POST',
+    path: '/sync/push/:entity',
+    pathParams: syncEntityParam,
+    body: pushEntityRequestSchema,
+    responses: {
+      200: pushEntityResponseSchema,
+      409: modelMetadataSchema, // Conflict response (to be refined)
+      401: modelMetadataSchema, // Unauthorized response (to be refined)
     },
   },
 });

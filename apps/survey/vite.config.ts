@@ -14,7 +14,6 @@ import { VitePWA } from 'vite-plugin-pwa';
 import vueDevToolsPlugin from 'vite-plugin-vue-devtools';
 import vuetify from 'vite-plugin-vuetify';
 import webfontDownload from 'vite-plugin-webfont-dl';
-
 import { resolveCaptchaScript } from '../../packages/common/src/security';
 import { colors } from '../../packages/common/src/theme';
 import pkg from './package.json';
@@ -62,6 +61,9 @@ export default defineConfig(({ mode }) => {
     },
     optimizeDeps: {
       exclude: ['@sqlite.org/sqlite-wasm'],
+    },
+    worker: {
+      format: 'es',
     },
     base,
     build: {

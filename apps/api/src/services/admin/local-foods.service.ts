@@ -34,6 +34,7 @@ function localFoodsService({ db, opensearchSyncService }: Pick<IoC, 'db'> & { op
       useForRecipes: psm.useForRecipes,
       conversionFactor: psm.conversionFactor,
       orderBy: '1',
+      updatedAt: new Date(),
       parameters: psm.parameters,
     };
   }
@@ -115,9 +116,10 @@ function localFoodsService({ db, opensearchSyncService }: Pick<IoC, 'db'> & { op
       );
 
       if (record === undefined) {
-        throw new Error(
+        console.warn(
           `Could not find food nutrient table record: ${nutrientTableId}/${nutrientTableRecordId}`,
         );
+        return;
       }
 
       nutrientTableRecordIds.push(record.id);
@@ -126,6 +128,7 @@ function localFoodsService({ db, opensearchSyncService }: Pick<IoC, 'db'> & { op
     const creationAttributes = nutrientTableRecordIds.map(nutrientTableRecordId => ({
       foodLocalId,
       nutrientTableRecordId,
+      updatedAt: new Date(),
     }));
 
     await FoodNutrient.destroy({ where: { foodLocalId }, transaction });
@@ -178,6 +181,7 @@ function localFoodsService({ db, opensearchSyncService }: Pick<IoC, 'db'> & { op
           sameAsBeforeOption: attributes.sameAsBeforeOption ?? null,
           reasonableAmount: attributes.reasonableAmount ?? null,
           useInRecipes: attributes.useInRecipes ?? null,
+          updatedAt: new Date(),
         },
         { transaction },
       );

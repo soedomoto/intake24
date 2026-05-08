@@ -23,7 +23,8 @@ export type CacheKeyPrefix =
   | 'image-map'
   | 'image-drinkware'
   | 'survey-search-settings'
-  | 'user-submissions';
+  | 'user-submissions'
+  | 'sync';
 export type CacheKey =
   | `${CacheKeyPrefix}:${string}`
   | `${CacheKeyPrefix}:${string}:${string}`

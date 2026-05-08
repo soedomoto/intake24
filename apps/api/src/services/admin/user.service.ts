@@ -106,11 +106,20 @@ function adminUserService({
     inputs: UserPasswordInput[],
     transaction?: Transaction,
   ): Promise<UserPassword[]> => {
+    const ePasswords = await UserPassword.findAll({
+      where: { userId: inputs.map(input => input.userId) },
+      attributes: ['userId'],
+      transaction,
+    });
     const records: UserPasswordAttributes[] = [];
 
     for (const input of inputs) {
       const { userId, password } = input;
       const { salt, hash } = await defaultAlgorithm.hash(password);
+
+      if (ePasswords.find(ePassword => ePassword.userId === userId)) {
+        continue;
+      }
 
       records.push({
         userId,

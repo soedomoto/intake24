@@ -70,7 +70,7 @@ export default class FoodPortionSizeMethod extends BaseModel<
   declare orderBy: string;
 
   @Column({
-    allowNull: true,
+    allowNull: false,
     type: DataType.DATE,
   })
   declare updatedAt?: CreationOptional<Date>;
