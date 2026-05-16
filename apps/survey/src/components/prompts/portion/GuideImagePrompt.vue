@@ -32,16 +32,13 @@
         </v-expansion-panel-title>
         <v-expansion-panel-text>
           <image-map-selector
-            v-if="imageData"
-            v-bind="{
+            v-if="imageData" v-bind="{
               config: prompt.imageMap,
               imageMapData: imageData.imageMap,
               id: state.portionSize.objectId,
               index: state.portionSize.objectIndex,
               labels,
-            }"
-            @confirm="confirmObject"
-            @select="selectObject"
+            }" @confirm="confirmObject" @select="selectObject"
           />
         </v-expansion-panel-text>
       </v-expansion-panel>
@@ -55,9 +52,7 @@
           <template #actions>
             <expansion-panel-actions :valid="quantityValid">
               <quantity-badge
-                v-if="prompt.badges"
-                :amount="state.portionSize.quantity"
-                unit=""
+                v-if="prompt.badges" :amount="state.portionSize.quantity" unit=""
                 :valid="state.quantityConfirmed"
               />
             </expansion-panel-actions>
@@ -65,19 +60,15 @@
         </v-expansion-panel-title>
         <v-expansion-panel-text>
           <quantity-card
-            v-model="state.portionSize.quantity"
-            v-model:confirmed="state.quantityConfirmed"
-            @update:confirmed="confirmQuantity"
-            @update:model-value="selectQuantity"
+            v-model="state.portionSize.quantity" v-model:confirmed="state.quantityConfirmed"
+            @update:confirmed="confirmQuantity" @update:model-value="selectQuantity"
           />
         </v-expansion-panel-text>
       </v-expansion-panel>
       <linked-quantity
         v-if="linkedParent && !linkedParent.auto"
-        v-bind="{ disabled: !quantityValid, food, linkedParent, prompt }"
-        v-model="state.portionSize.linkedQuantity"
-        v-model:confirmed="state.linkedQuantityConfirmed"
-        @update:confirmed="confirmLinkedQuantity"
+        v-bind="{ disabled: !quantityValid, food, linkedParent, prompt }" v-model="state.portionSize.linkedQuantity"
+        v-model:confirmed="state.linkedQuantityConfirmed" @update:confirmed="confirmLinkedQuantity"
         @update:model-value="selectLinkedQuantity"
       />
     </v-expansion-panels>
@@ -93,11 +84,12 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 import type { LinkedParent } from '../partials';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import type { GuideImageResponse } from '@intake24/common/types/http/foods';
 import { copy } from '@intake24/common/util';
 import { ExpansionPanelActions } from '@intake24/survey/components/elements';
 import { useFoodUtils, usePromptUtils } from '@intake24/survey/composables';
+import portionSizesService from '@intake24/survey/services/portion-sizes.service';
 import { BaseLayout } from '../layouts';
 import {
   ImageMapSelector,
@@ -106,7 +98,6 @@ import {
   NextMobile,
   QuantityBadge,
   QuantityCard,
-  useFetchImageData,
   useLabels,
   usePanel,
   usePortionSizeMethod,
@@ -130,11 +121,16 @@ const { foodName } = useFoodUtils(props);
 const state = ref(copy(props.modelValue));
 state.value.portionSize.guideImageId = parameters.value.guideImageId;
 
-const { imageData } = useFetchImageData<GuideImageResponse>({
-  url: `portion-sizes/guide-images/${parameters.value.guideImageId}`,
-  onFetch: (data) => {
-    state.value.portionSize.imageUrl = data.imageMap.baseImageUrl;
-  },
+// const { imageData } = useFetchImageData<GuideImageResponse>({
+//   url: `portion-sizes/guide-images/${parameters.value.guideImageId}`,
+//   onFetch: (data) => {
+//     state.value.portionSize.imageUrl = data.imageMap.baseImageUrl;
+//   },
+// });
+
+const imageData = ref<GuideImageResponse | null>(null);
+onMounted(async () => {
+  imageData.value = await portionSizesService.getGuideImage(parameters.value.guideImageId);
 });
 
 const { labels } = useLabels(props, { type: 'guideImage', data: imageData });
@@ -201,10 +197,10 @@ function update() {
 
     state.value.portionSize.objectWeight = imageData.value.objects[id].weight ?? 0;
     state.value.portionSize.servingWeight
-          = imageData.value.objects[id].weight
-            * state.value.portionSize.quantity
-            * conversionFactor.value
-            * state.value.portionSize.linkedQuantity;
+      = imageData.value.objects[id].weight
+        * state.value.portionSize.quantity
+        * conversionFactor.value
+        * state.value.portionSize.linkedQuantity;
   }
 
   emit('update:modelValue', state.value);

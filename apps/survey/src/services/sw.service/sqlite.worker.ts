@@ -1,10 +1,120 @@
 import type { SQLiteApis } from './types';
 import * as Comlink from 'comlink';
 import type { SQLiteClient } from '@intake24/sqlite-utils';
-
 import { getIntake24SQLiteClient } from '../sqlite.service';
+
 // @ts-expect-error - Type definitions don't seem to be up to date with the latest version of the library
 import '@intake24/sqlite-utils/adapters/engine/browser/sqlite-wasm';
+
+interface ParserConfig {
+  arrayFields?: string[]; // Explicit array fields
+  autoDetect?: boolean; // Auto-detect from duplicates
+  deduplicateBy?: string; // Field to deduplicate arrays (e.g., 'id')
+  returnFlatRowsWhenNoDots?: boolean; // Return rows as-is when no dotted keys are present
+}
+
+function flatToNestedHybrid(rows: any[], config: ParserConfig = {}) {
+  const {
+    arrayFields = [],
+    autoDetect = true,
+    deduplicateBy = 'id',
+    returnFlatRowsWhenNoDots = true,
+  } = config;
+  const arraySet = new Set(arrayFields);
+
+  if (returnFlatRowsWhenNoDots && !rows.some(row => Object.keys(row).some(key => key.includes('.')))) {
+    return rows;
+  }
+
+  // Auto-detect arrays when the same path has multiple distinct items per root
+  if (autoDetect) {
+    const pathValues = new Map<string, Set<unknown>>();
+
+    rows.forEach((row, rowIndex) => {
+      const rootId = row.id ?? `__row_${rowIndex}`;
+      Object.keys(row).forEach((key) => {
+        if (!key.includes('.'))
+          return;
+        const path = key.split('.').slice(0, -1).join('.');
+        const setKey = `${rootId}:${path}`;
+        const dedupKeyPath = `${path}.${deduplicateBy}`;
+        const dedupValue = row[dedupKeyPath] ?? `__row_${rowIndex}`;
+
+        if (!pathValues.has(setKey)) {
+          pathValues.set(setKey, new Set());
+        }
+
+        pathValues.get(setKey)?.add(dedupValue);
+      });
+    });
+
+    pathValues.forEach((values, key) => {
+      if (values.size > 1) {
+        const [, path] = key.split(':');
+        arraySet.add(path);
+      }
+    });
+  }
+
+  const map = new Map();
+
+  rows.forEach((row, rowIndex) => {
+    const rootId = row.id ?? `__row_${rowIndex}`;
+    if (!map.has(rootId)) {
+      map.set(rootId, {});
+    }
+
+    const obj = map.get(rootId);
+
+    Object.entries(row).forEach(([key, value]) => {
+      if (value === null || value === undefined)
+        return;
+
+      const parts = key.split('.');
+      let current = obj;
+
+      for (let i = 0; i < parts.length - 1; i++) {
+        const part = parts[i];
+        const fieldPath = parts.slice(0, i + 1).join('.');
+        const isArray = arraySet.has(fieldPath);
+
+        if (!current[part]) {
+          current[part] = isArray ? [] : {};
+        }
+
+        current = current[part];
+      }
+
+      const lastPart = parts[parts.length - 1];
+      const parentPath = parts.slice(0, -1).join('.');
+
+      if (arraySet.has(parentPath) && Array.isArray(current)) {
+        // Get the dedup key value from the current row
+        const dedupKeyPath = [...parts.slice(0, -1), deduplicateBy].join('.');
+        const dedupValue = row[dedupKeyPath];
+
+        // Check if item with same dedup value already exists
+        const existingIndex = current.findIndex(
+          (item: any) => item[deduplicateBy] === dedupValue,
+        );
+
+        if (existingIndex === -1) {
+          // New item, create it
+          current.push({ [lastPart]: value });
+        }
+        else {
+          // Item exists, merge the field
+          current[existingIndex][lastPart] = value;
+        }
+      }
+      else {
+        current[lastPart] = value;
+      }
+    });
+  });
+
+  return Array.from(map.values());
+}
 
 let client: SQLiteClient | null = null;
 
@@ -23,132 +133,8 @@ async function executeSql<T extends Record<string, unknown>>(sql: string, params
       return [];
     }
 
-    // Transform each database row into nested structure
-    const transformRow = (row: Record<string, any>): Record<string, any> => {
-      const transformedObj: Record<string, any> = {};
-
-      for (const [key, value] of Object.entries(row)) {
-        const parts = key.split('.');
-        const camelCaseParts = parts; // .map(part => camelCase(part));
-
-        // Skip empty keys
-        if (camelCaseParts.length === 0 || camelCaseParts.every(p => !p)) {
-          continue;
-        }
-
-        let current = transformedObj;
-        let navigatedSuccessfully = true;
-
-        // Navigate/create nested structure up to the parent of final key
-        for (let i = 0; i < camelCaseParts.length - 1; i++) {
-          const part = camelCaseParts[i];
-
-          // Skip empty parts in the path
-          if (!part) {
-            continue;
-          }
-
-          if (!(part in current)) {
-            current[part] = {};
-          }
-          else if (typeof current[part] !== 'object' || current[part] === null) {
-            console.warn(`Cannot nest under primitive value at key: ${part}`);
-            navigatedSuccessfully = false;
-            break;
-          }
-
-          current = current[part];
-        }
-
-        // Only set the final value if navigation completed successfully
-        if (navigatedSuccessfully && current !== undefined && current !== null) {
-          const finalKey = camelCaseParts[camelCaseParts.length - 1];
-          if (finalKey) {
-            current[finalKey] = value;
-          }
-        }
-      }
-
-      return transformedObj;
-    };
-
-    const transformedRows = dbResult.map(transformRow);
-
-    // Recursively merge nested objects, converting to arrays when encountering different IDs
-    const mergeObjects = (target: any, source: any): void => {
-      for (const [key, sourceValue] of Object.entries(source)) {
-        if (key === 'id') {
-          continue; // Skip id field in merge
-        }
-
-        if (!target[key]) {
-          target[key] = sourceValue;
-        }
-        else if (
-          typeof sourceValue === 'object'
-          && sourceValue !== null
-          && !Array.isArray(sourceValue)
-          && typeof target[key] === 'object'
-          && !Array.isArray(target[key])
-        ) {
-          // Both are objects - check if they have different IDs (indicating different entities)
-          const sourceId = (sourceValue as any).id;
-          const targetId = (target[key] as any).id;
-
-          if (sourceId !== undefined && targetId !== undefined && sourceId !== targetId) {
-            // Different entities - convert to array
-            target[key] = [target[key], sourceValue];
-          }
-          else {
-            // Same entity or no ID - recursively merge
-            mergeObjects(target[key], sourceValue);
-          }
-        }
-        else if (Array.isArray(target[key])) {
-          // Target is already an array
-          if (Array.isArray(sourceValue)) {
-            // Source is also array - merge items
-            for (const item of sourceValue) {
-              const itemId = (item as any).id;
-              if (itemId !== undefined && !target[key].some((t: any) => (t as any).id === itemId)) {
-                target[key].push(item);
-              }
-            }
-          }
-          else if (typeof sourceValue === 'object' && sourceValue !== null) {
-            // Source is object - add to array if not duplicate
-            const sourceId = (sourceValue as any).id;
-            if (sourceId !== undefined && !target[key].some((t: any) => (t as any).id === sourceId)) {
-              target[key].push(sourceValue);
-            }
-          }
-        }
-      }
-    };
-
-    // Group rows by root ID and merge (only group rows with defined IDs)
-    const grouped = new Map<any, any>();
-    const ungroupedRows: any[] = [];
-
-    for (const row of transformedRows) {
-      const rootId = row.id;
-
-      // If no ID, return row as-is without grouping
-      if (rootId === undefined) {
-        ungroupedRows.push(row);
-        continue;
-      }
-
-      if (!grouped.has(rootId)) {
-        grouped.set(rootId, row);
-      }
-      else {
-        const entity = grouped.get(rootId);
-        mergeObjects(entity, row);
-      }
-    }
-
-    return [...Array.from(grouped.values()), ...ungroupedRows] as T[];
+    const transformedRows = flatToNestedHybrid(dbResult);
+    return transformedRows;
   }
   catch (error) {
     console.error('SQL execution error:', { sql, params, error });

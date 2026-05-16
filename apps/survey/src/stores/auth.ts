@@ -10,6 +10,8 @@ import { useLoading } from '@intake24/ui/stores';
 import { authService } from '../services';
 import { useUser } from './user';
 
+const accessTokenStorage = typeof sessionStorage !== 'undefined' ? sessionStorage : undefined;
+
 export type AuthState = {
   accessToken: string | null;
   challenge: ChallengeResponse | null;
@@ -24,6 +26,21 @@ export const useAuth = defineStore('auth', {
     accessToken: null,
     challenge: null,
   }),
+  persist: {
+    pick: ['accessToken'],
+    storage: accessTokenStorage,
+    afterHydrate({ store }) {
+      if (store.accessToken) {
+        try {
+          useUser().load(store.accessToken);
+        }
+        catch (err) {
+          console.error('Failed to load user data:', err instanceof Error ? err.message : err);
+          store.accessToken = null;
+        }
+      }
+    },
+  },
   getters: {
     loggedIn: state => !!state.accessToken,
   },

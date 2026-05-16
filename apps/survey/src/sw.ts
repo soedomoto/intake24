@@ -2,8 +2,7 @@ import type { IDocumentsStore, IIndex, ISorter, Orama } from '@orama/orama';
 import type { DocumentsStore } from 'node_modules/@orama/orama/dist/esm/components/documents-store';
 import type { Index } from 'node_modules/@orama/orama/dist/esm/components/index';
 import type { Sorter } from 'node_modules/@orama/orama/dist/esm/components/sorter';
-import { create, insertMultiple, load as oramaLoad, save as oramaSave, search } from '@orama/orama';
-import { pluginQPS } from '@orama/plugin-qps';
+import { create as oramaCreate, insertMultiple as oramaInsertMultiple, load as oramaLoad, save as oramaSave, search as oramaSearch } from '@orama/orama';
 import * as Comlink from 'comlink';
 import omit from 'lodash/omit';
 import { pack, unpack } from 'msgpackr';
@@ -12,11 +11,18 @@ import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { NetworkFirst } from 'workbox-strategies';
 import type { EntityEnum, ModelMetadataSchema } from '@intake24/common/types/http/sync';
-import type { OramaSchema, SQLiteApis, SQLiteSyncCheckpoint, SWApis, SyncAndPushStatus } from '@intake24/survey/services/sw.service/types';
+import type {
+  OramaSchema,
+  SQLiteApis,
+  SQLiteSyncCheckpoint,
+  SWApis,
+  SyncAndPushStatus,
+} from '@intake24/survey/services/sw.service/types';
 import { tsRestClient } from '@intake24/survey/services/ts-rest.service';
 
 const CACHE_NAME = 'survey-images-large';
-const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjYWFhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgVW5hdmFpbGFibGU8L3RleHQ+PC9zdmc+';
+const PLACEHOLDER_IMAGE =
+  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjYWFhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgVW5hdmFpbGFibGU8L3RleHQ+PC9zdmc+';
 declare let self: ServiceWorkerGlobalScope;
 
 precacheAndRoute(self.__WB_MANIFEST);
@@ -43,14 +49,19 @@ registerRoute(
         // Cache successful responses
         if (response.ok) {
           await cache.put(handler.request, cachedResponse.clone());
-          console.log(`[OVERRIDE] Successfully fetched and cached S3 image from ${handler.request.url}`);
+          console.log(
+            `[OVERRIDE] Successfully fetched and cached S3 image from ${handler.request.url}`,
+          );
           return cachedResponse;
         }
 
         console.warn(`[OVERRIDE] Network response was not ok: ${response.statusText}`);
       }
       catch (fetchError) {
-        console.warn(`[OVERRIDE] Network fetch failed for ${handler.request.url}, trying cache:`, fetchError);
+        console.warn(
+          `[OVERRIDE] Network fetch failed for ${handler.request.url}, trying cache:`,
+          fetchError,
+        );
 
         // Try offline cache
         const cachedResponse = await cache.match(handler.request);
@@ -77,19 +88,21 @@ registerRoute(
     catch (error) {
       console.warn(`Failed to fetch S3 image from ${handler.request.url}:`, error);
       // Return the placeholder image instead of throwing
-      return new Response(new Uint8Array(
-        atob(PLACEHOLDER_IMAGE.split(',')[1])
-          .split('')
-          .map(c => c.charCodeAt(0)),
-      ), {
-        headers: { 'Content-Type': 'image/svg+xml' },
-      });
+      return new Response(
+        new Uint8Array(
+          atob(PLACEHOLDER_IMAGE.split(',')[1])
+            .split('')
+            .map(c => c.charCodeAt(0)),
+        ),
+        {
+          headers: { 'Content-Type': 'image/svg+xml' },
+        },
+      );
     }
   },
 );
 
 const entityMetadataMap: Map<string, ModelMetadataSchema> = new Map();
-let db: Orama<OramaSchema, IIndex<Index>, IDocumentsStore<DocumentsStore>, ISorter<Sorter>, any> | undefined;
 
 /**
  * Converts schema prefix + table name to SQLite table name format
@@ -205,9 +218,7 @@ const provider: SWApis = {
 
       const isAlive = await Promise.race([
         this.sqlite.sqlitePing(),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Ping timeout')), timeout),
-        ),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Ping timeout')), timeout)),
       ]);
 
       if (!isAlive) {
@@ -284,9 +295,7 @@ const provider: SWApis = {
     const sqliteTableName = buildSqliteTableName(schema, tableName);
 
     // Create mapping from fieldName to columnName
-    const fieldToColumn = new Map(
-      columns.map(col => [col.fieldName, col.columnName]),
-    );
+    const fieldToColumn = new Map(columns.map(col => [col.fieldName, col.columnName]));
 
     try {
       // Find primary key columns
@@ -333,7 +342,9 @@ const provider: SWApis = {
       }
 
       if (conflictColumns.length === 0) {
-        console.warn(`No primary key or unique constraint found for ${sqliteTableName}, skipping batch insert`);
+        console.warn(
+          `No primary key or unique constraint found for ${sqliteTableName}, skipping batch insert`,
+        );
         return;
       }
 
@@ -363,7 +374,10 @@ const provider: SWApis = {
 
         // Only check conflicts if we have primary key values and updated_at
         if (Object.keys(primaryKeyValues).length > 0 && serverUpdatedAt) {
-          const localUpdatedAt = await this._getLocalRecordUpdatedAt(sqliteTableName, primaryKeyValues);
+          const localUpdatedAt = await this._getLocalRecordUpdatedAt(
+            sqliteTableName,
+            primaryKeyValues,
+          );
 
           if (!this._shouldApplyServerData(serverUpdatedAt, localUpdatedAt)) {
             // Local data is newer, skip this record
@@ -441,20 +455,22 @@ const provider: SWApis = {
 
       // Build values placeholders and collect all values
       const allValues: any[] = [];
-      const valuePlaceholders = transformedRecords.map((record) => {
-        const placeholders: string[] = [];
-        for (const colName of columnsList) {
-          const value = record[colName];
-          if (value !== undefined) {
-            placeholders.push('?');
-            allValues.push(value);
+      const valuePlaceholders = transformedRecords
+        .map((record) => {
+          const placeholders: string[] = [];
+          for (const colName of columnsList) {
+            const value = record[colName];
+            if (value !== undefined) {
+              placeholders.push('?');
+              allValues.push(value);
+            }
+            else {
+              placeholders.push('NULL');
+            }
           }
-          else {
-            placeholders.push('NULL');
-          }
-        }
-        return `(${placeholders.join(', ')})`;
-      }).join(',\n    ');
+          return `(${placeholders.join(', ')})`;
+        })
+        .join(',\n    ');
 
       // Build ON CONFLICT clause
       const conflictColumnsList = conflictColumns.map(c => `[${c}]`).join(', ');
@@ -469,102 +485,20 @@ const provider: SWApis = {
     ON CONFLICT(${conflictColumnsList}) DO UPDATE SET
     ${updateSetClauses}`;
 
-      console.log(`Upserting ${transformedRecords.length} records into ${sqliteTableName} with SQL:\n${upsertSql}\nValues:`, allValues);
+      console.log(
+        `Upserting ${transformedRecords.length} records into ${sqliteTableName} with SQL:\n${upsertSql}\nValues:`,
+        allValues,
+      );
 
       await this.sqlite.sqliteExecute(upsertSql, allValues);
 
-      console.log(`✓ Upserted ${recordsToUpsert.length} records in ${sqliteTableName}${skippedRecords.length > 0 ? ` (${skippedRecords.length} skipped)` : ''}`);
+      console.log(
+        `✓ Upserted ${recordsToUpsert.length} records in ${sqliteTableName}${skippedRecords.length > 0 ? ` (${skippedRecords.length} skipped)` : ''}`,
+      );
     }
     catch (error) {
       console.error(`Error inserting records into ${sqliteTableName}:`, error);
       throw error;
-    }
-  },
-
-  async _buildOramaIndex(params, progressCallback) {
-    const root = await navigator.storage.getDirectory();
-
-    await progressCallback?.({ stage: 'index', percentage: 50 });
-
-    if (!db) {
-      db = create({
-        schema: {
-          code: 'string',
-          name: 'string',
-          foodLocal: {
-            name: 'string',
-            simpleName: 'string',
-          },
-        },
-        plugins: [
-          pluginQPS(),
-          // pluginPT15(),
-        ],
-      });
-    }
-
-    console.log(`Building Orama index for survey "${params.surveySlug}"...`);
-
-    const locales = await this.sqlite.sqliteExecute(
-      `select code as localeId from
-      system_locales l inner join system_surveys s on s.locale_id = l.id
-      where s.slug = ?;`,
-      [params.surveySlug],
-    );
-
-    console.log(`Locales for survey "${params.surveySlug}":`, locales);
-
-    const [{ localeId }] = locales as { localeId: string }[];
-
-    const [{ updatedAt }] = await this.sqlite.sqliteExecute(
-      `SELECT MAX(f.updated_at) AS "updatedAt"
-      FROM food_food_locals fl
-      left join food_foods f on f.code  = fl.food_code
-      WHERE fl.locale_id = ?;`,
-      [localeId],
-    );
-
-    try {
-      const fileHandle = await root.getFileHandle(`orama_index_${params.surveySlug}_${updatedAt}.bin`, { create: false });
-      const file = await fileHandle.getFile();
-      const buffer = await file.arrayBuffer();
-      const data = unpack(new Uint8Array(buffer));
-      oramaLoad(db, data);
-
-      console.log(`Orama index loaded from cache for survey "${params.surveySlug}"`);
-      await progressCallback?.({ stage: 'index', percentage: 100 });
-    }
-    catch (err) {
-      console.error('Error loading Orama index:', err);
-
-      const rows = await this.sqlite.sqliteExecute(
-        `SELECT
-          COALESCE(fl.name, '') as "food_local.name",
-          COALESCE(fl.simple_name, '') as "food_local.simple_name",
-          COALESCE(f.code, '') AS "code",
-          COALESCE(f."name", '') AS "name",
-          f.updated_at AS "updatedAt"
-        FROM food_food_locals fl
-        left join food_foods f on f.code  = fl.food_code
-        WHERE fl.locale_id = ?
-        order by fl.name ASC;`,
-        [localeId],
-      );
-
-      console.log(`Loaded rows for survey "${params.surveySlug}" with locale ID ${localeId}:`, rows);
-
-      const indexRows = rows.map(r => omit(r, 'updatedAt'));
-
-      insertMultiple(db, indexRows);
-      console.log(`Orama index built with "${indexRows.length} documents" for survey "${params.surveySlug}"`);
-
-      const lastUpdated = rows.map(r => r?.updatedAt).sort().reverse()[0];
-      const binary = pack(oramaSave(db));
-
-      const fileHandle = await root.getFileHandle(`orama_index_${params.surveySlug}_${lastUpdated}.bin`, { create: true });
-      const writable = await fileHandle.createWritable();
-      await writable.write(new Uint8Array(binary));
-      await writable.close();
     }
   },
 
@@ -775,7 +709,7 @@ const provider: SWApis = {
       const entity = entityMetadataMap.get(entityName);
       if (!entity) {
         // System entities or non-synced entities - skip them
-        console.debug(`Entity ${entityName} not in sync metadata - skipping push for this entity`);
+        console.log(`Entity ${entityName} not in sync metadata - skipping push for this entity`);
         return { count: 0, records: [] };
       }
       const tableName = buildSqliteTableName(entity.schema, entity.tableName);
@@ -793,7 +727,7 @@ const provider: SWApis = {
         rowCount = count?.count || 0;
 
         if (!limit) {
-          limit = (count?.count || 1000);
+          limit = count?.count || 1000;
         }
 
         if (!countOnly) {
@@ -817,7 +751,7 @@ const provider: SWApis = {
           rowCount = count?.count || 0;
 
           if (!limit) {
-            limit = (count?.count || 1000);
+            limit = count?.count || 1000;
           }
 
           if (!countOnly) {
@@ -841,7 +775,7 @@ const provider: SWApis = {
             rowCount = count?.count || 0;
 
             if (!limit) {
-              limit = (count?.count || 1000);
+              limit = count?.count || 1000;
             }
 
             if (!countOnly) {
@@ -856,7 +790,9 @@ const provider: SWApis = {
           }
           catch (err3) {
             void err3; // Consume error - No timestamp columns at all - skip this table
-            console.debug(`Table ${tableName} has no timestamp columns - skipping change detection`);
+            console.log(
+              `Table ${tableName} has no timestamp columns - skipping change detection`,
+            );
             return { count: 0, records: [] };
           }
         }
@@ -866,21 +802,23 @@ const provider: SWApis = {
       return {
         count: rowCount,
         records: (records || []).map((record: any) => {
-          const createdTime = record?.created_at ? new Date(record.created_at).getTime() : 0;
-          const updatedTime = record?.updated_at ? new Date(record.updated_at).getTime() : 0;
+          const sinceTime = new Date(since).getTime();
+          const createdTime = new Date(record.created_at || 0).getTime();
+          const updatedTime = new Date(record.updated_at || 0).getTime();
+          const deletedTime = new Date(record.deleted_at || 0).getTime();
 
           // Detect operation type
-          let operation = 'update'; // Default
-          if (createdTime > 0 && updatedTime > 0 && Math.abs(updatedTime - createdTime) < 1000) {
-            // Within 1 second = probably just created
-            operation = 'create';
+          if (deletedTime > sinceTime) {
+            return { ...record, operation: 'delete' };
           }
-          if (record?.deletedAt) {
-            // Has soft-delete timestamp
-            operation = 'delete';
+          else if (createdTime > sinceTime) {
+            return { ...record, operation: 'create' };
+          }
+          else if (updatedTime > sinceTime) {
+            return { ...record, operation: 'update' };
           }
 
-          return { ...record, operation };
+          return record;
         }),
       };
     }
@@ -993,7 +931,7 @@ const provider: SWApis = {
   /**
    * Set or update push status for multiple entities
    */
-  async _setSyncCheckpointPushStatuses(updates) {
+  async _setPushCheckpoints(updates) {
     try {
       if (updates.length === 0) {
         return;
@@ -1061,447 +999,846 @@ const provider: SWApis = {
   },
 
   async syncMaster(params, progressCallback) {
+    await this.pullMaster(params, progressCallback);
+    await this.pushMaster(params, progressCallback).then(async () => {
+      await this.buildOramaIndex(params, progressCallback);
+      await this.cacheImages();
+    });
+  },
+
+  _pullingData: {
+    surveySlugs: [],
+    async progressCallback(progress) {
+      console.error('Unimplemented progress callback:', progress);
+    },
+  },
+  async pullMaster(_params, _progressCallback) {
     await this.checkSQLite();
-    const pullProgress = { current: 0, total: 0 };
 
-    try {
-      console.log('[SW][Pull] Syncing master data for survey:', params.surveySlug);
-      await progressCallback?.({ stage: 'pull', total: 0, percentage: 0 });
+    if (_progressCallback) {
+      this._pullingData.progressCallback = _progressCallback;
+    }
 
-      const limit = 1000;
+    if (_params.force && this._pullingData.timeoutId) {
+      clearTimeout(this._pullingData.timeoutId);
+    }
 
-      const entitiesResp = await tsRestClient.sync.entities();
-      if (entitiesResp.status !== 200) {
-        console.error('[SW][Pull] Failed to fetch entities list');
-        return 'Failed to fetch entities';
+    if (_params.surveySlug) {
+      if (!this._pullingData.surveySlugs.includes(_params.surveySlug)) {
+        this._pullingData.surveySlugs.push(_params.surveySlug);
       }
-
-      // Initialize database with all entity schemas
-      await this._sqliteInitDb(entitiesResp.body);
-
-      await progressCallback?.({ stage: 'pull', total: entitiesResp.body.length, percentage: 0 });
-
-      const checkpoints = await this._getSyncCheckpoints(entitiesResp.body.map(entity => `${entity.schema}${entity.modelName}` as EntityEnum));
-      const entityCheckpoints = Object.entries(checkpoints).reduce((acc, [entityName, checkpoint]) => ({
-        ...acc,
-        [entityName]: {
-          entityName,
-          entity: entitiesResp.body.find(e => `${e.schema}${e.modelName}` === entityName) || null,
-          checkpoint,
-          // lastSyncedAt: new Date(new Date(checkpoint?.last_synced_at || 10000).getTime() - 10000),
-          lastSyncedAt: new Date(checkpoint?.last_synced_at || 0),
-        },
-      }), {} as Record<EntityEnum, { entityName: EntityEnum; entity: ModelMetadataSchema | null; checkpoint: SQLiteSyncCheckpoint | null; lastSyncedAt: Date }>);
-
-      const checkDataResp = await tsRestClient.sync.checkData({
-        body: Object.values(entityCheckpoints).map(({ entityName, lastSyncedAt }) => ({
-          entity: entityName,
-          since: lastSyncedAt,
-        })),
-      });
-
-      if (checkDataResp.status !== 200) {
-        console.error('[SW][Pull] Failed to check for data changes');
-        return 'Failed to check data';
+      else if (!_params.force) {
+        console.log(
+          `[SW][Pull] Survey ${_params.surveySlug} already synced in this session, skipping...`,
+        );
+        return;
       }
+    }
 
-      const entityEstimates = await Promise.all(
-        checkDataResp.body.entities.map(async (entityName) => {
-          const data = entityCheckpoints[entityName];
-          if (!data) {
-            return { entityName, total: 0 };
-          }
+    for (const surveySlug of this._pullingData.surveySlugs) {
+      const params = { surveySlug };
+      const pullProgress = { current: 0, total: 0 };
 
-          const { lastSyncedAt } = data;
+      try {
+        console.log('[SW][Pull] Syncing master data for survey:', params.surveySlug);
+        await this._pullingData.progressCallback?.({ stage: 'pull', total: 0, percentage: 0 });
 
-          const firstPageResp = await tsRestClient.sync.entity({
-            params: { entity: entityName },
-            body: {
-              surveySlug: params.surveySlug,
-              pagination: { offset: 0, limit },
-              since: lastSyncedAt,
-            },
-          });
+        const limit = 1000;
 
-          if (firstPageResp.status === 200) {
-            return {
+        const entitiesResp = await tsRestClient.sync.entities();
+        if (entitiesResp.status !== 200) {
+          console.error('[SW][Pull] Failed to fetch entities list');
+          throw new Error('Failed to fetch entities');
+        }
+
+        // Initialize database with all entity schemas
+        await this._sqliteInitDb(entitiesResp.body);
+
+        await this._pullingData.progressCallback?.({
+          stage: 'pull',
+          total: entitiesResp.body.length,
+          percentage: 0,
+        });
+
+        const checkpoints = await this._getSyncCheckpoints(
+          entitiesResp.body.map(entity => `${entity.schema}${entity.modelName}` as EntityEnum),
+        );
+
+        const entityCheckpoints = Object.entries(checkpoints).reduce(
+          (acc, [entityName, checkpoint]) => ({
+            ...acc,
+            [entityName]: {
               entityName,
-              offset: firstPageResp.body.meta.pagination.offset,
-              limit: firstPageResp.body.meta.pagination.limit,
-              total: firstPageResp.body.meta.pagination.total,
-              firstPageResp,
-            };
+              entity:
+                entitiesResp.body.find(e => `${e.schema}${e.modelName}` === entityName) || null,
+              checkpoint,
+              // lastSyncedAt: new Date(new Date(checkpoint?.last_synced_at || 10000).getTime() - 10000),
+              lastSyncedAt: new Date(checkpoint?.last_synced_at || 0),
+            },
+          }),
+          {} as Record<
+            EntityEnum,
+            {
+              entityName: EntityEnum;
+              entity: ModelMetadataSchema | null;
+              checkpoint: SQLiteSyncCheckpoint | null;
+              lastSyncedAt: Date;
+            }
+          >,
+        );
+
+        const checkDataResp = await tsRestClient.sync.checkData({
+          body: Object.values(entityCheckpoints).map(({ entityName, lastSyncedAt }) => ({
+            entity: entityName,
+            since: lastSyncedAt,
+          })),
+        });
+
+        if (checkDataResp.status !== 200) {
+          console.error('[SW][Pull] Failed to check for data changes');
+          throw new Error('Failed to check data');
+        }
+
+        const entityEstimates = await Promise.all(
+          checkDataResp.body.entities.map(async (entityName) => {
+            const data = entityCheckpoints[entityName];
+            if (!data) {
+              return { entityName, total: 0 };
+            }
+
+            const { lastSyncedAt } = data;
+
+            const firstPageResp = await tsRestClient.sync.entity({
+              params: { entity: entityName },
+              body: {
+                surveySlug: params.surveySlug,
+                pagination: { offset: 0, limit },
+                since: lastSyncedAt,
+              },
+            });
+
+            if (firstPageResp.status === 200) {
+              return {
+                entityName,
+                offset: firstPageResp.body.meta.pagination.offset,
+                limit: firstPageResp.body.meta.pagination.limit,
+                total: firstPageResp.body.meta.pagination.total,
+                firstPageResp,
+              };
+            }
+
+            return { entityName, total: 0 };
+          }),
+        );
+
+        pullProgress.total = entityEstimates.reduce((sum, e) => sum + e.total, 0);
+        await this._pullingData.progressCallback?.({
+          stage: 'pull',
+          total: pullProgress.total,
+          percentage: 0,
+        });
+
+        // Fetch all pages for each changed entity
+        for (const estimate of entityEstimates) {
+          const { entityName, total, limit, firstPageResp } = estimate;
+          const data = entityCheckpoints[entityName];
+          if (!data || !firstPageResp) {
+            continue;
           }
 
-          return { entityName, total: 0 };
-        }),
-      );
+          const { entity, lastSyncedAt } = data;
+          if (!entity) {
+            continue;
+          }
 
-      pullProgress.total = entityEstimates.reduce((sum, e) => sum + e.total, 0);
-      await progressCallback?.({
-        stage: 'pull',
-        total: pullProgress.total,
-        percentage: 0,
-      });
+          const totalPages = Math.ceil(total / limit);
+          let finalLastSyncedAt = new Date(lastSyncedAt.getTime());
 
-      // Fetch all pages for each changed entity
-      for (const estimate of entityEstimates) {
-        const { entityName, total, limit, firstPageResp } = estimate;
-        const data = entityCheckpoints[entityName];
-        if (!data || !firstPageResp) {
-          continue;
-        }
+          try {
+            // Save first page (already fetched)
+            if (firstPageResp.body.data?.length > 0) {
+              await this._save(entity, firstPageResp.body.data);
+              pullProgress.current += firstPageResp.body.data.length;
 
-        let { entity, lastSyncedAt } = data;
-        if (!entity) {
-          continue;
-        }
-
-        const totalPages = Math.ceil(total / limit);
-
-        try {
-          // Save first page (already fetched)
-          if (firstPageResp.body.data?.length > 0) {
-            await this._save(entity, firstPageResp.body.data);
-            pullProgress.current += firstPageResp.body.data.length;
-
-            lastSyncedAt = new Date(
-              firstPageResp.body.data
-                .reduce((max, record: any) => {
+              finalLastSyncedAt = new Date(
+                firstPageResp.body.data.reduce((max, record: any) => {
                   const updatedAt = record?.updatedAt || record?.updated_at;
                   if (!updatedAt) {
                     return max;
                   }
                   const updatedTime = new Date(updatedAt).getTime();
                   return updatedTime > max ? updatedTime : max;
-                }, lastSyncedAt.getTime()),
-            );
+                }, finalLastSyncedAt.getTime()),
+              );
 
-            // Mark entity as in_progress with actual last_synced_at value
-            await this._setSyncCheckpoints([{
-              entityName: entityName as EntityEnum,
-              checkpoint: {
-                sync_status: 'in_progress' as SyncAndPushStatus,
-                last_synced_at: lastSyncedAt.toISOString(),
-                pagination_offset: 0,
-              },
-            }]);
-
-            if (pullProgress.total > 0) {
-              await progressCallback?.({
-                stage: 'pull',
-                total: pullProgress.total,
-                percentage: Math.round((pullProgress.current / pullProgress.total) * 100),
-              });
-            }
-          }
-
-          // Fetch remaining pages
-          for (let page = 1; page < totalPages; page++) {
-            const pageResp = await tsRestClient.sync.entity({
-              params: { entity: entityName },
-              body: {
-                surveySlug: params.surveySlug,
-                pagination: { offset: page * limit, limit },
-                since: lastSyncedAt,
-              },
-            });
-
-            if (pageResp.status === 200) {
-              if (pageResp.body.data?.length > 0) {
-                await this._save(entity, pageResp.body.data);
-                pullProgress.current += pageResp.body.data.length;
-
-                lastSyncedAt = new Date(
-                  pageResp.body.data
-                    .reduce((max, record: any) => {
-                      const updatedAt = record?.updatedAt || record?.updated_at;
-                      if (!updatedAt) {
-                        return max;
-                      }
-                      const updatedTime = new Date(updatedAt).getTime();
-                      return updatedTime > max ? updatedTime : max;
-                    }, lastSyncedAt.getTime()),
-                );
-
-                // Update pagination offset and last_synced_at in checkpoint in case of interruption
-                await this._setSyncCheckpoints([{
+              // Mark entity as in_progress with actual last_synced_at value
+              await this._setSyncCheckpoints([
+                {
                   entityName: entityName as EntityEnum,
                   checkpoint: {
-                    pagination_offset: page + 1,
+                    sync_status: 'in_progress' as SyncAndPushStatus,
                     last_synced_at: lastSyncedAt.toISOString(),
+                    pagination_offset: 0,
                   },
-                }]);
-              }
-              else {
-                // Update pagination offset even if no data in this page
-                await this._setSyncCheckpoints([{
-                  entityName: entityName as EntityEnum,
-                  checkpoint: {
-                    pagination_offset: page + 1,
-                  },
-                }]);
-              }
+                },
+              ]);
 
               if (pullProgress.total > 0) {
-                await progressCallback?.({
+                await this._pullingData.progressCallback?.({
                   stage: 'pull',
                   total: pullProgress.total,
                   percentage: Math.round((pullProgress.current / pullProgress.total) * 100),
                 });
               }
             }
-            else {
-              throw new Error(`Failed to fetch page ${page} for ${entityName}`);
+
+            // Fetch remaining pages
+            for (let page = 1; page < totalPages; page++) {
+              const pageResp = await tsRestClient.sync.entity({
+                params: { entity: entityName },
+                body: {
+                  surveySlug: params.surveySlug,
+                  pagination: { offset: page * limit, limit },
+                  since: lastSyncedAt,
+                },
+              });
+
+              if (pageResp.status === 200) {
+                if (pageResp.body.data?.length > 0) {
+                  await this._save(entity, pageResp.body.data);
+                  pullProgress.current += pageResp.body.data.length;
+
+                  finalLastSyncedAt = new Date(
+                    pageResp.body.data.reduce((max, record: any) => {
+                      const updatedAt = record?.updatedAt || record?.updated_at;
+                      if (!updatedAt) {
+                        return max;
+                      }
+                      const updatedTime = new Date(updatedAt).getTime();
+                      return updatedTime > max ? updatedTime : max;
+                    }, finalLastSyncedAt.getTime()),
+                  );
+
+                  // Update pagination offset and last_synced_at in checkpoint in case of interruption
+                  await this._setSyncCheckpoints([
+                    {
+                      entityName: entityName as EntityEnum,
+                      checkpoint: {
+                        pagination_offset: page + 1,
+                        last_synced_at: lastSyncedAt.toISOString(),
+                      },
+                    },
+                  ]);
+                }
+                else {
+                  // Update pagination offset even if no data in this page
+                  await this._setSyncCheckpoints([
+                    {
+                      entityName: entityName as EntityEnum,
+                      checkpoint: {
+                        pagination_offset: page + 1,
+                      },
+                    },
+                  ]);
+                }
+
+                if (pullProgress.total > 0) {
+                  await this._pullingData.progressCallback?.({
+                    stage: 'pull',
+                    total: pullProgress.total,
+                    percentage: Math.round((pullProgress.current / pullProgress.total) * 100),
+                  });
+                }
+              }
+              else {
+                throw new Error(`Failed to fetch page ${page} for ${entityName}`);
+              }
             }
+
+            // ===== PHASE 3: COMMIT (Update checkpoint after successful sync) =====
+            await this._setSyncCheckpoints([
+              {
+                entityName: entityName as EntityEnum,
+                checkpoint: {
+                  last_synced_at: finalLastSyncedAt.toISOString(),
+                  sync_status: 'completed',
+                  pagination_offset: 0,
+                  error_message: null,
+                },
+              },
+            ]);
+
+            console.log(`[SW][Pull] ✓ Completed sync for ${entityName}`);
+          }
+          catch (error) {
+            // Mark checkpoint as failed with error message
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            await this._setSyncCheckpoints([
+              {
+                entityName: entityName as EntityEnum,
+                checkpoint: {
+                  sync_status: 'failed',
+                  error_message: errorMessage,
+                },
+              },
+            ]);
+
+            console.error(`[SW][Pull] ✗ Failed to sync ${entityName}:`, error);
+          }
+        }
+      }
+      catch (error) {
+        console.error('[SW][Pull] Error during syncMaster:', error);
+      }
+      finally {
+        await this._pullingData.progressCallback?.({ stage: 'complete', percentage: 100 });
+      }
+    }
+
+    let waitTime = 15 * 60 * 1000; // 15 minutes
+    if (_params.force === true && _params.timeout) {
+      waitTime = _params.timeout;
+    }
+
+    console.log(`[SW][Pull] Scheduling next pull in ${waitTime / 1000} seconds...`);
+
+    this._pullingData.timeoutId = setTimeout(() => {
+      void this.pullMaster({ ..._params, surveySlug: '' }, this._pullingData.progressCallback);
+    }, waitTime) as unknown as number;
+  },
+
+  _oramaIndices: {} as Record<string, Orama<OramaSchema, IIndex<Index>, IDocumentsStore<DocumentsStore>, ISorter<Sorter>, any>>,
+  _buildingOramaIndex: {
+    surveySlugs: [],
+    async progressCallback(progress) {
+      console.error('Unimplemented progress callback for Orama index build:', progress);
+    },
+  },
+  async buildOramaIndex(_params, _progressCallback) {
+    await this.checkSQLite();
+    const root = await navigator.storage.getDirectory();
+
+    if (_progressCallback) {
+      this._buildingOramaIndex.progressCallback = _progressCallback;
+    }
+
+    if (_params.surveySlug) {
+      if (!this._buildingOramaIndex.surveySlugs.includes(_params.surveySlug)) {
+        this._buildingOramaIndex.surveySlugs.push(_params.surveySlug);
+      }
+      else if (!_params.force) {
+        console.log(
+          `[SW][Index] Survey ${_params.surveySlug} already indexed in this session, skipping...`,
+        );
+        return;
+      }
+    }
+
+    await _progressCallback?.({ stage: 'index', percentage: 50 });
+
+    for (const surveySlug of this._buildingOramaIndex.surveySlugs) {
+      const params = { surveySlug };
+
+      if (!this._oramaIndices[params.surveySlug] || _params.force) {
+        this._oramaIndices[params.surveySlug] = oramaCreate({
+          schema: {
+            code: 'string',
+            name: 'string',
+            foodLocal: {
+              name: 'string',
+              simpleName: 'string',
+            },
+          },
+          plugins: [
+            // pluginQPS(),
+            // pluginPT15(),
+          ],
+        });
+      }
+
+      console.log(`Building Orama index for survey "${params.surveySlug}"...`);
+
+      const locales = await this.sqlite.sqliteExecute(
+        `select code as localeId from
+      system_locales l inner join system_surveys s on s.locale_id = l.id
+      where s.slug = ?;`,
+        [params.surveySlug],
+      );
+
+      console.log(`Locales for survey "${params.surveySlug}":`, locales);
+
+      const [{ localeId }] = locales as { localeId: string }[];
+
+      const [{ updatedAt }] = await this.sqlite.sqliteExecute(
+        `SELECT MAX(f.updated_at) AS "updatedAt"
+      FROM food_food_locals fl
+      left join food_foods f on f.code  = fl.food_code
+      WHERE fl.locale_id = ?;`,
+        [localeId],
+      );
+
+      try {
+        if (_params.force) {
+          throw new Error('Force rebuild requested');
+        }
+
+        const fileHandle = await root.getFileHandle(
+          `orama_index_${params.surveySlug}_${updatedAt}.bin`,
+          { create: false },
+        );
+        const file = await fileHandle.getFile();
+        const buffer = await file.arrayBuffer();
+        const data = unpack(new Uint8Array(buffer));
+        oramaLoad(this._oramaIndices[params.surveySlug], data);
+
+        console.log(`Orama index loaded from cache for survey "${params.surveySlug}"`);
+        await _progressCallback?.({ stage: 'index', percentage: 100 });
+      }
+      catch (err) {
+        console.error('Error loading Orama index:', err);
+
+        const rows = await this.sqlite.sqliteExecute(
+          `SELECT
+          COALESCE(fl.name, '') as "food_local.name",
+          COALESCE(fl.simple_name, '') as "food_local.simple_name",
+          COALESCE(f.code, '') AS "code",
+          COALESCE(f."name", '') AS "name",
+          f.updated_at AS "updatedAt"
+        FROM food_food_locals fl
+        left join food_foods f on f.code  = fl.food_code
+        WHERE fl.locale_id = ?
+        order by fl.name ASC;`,
+          [localeId],
+        );
+
+        const indexRows = rows.map(r => omit(r, 'updatedAt'));
+
+        oramaInsertMultiple(this._oramaIndices[params.surveySlug], indexRows);
+        console.log(
+          `Orama index built with "${indexRows.length} documents" for survey "${params.surveySlug}"`,
+        );
+
+        const lastUpdated = rows
+          .map(r => r?.updatedAt)
+          .sort()
+          .reverse()[0];
+        const binary = pack(oramaSave(this._oramaIndices[params.surveySlug]));
+
+        const fileHandle = await root.getFileHandle(
+          `orama_index_${params.surveySlug}_${lastUpdated}.bin`,
+          { create: true },
+        );
+        const writable = await fileHandle.createWritable();
+        await writable.write(new Uint8Array(binary));
+        await writable.close();
+      }
+    }
+
+    await _progressCallback?.({ stage: 'complete', percentage: 100 });
+  },
+
+  _cachingImages: false,
+  async cacheImages() {
+    try {
+      console.log('[SW][Cache] Caching processed food images...');
+
+      if (this._cachingImages) {
+        console.log('[SW][Cache] Image caching already in progress, skipping...');
+        return;
+      }
+
+      this._cachingImages = true;
+
+      await this.checkSQLite();
+      const cache = await caches.open(CACHE_NAME);
+
+      const limit = 50;
+      let offset = 0;
+      while (true) {
+        const rows = await this.sqlite.sqliteExecute(`SELECT path FROM [food_processed_images] ORDER BY updated_at desc LIMIT ${limit} OFFSET ${offset}`);
+        if (rows.length === 0) {
+          break;
+        }
+
+        await Promise.all(rows.map(async (row: { path: string }) => {
+          const url = new URL(row.path);
+          const xAmzDate = url.searchParams.get('X-Amz-Date'); // ISO string
+          const xAmzExpires = url.searchParams.get('X-Amz-Expires'); // seconds string
+
+          if (!xAmzDate || !xAmzExpires) {
+            console.log(`[SW][Cache] Skipping caching for ${row.path} - missing required query parameters`);
+            return;
           }
 
-          // ===== PHASE 3: COMMIT (Update checkpoint after successful sync) =====
-          await this._setSyncCheckpoints([{
-            entityName: entityName as EntityEnum,
-            checkpoint: {
-              last_synced_at: lastSyncedAt.toISOString(),
-              sync_status: 'completed',
-              pagination_offset: 0,
-              error_message: null,
-            },
-          }]);
+          const expiryTime = new Date(new Date(xAmzDate.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z')).getTime() + Number.parseInt(xAmzExpires) * 1000);
+          const now = new Date();
 
-          console.log(`[SW][Pull] ✓ Completed sync for ${entityName}`);
-        }
-        catch (error) {
-          // Mark checkpoint as failed with error message
-          const errorMessage = error instanceof Error ? error.message : String(error);
-          await this._setSyncCheckpoints([{
-            entityName: entityName as EntityEnum,
-            checkpoint: {
-              sync_status: 'failed',
-              error_message: errorMessage,
-            },
-          }]);
+          if (expiryTime < now) {
+            console.log(`[SW][Cache] Skipping caching for ${row.path} - URL already expired at ${expiryTime.toISOString()}`);
+            return;
+          }
 
-          console.error(`[SW][Pull] ✗ Failed to sync ${entityName}:`, error);
-        }
+          if (await cache.match(row.path)) {
+            console.log(`[SW][Cache] Image already cached for ${row.path}`);
+            return;
+          }
+
+          const response = await fetch(row.path);
+          const newHeaders = new Headers(response.headers);
+          newHeaders.set('Cross-Origin-Resource-Policy', 'cross-origin');
+
+          const cachedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: newHeaders,
+          });
+
+          // Cache successful responses
+          if (response.ok) {
+            await cache.put(row.path, cachedResponse.clone());
+            console.log(`[SW][Cache] Cached image from ${row.path}`);
+            return cachedResponse;
+          }
+        }));
+
+        offset += limit;
       }
     }
     catch (error) {
-      console.error('[SW][Pull] Error during syncMaster:', error);
-      return 'Sync failed';
+      void error;
+      console.error('[SW][Cache] Error caching images:', error);
     }
     finally {
-      await this._buildOramaIndex({ surveySlug: params.surveySlug }, progressCallback);
-      await progressCallback?.({ stage: 'complete', percentage: 100 });
+      const waitTime = 5 * 60 * 1000; // 5 minutes
+      console.log(`[SW][Cache] Retrying image caching in ${waitTime / 1000} seconds...`);
 
-      // After pull sync completes, attempt push sync
-      await this.pushMaster(params, progressCallback).catch((error) => {
-        console.error('[SW] Push master error (non-critical):', error);
-      });
-
-      // setTimeout(() => {
-      //   void this.syncMaster(params, progressCallback);
-      // }, 1 * 60 * 1000); // repeat every 1 minute
+      setTimeout(() => {
+        void this.cacheImages();
+      }, waitTime);
     }
-
-    return 'Sync completed';
   },
 
-  async pushMaster(params, progressCallback) {
+  _pushingData: {
+    surveySlugs: [],
+    async progressCallback(progress) {
+      console.error('Unimplemented progress callback:', progress);
+    },
+  },
+  async pushMaster(_params, _progressCallback) {
     await this.checkSQLite();
-    const pushProgress = { current: 0, total: 0 };
 
-    try {
-      console.log('[SW][Push] Pushing local changes for survey:', params.surveySlug);
-      await progressCallback?.({ stage: 'push', total: 0, percentage: 0 });
+    if (_progressCallback) {
+      this._pushingData.progressCallback = _progressCallback;
+    }
 
-      const limit = 1000;
+    if (_params.force && this._pushingData.timeoutId) {
+      clearTimeout(this._pushingData.timeoutId);
+    }
 
-      const entitiesResp = await tsRestClient.sync.entities();
-      if (entitiesResp.status !== 200) {
-        console.error('[SW][Push] Failed to fetch entities list');
-        return 'Failed to fetch entities';
+    if (_params.surveySlug) {
+      if (!this._pushingData.surveySlugs.includes(_params.surveySlug)) {
+        this._pushingData.surveySlugs.push(_params.surveySlug);
       }
+      else if (!_params.force) {
+        console.log(
+          `[SW][Push] Survey ${_params.surveySlug} already set in this session, skipping...`,
+        );
+        return;
+      }
+    }
 
-      await progressCallback?.({ stage: 'push', total: entitiesResp.body.length, percentage: 0 });
+    for (const surveySlug of this._pushingData.surveySlugs) {
+      const params = { surveySlug };
+      const pushProgress = { current: 0, total: 0 };
 
-      const checkpoints = await this._getSyncCheckpoints(entitiesResp.body.map(entity => `${entity.schema}${entity.modelName}` as EntityEnum));
-      const entityLocalChanges = await Promise.all(entitiesResp.body.map(async (entity) => {
-        const entityName = `${entity.schema}${entity.modelName}` as EntityEnum;
-        const checkpoint = checkpoints[entityName];
+      try {
+        console.log('[SW][Push] Pushing local changes for survey:', params.surveySlug);
+        await this._pushingData.progressCallback?.({ stage: 'push', total: 0, percentage: 0 });
 
-        let lastPushedAt = checkpoint?.last_pushed_at || new Date(0).toISOString();
-        if (new Date(lastPushedAt).toISOString() === new Date(0).toISOString()) {
-          lastPushedAt = checkpoint?.last_synced_at || new Date(0).toISOString();
+        const limit = 1000;
+
+        const entitiesResp = await tsRestClient.sync.entities();
+        if (entitiesResp.status !== 200) {
+          console.error('[SW][Push] Failed to fetch entities list');
+          throw new Error('Failed to fetch entities');
         }
 
-        const localChanges = await this._getLocalChanges(entityName, { since: lastPushedAt, countOnly: true });
-        return { entity, entityName, lastPushedAt, localChangesCount: localChanges?.count || 0 };
-      }));
+        // Initialize database with all entity schemas
+        await this._sqliteInitDb(entitiesResp.body);
 
-      pushProgress.total = entityLocalChanges.reduce((sum, e) => sum + e.localChangesCount, 0);
+        // Only consider entities relevant to survey submissions for pushing, to optimize and avoid unnecessary processing of unrelated entities
+        const entities = entitiesResp.body.filter((entity) => {
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'user_survey_sessions')
+            return true;
+          // system_survey_submissions
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submissions')
+            return true;
+          // system_survey_submission_custom_fields
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_custom_fields')
+            return true;
+          // system_survey_submission_meals
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_meals')
+            return true;
+          // system_survey_submission_foods
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_foods')
+            return true;
+          // system_survey_submission_meal_custom_fields
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_meal_custom_fields')
+            return true;
+          // system_survey_submission_missing_foods
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_missing_foods')
+            return true;
+          // system_survey_submission_nutrients
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_nutrients')
+            return true;
+          // system_survey_submission_portion_size_fields
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_portion_size_fields')
+            return true;
+          // system_survey_submission_food_custom_fields
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_food_custom_fields')
+            return true;
+          // system_survey_submission_fields
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_fields')
+            return true;
+          // system_survey_submission_external_sources
+          if (entity.schema.toLowerCase() === 'system' && entity.tableName === 'survey_submission_external_sources')
+            return true;
+          return false;
+        });
 
-      if (pushProgress.total === 0) {
-        console.log('[SW][Push] No local changes to push');
-        return 'No changes to push';
-      }
+        await this._pushingData.progressCallback?.({ stage: 'push', total: entities.length, percentage: 0 });
 
-      for (const status of entityLocalChanges) {
-        const { entityName, entity, lastPushedAt, localChangesCount } = status;
+        const checkpoints = await this._getSyncCheckpoints(
+          entities.map(entity => `${entity.schema}${entity.modelName}` as EntityEnum),
+        );
 
-        if (localChangesCount === 0) {
-          continue;
-        }
+        const entityLocalChanges = await Promise.all(
+          entities.map(async (entity) => {
+            const entityName = `${entity.schema}${entity.modelName}` as EntityEnum;
+            const checkpoint = checkpoints[entityName];
 
-        console.log(`[SW][Push] Pushing changes for ${entityName}...`);
-
-        try {
-          let pageOffset = 0; // status.push_pagination_offset;
-          let pageCount = 0;
-          let hasMorePages = true;
-          let lastUpdatedAt: number = 0;
-
-          while (hasMorePages) {
-            const localChanges = await this._getLocalChanges(entityName, { since: lastPushedAt, limit, offset: pageOffset });
-            if (localChanges.count === 0) {
-              hasMorePages = false;
-              break;
+            let lastPushedAt = checkpoint?.last_pushed_at || new Date(0).toISOString();
+            if (new Date(lastPushedAt).toISOString() === new Date(0).toISOString()) {
+              lastPushedAt = checkpoint?.last_synced_at || new Date(0).toISOString();
             }
 
-            lastUpdatedAt = localChanges.records.reduce((max, record) => {
-              const updatedAt = record?.updated_at || record?.updatedAt;
-              if (!updatedAt) {
-                return max;
-              }
-              const updatedTime = new Date(updatedAt).getTime();
-              return updatedTime > max ? updatedTime : max;
-            }, lastUpdatedAt);
-
-            // Build push request
-            const pushRequest = {
-              surveySlug: params.surveySlug,
-              pagination: { offset: pageOffset, limit },
-              records: localChanges.records.map((record: Record<string, unknown>) => {
-                return Object.keys(record).reduce((acc, key) => {
-                  if (key === 'operation') {
-                    return { ...acc, operation: record[key] };
-                  }
-
-                  const column = entity.columns.find(col => col.columnName === key);
-                  return column ? { ...acc, [column?.fieldName]: record[key] } : acc;
-                }, {} as Record<string, unknown>);
-              }),
-            };
-
-            // Push this page to server
-            const pushResp = await tsRestClient.sync.push({
-              params: { entity: entityName },
-              body: pushRequest as any, // ts-rest will validate with Zod schema
+            const localChanges = await this._getLocalChanges(entityName, {
+              since: lastPushedAt,
+              countOnly: true,
             });
+            return { entity, entityName, lastPushedAt, localChangesCount: localChanges?.count || 0 };
+          }),
+        );
 
-            if (pushResp.status !== 200) {
-              // Mark push as failed with error
-              await this._setSyncCheckpointPushStatuses([{
+        pushProgress.total = entityLocalChanges.reduce((sum, e) => sum + e.localChangesCount, 0);
+
+        if (pushProgress.total === 0) {
+          console.log('[SW][Push] No local changes to push');
+        }
+
+        for (const status of entityLocalChanges) {
+          const { entityName, entity, lastPushedAt, localChangesCount } = status;
+
+          if (localChangesCount === 0) {
+            continue;
+          }
+
+          console.log(`[SW][Push] Pushing changes for ${entityName}...`);
+
+          try {
+            let pageOffset = 0; // status.push_pagination_offset;
+            let pageCount = 0;
+            let hasMorePages = true;
+            let finalLastUpdatedAt: number = 0;
+
+            while (hasMorePages) {
+              const localChanges = await this._getLocalChanges(entityName, {
+                since: lastPushedAt,
+                limit,
+                offset: pageOffset,
+              });
+              if (localChanges.count === 0) {
+                hasMorePages = false;
+                break;
+              }
+
+              console.log('Got local changes for', entityName, localChanges);
+
+              finalLastUpdatedAt = localChanges.records.reduce((max, record) => {
+                const updatedAt = record?.updated_at || record?.updatedAt;
+                if (!updatedAt) {
+                  return max;
+                }
+                const updatedTime = new Date(updatedAt).getTime();
+                return updatedTime > max ? updatedTime : max;
+              }, finalLastUpdatedAt);
+
+              // Build push request
+              const pushRequest = {
+                surveySlug: params.surveySlug,
+                pagination: { offset: pageOffset, limit },
+                records: localChanges.records.map((record: Record<string, unknown>) => {
+                  return Object.keys(record).reduce(
+                    (acc, key) => {
+                      if (key === 'operation') {
+                        return { ...acc, operation: record[key] };
+                      }
+                      if (key === 'updated_at' || key === 'updatedAt') {
+                        record[key] = new Date(record[key] as string).toISOString();
+                      }
+
+                      const column = entity.columns.find(col => col.columnName === key);
+                      return column ? { ...acc, [column?.fieldName]: record[key] } : acc;
+                    },
+                    {} as Record<string, unknown>,
+                  );
+                }),
+              };
+
+              // Push this page to server
+              const pushResp = await tsRestClient.sync.push({
+                params: { entity: entityName },
+                body: pushRequest as any, // ts-rest will validate with Zod schema
+              });
+
+              if (pushResp.status !== 200) {
+                // Mark push as failed with error
+                await this._setPushCheckpoints([
+                  {
+                    entityName,
+                    status: {
+                      push_status: 'failed',
+                      push_pagination_offset: pageOffset,
+                      push_error_message: `Failed to push page ${pageCount}`,
+                    },
+                  },
+                ]);
+
+                throw new Error(`Push failed for page ${pageCount} of ${entityName}`);
+              }
+
+              const { accepted, rejected, conflicted } = pushResp.body;
+              pushProgress.current += localChanges.records.length;
+              pageCount++;
+
+              await this._setPushCheckpoints([
+                {
+                  entityName,
+                  status: {
+                    last_pushed_at: new Date(lastPushedAt).toISOString(),
+                    push_status: 'in_progress',
+                    push_pagination_offset: 0,
+                    push_error_message: null,
+                  },
+                },
+              ]);
+
+              // Update push checkpoint with new offset for resumption
+              await this._setPushCheckpoints([
+                {
+                  entityName,
+                  status: { push_pagination_offset: pageOffset + limit },
+                },
+              ]);
+
+              if (pushProgress.total > 0) {
+                await this._pushingData.progressCallback?.({
+                  stage: 'push',
+                  total: pushProgress.total,
+                  percentage: Math.round((pushProgress.current / pushProgress.total) * 100),
+                });
+
+                console.log(
+                  `[SW][Push] Pushed page ${pageCount} for ${entityName}. Accepted: ${accepted}, Rejected: ${rejected}, Conflicted: ${conflicted}`,
+                );
+              }
+
+              // Check if there are more pages
+              if (localChanges.records.length < limit) {
+                hasMorePages = false;
+              }
+              else {
+                pageOffset += limit;
+              }
+            }
+
+            await this._setPushCheckpoints([
+              {
+                entityName,
+                status: {
+                  last_pushed_at: new Date(finalLastUpdatedAt).toISOString(),
+                  push_status: 'completed',
+                  push_pagination_offset: 0,
+                  push_error_message: null,
+                },
+              },
+            ]);
+
+            console.log(`[SW][Push] ✓ Completed push for ${entityName}`);
+          }
+          catch (error) {
+            await this._setPushCheckpoints([
+              {
                 entityName,
                 status: {
                   push_status: 'failed',
-                  push_pagination_offset: pageOffset,
-                  push_error_message: `Failed to push page ${pageCount}`,
+                  push_error_message: error instanceof Error ? error.message : String(error),
                 },
-              }]);
-
-              throw new Error(`Push failed for page ${pageCount} of ${entityName}`);
-            }
-
-            const { accepted, rejected, conflicted } = pushResp.body;
-            pushProgress.current += localChanges.records.length;
-            pageCount++;
-
-            await this._setSyncCheckpointPushStatuses([{
-              entityName,
-              status: {
-                last_pushed_at: new Date(lastUpdatedAt).toISOString(),
-                push_status: 'in_progress',
-                push_pagination_offset: 0,
-                push_error_message: null,
               },
-            }]);
+            ]);
 
-            // Update push checkpoint with new offset for resumption
-            await this._setSyncCheckpointPushStatuses([{
-              entityName,
-              status: { push_pagination_offset: pageOffset + limit },
-            }]);
-
-            if (pushProgress.total > 0) {
-              await progressCallback?.({
-                stage: 'push',
-                total: pushProgress.total,
-                percentage: Math.round((pushProgress.current / pushProgress.total) * 100),
-              });
-
-              console.log(`[SW][Push] Pushed page ${pageCount} for ${entityName}. Accepted: ${accepted}, Rejected: ${rejected}, Conflicted: ${conflicted}`);
-            }
-
-            // Check if there are more pages
-            if (localChanges.records.length < limit) {
-              hasMorePages = false;
-            }
-            else {
-              pageOffset += limit;
-            }
+            console.error(`[SW][Push] ✗ Failed to push ${entityName}:`, error);
           }
-
-          await this._setSyncCheckpointPushStatuses([{
-            entityName,
-            status: {
-              last_pushed_at: new Date(lastUpdatedAt).toISOString(),
-              push_status: 'completed',
-              push_pagination_offset: 0,
-              push_error_message: null,
-            },
-          }]);
-
-          console.log(`[SW][Push] ✓ Completed push for ${entityName}`);
         }
-        catch (error) {
-          await this._setSyncCheckpointPushStatuses([{
-            entityName,
-            status: {
-              push_status: 'failed',
-              push_error_message: error instanceof Error ? error.message : String(error),
-            },
-          }]);
 
-          console.error(`[SW][Push] ✗ Failed to push ${entityName}:`, error);
-        }
+        console.log('[SW][Push] ✓ All pushes completed');
       }
+      catch (error) {
+        console.log('[SW][Push] ✗ Push master error:', error);
+      }
+      finally {
+        await this._pushingData.progressCallback?.({
+          stage: 'complete',
+          percentage: Math.round((pushProgress.current / pushProgress.total) * 100),
+        });
+      }
+    }
 
-      console.log('[SW][Push] ✓ All pushes completed');
-      return 'Push completed';
+    let waitTime = 15 * 60 * 1000; // 15 minutes
+    if (_params.force === true && _params.timeout) {
+      waitTime = _params.timeout;
     }
-    catch (error) {
-      console.log('[SW][Push] ✗ Push master error:', error);
-      return 'Push failed';
-    }
-    finally {
-      await progressCallback?.({
-        stage: 'complete',
-        percentage: Math.round((pushProgress.current / pushProgress.total) * 100),
-      });
-    }
+
+    console.log(`[SW] Scheduling next push in ${waitTime / 1000} seconds...`);
+
+    this._pushingData.timeoutId = setTimeout(() => {
+      void this.pushMaster({ ..._params, surveySlug: '' }, this._pushingData.progressCallback);
+    }, waitTime) as unknown as number;
   },
 
   async searchFood(params) {
-    if (!db) {
-      console.warn('Orama DB not initialized yet');
-      throw new Error('Orama DB not initialized');
-    }
-
     if (!params?.term) {
-      console.warn('No keyword provided for searchFood');
+      console.log('[SW][Search] No keyword provided for searchFood');
       throw new Error('No search term provided');
     }
 
-    return await search(db, params);
+    try {
+      return await oramaSearch(this._oramaIndices[params.surveySlug], params);
+    }
+    catch (error) {
+      void error;
+      console.error('[SW][Search] Error searching Orama index. Try rebuilding the index.', error);
+
+      try {
+        await this.buildOramaIndex({ surveySlug: params.surveySlug, force: true });
+        return await oramaSearch(this._oramaIndices[params.surveySlug], params);
+      }
+      catch (buildError) {
+        void buildError;
+        console.error('[SW][Search] Error searching Orama index:', buildError);
+        return { hits: [], count: 0, elapsed: { raw: 0, formatted: '0ms' } };
+      }
+    }
   },
 };
 

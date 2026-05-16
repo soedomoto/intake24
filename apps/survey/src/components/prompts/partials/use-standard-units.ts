@@ -2,9 +2,13 @@ import { computed, ref } from 'vue';
 
 import type { StandardUnit } from '@intake24/common/surveys';
 import type { RequiredLocaleTranslation } from '@intake24/common/types';
-import type { StandardUnitResponse } from '@intake24/common/types/http';
+import type {
+  StandardUnitResponse,
+  SyncFoodStandardUnitResponse,
+} from '@intake24/common/types/http';
 import { useI18n } from '@intake24/i18n';
-import { useHttp } from '@intake24/survey/services';
+import { tsRestClient } from '@intake24/survey/services';
+import { sqliteQuery } from '@intake24/survey/services/sw.service';
 
 export type StandardUnitEntry = {
   estimateIn: RequiredLocaleTranslation;
@@ -20,7 +24,6 @@ const globalLoadingUnits = ref(false);
 const globalHasApiData = ref(false);
 
 export function useStandardUnits() {
-  const http = useHttp();
   const { translate, i18n } = useI18n();
 
   // Use shared global state instead of instance state
@@ -28,7 +31,9 @@ export function useStandardUnits() {
   const loadingUnits = globalLoadingUnits;
   const hasApiData = globalHasApiData;
 
-  const standardUnitsLoaded = computed(() => !loadingUnits.value && hasApiData.value);
+  const standardUnitsLoaded = computed(
+    () => !loadingUnits.value && hasApiData.value,
+  );
 
   function getStandardUnitHowMany(item: StandardUnit) {
     // Use inline translation if available, otherwise fetch from API response
@@ -43,7 +48,7 @@ export function useStandardUnits() {
 
     // Last resort: use the unit name
     return item.name;
-  };
+  }
 
   function getStandardUnitEstimateIn(item: StandardUnit) {
     // Use inline translation if available, otherwise fetch from API response
@@ -58,7 +63,7 @@ export function useStandardUnits() {
 
     // Last resort: use the unit name
     return item.name;
-  };
+  }
 
   const buildFallbackRefs = (names: string[]): StandardUnitRefs => {
     return names.reduce<StandardUnitRefs>((acc, name) => {
@@ -71,6 +76,46 @@ export function useStandardUnits() {
     }, {});
   };
 
+  async function getStandardUnits(
+    missingNames: string[],
+  ): Promise<StandardUnitResponse[]> {
+    try {
+      const { status, body } = await tsRestClient.portionSize.standardUnits({
+        query: { id: missingNames },
+      });
+
+      if (status === 200) {
+        return body!;
+      }
+    }
+    catch (_err) {
+      void _err;
+      // When API-call is unsuccessful, fallback to SQLite
+      const standardUnits = await sqliteQuery<SyncFoodStandardUnitResponse>(
+        `select id, name, estimate_in as estimateIn, how_many as howMany from food_standard_units where id in (${missingNames.map(() => '?').join(',')}) order by id asc`,
+        missingNames,
+      );
+
+      const standardUnitsResponse = standardUnits.map(row => ({
+        id: row.id!,
+        name: row.name!,
+        estimateIn: JSON.parse(
+          row.estimateIn || '{}',
+        ) as RequiredLocaleTranslation,
+        howMany: JSON.parse(row.howMany || '{}') as RequiredLocaleTranslation,
+      }));
+
+      console.log(
+        'Standard units resolved from SQLite:',
+        standardUnitsResponse,
+      );
+
+      return standardUnitsResponse;
+    }
+
+    throw new Error('Failed to fetch food data');
+  }
+
   async function resolveStandardUnits(names: string[]) {
     if (!names.length) {
       hasApiData.value = true; // No API call needed, so we're "loaded"
@@ -78,10 +123,11 @@ export function useStandardUnits() {
     }
 
     // Helper to check which names still need fetching
-    const getMissingNames = () => names.filter((name) => {
-      const cached = standardUnitRefs.value[name];
-      return !cached || cached.isFallback === true;
-    });
+    const getMissingNames = () =>
+      names.filter((name) => {
+        const cached = standardUnitRefs.value[name];
+        return !cached || cached.isFallback === true;
+      });
 
     let missingNames = getMissingNames();
 
@@ -107,9 +153,7 @@ export function useStandardUnits() {
     loadingUnits.value = true;
 
     try {
-      const { data } = await http.get<StandardUnitResponse[]>('portion-sizes/standard-units', {
-        params: { id: missingNames },
-      });
+      const data = await getStandardUnits(missingNames);
 
       const fetchedRefs = data.reduce<StandardUnitRefs>((acc, unit) => {
         const { id, estimateIn, howMany } = unit;
@@ -129,8 +173,12 @@ export function useStandardUnits() {
         ...fallbackRefs,
       };
 
-      if (fallbackRefs && Object.keys(fallbackRefs).length)
-        console.warn('Missing standard unit definitions, using fallback labels:', fallbackRefs);
+      if (fallbackRefs && Object.keys(fallbackRefs).length) {
+        console.warn(
+          'Missing standard unit definitions, using fallback labels:',
+          fallbackRefs,
+        );
+      }
 
       hasApiData.value = true;
     }
@@ -147,7 +195,7 @@ export function useStandardUnits() {
     finally {
       loadingUnits.value = false;
     }
-  };
+  }
 
   // Expose locale for reactive template dependencies
   const currentLocale = computed(() => i18n.locale.value);

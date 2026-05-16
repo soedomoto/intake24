@@ -1,4 +1,7 @@
-import type { InternalTypedDocument, Orama, Results, SearchParamsFullText } from '@orama/orama';
+import type { IDocumentsStore, IIndex, InternalTypedDocument, ISorter, Orama, Results, SearchParamsFullText } from '@orama/orama';
+import type { DocumentsStore } from 'node_modules/@orama/orama/dist/esm/components/documents-store';
+import type { Index } from 'node_modules/@orama/orama/dist/esm/components/index';
+import type { Sorter } from 'node_modules/@orama/orama/dist/esm/components/sorter';
 import * as Comlink from 'comlink';
 import type { EntityEnum, ModelMetadataSchema, SyncCheckpoint, SyncEntityResponse } from '@intake24/common/types/http/sync';
 
@@ -61,13 +64,27 @@ export type SWApis = {
   sqlite: Comlink.Remote<SQLiteApis>;
   initSQLite: (workerPort: MessagePort) => Promise<void>;
   checkSQLite: (timeout?: number) => Promise<void>;
-  syncMaster: (params: { surveySlug: string }, progressCallback?: (progress: SyncMasterProgress) => Promise<void>) => Promise<string>;
-  pushMaster: (params: { surveySlug: string }, progressCallback?: (progress: SyncMasterProgress) => Promise<void>) => Promise<string>;
-  searchFood: (params: SearchParamsFullText<Orama<OramaSchema>, InternalTypedDocument<OramaSchema>>) => Results<InternalTypedDocument<OramaSchema>> | Promise<Results<InternalTypedDocument<OramaSchema>>> | undefined;
+
+  syncMaster: (params: { surveySlug: string } & ({ force?: false } | { force: true; timeout?: number }), progressCallback?: (progress: SyncMasterProgress) => Promise<void>) => Promise<void>;
+
+  _pullingData: { surveySlugs: string[]; progressCallback: ((progress: SyncMasterProgress) => Promise<void>) | undefined; timeoutId?: number };
+  pullMaster: (params: { surveySlug: string } & ({ force?: false } | { force: true; timeout?: number }), progressCallback?: (progress: SyncMasterProgress) => Promise<void>) => Promise<void>;
+
+  _pushingData: { surveySlugs: string[]; progressCallback: ((progress: SyncMasterProgress) => Promise<void>) | undefined; timeoutId?: number };
+  pushMaster: (params: { surveySlug: string } & ({ force?: false } | { force: true; timeout?: number }), progressCallback?: (progress: SyncMasterProgress) => Promise<void>) => Promise<void>;
+
+  _cachingImages: boolean;
+  cacheImages: () => Promise<void>;
+
+  _buildingOramaIndex: { surveySlugs: string[]; progressCallback: ((progress: SyncMasterProgress) => Promise<void>) | undefined; timeoutId?: number };
+  _oramaIndices: Record<string, Orama<OramaSchema, IIndex<Index>, IDocumentsStore<DocumentsStore>, ISorter<Sorter>, any>>;
+  buildOramaIndex: (params: { surveySlug: string } & ({ force?: false } | { force: true; timeout?: number }), progressCallback?: (progress: SyncMasterProgress) => Promise<void>) => Promise<void>;
+
+  searchFood: (params: { surveySlug: string } & SearchParamsFullText<Orama<OramaSchema>, InternalTypedDocument<OramaSchema>>) => Results<InternalTypedDocument<OramaSchema>> | Promise<Results<InternalTypedDocument<OramaSchema>>> | undefined;
+
   _save: (entity?: ModelMetadataSchema, data?: SyncEntityResponse['data']) => Promise<void>;
   _getLocalRecordUpdatedAt: (tableName: string, primaryKeyValues: Record<string, any>) => Promise<string | null>;
   _shouldApplyServerData: (serverUpdatedAt: string | null, localUpdatedAt: string | null) => boolean;
-  _buildOramaIndex: (params: { surveySlug: string }, progressCallback?: (progress: SyncMasterProgress) => Promise<void>) => Promise<void>;
   _sqliteInitDb: (entities?: ModelMetadataSchema[]) => Promise<void>;
   _createSyncCheckpointsTable: () => Promise<void>;
   _createTables: (entities: ModelMetadataSchema[]) => Promise<void>;
@@ -75,7 +92,7 @@ export type SWApis = {
   _getLocalChanges: (tableName: string, options: { since: string; countOnly?: boolean; limit?: number; offset?: number }) => Promise<{ count: number; records: any[] }>;
   _getSyncCheckpoints: (entityNames: string[]) => Promise<Record<string, SQLiteSyncCheckpoint | null>>;
   _setSyncCheckpoints: (updates: { entityName: string; checkpoint: Partial<Pick<SyncCheckpoint, 'last_synced_at' | 'sync_status' | 'error_message' | 'pagination_offset' | 'version'>> }[]) => Promise<void>;
-  _setSyncCheckpointPushStatuses: (updates: { entityName: EntityEnum; status: Partial<Pick<SyncCheckpoint, 'last_pushed_at' | 'push_status' | 'push_pagination_offset' | 'push_error_message'>> }[]) => Promise<void>;
+  _setPushCheckpoints: (updates: { entityName: EntityEnum; status: Partial<Pick<SyncCheckpoint, 'last_pushed_at' | 'push_status' | 'push_pagination_offset' | 'push_error_message'>> }[]) => Promise<void>;
 };
 
 export type OramaSchema = {

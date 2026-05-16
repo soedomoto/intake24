@@ -1,37 +1,53 @@
-import type { SurveySubmissionEntry, SyncSystemNutrientTypeResponse, SyncSystemSurveyResponse, SyncSystemSurveySubmissionCustomFieldResponse, SyncSystemSurveySubmissionFoodCustomFieldResponse, SyncSystemSurveySubmissionFoodResponse, SyncSystemSurveySubmissionMealCustomFieldResponse, SyncSystemSurveySubmissionMealResponse, SyncSystemSurveySubmissionMissingFoodResponse, SyncSystemSurveySubmissionNutrientResponse, SyncSystemSurveySubmissionPortionSizeFieldResponse, SyncSystemSurveySubmissionResponse, SyncSystemUserResponse, SyncSystemUserSurveyAliasResponse, UserPhysicalDataResponse } from '@intake24/common/types/http';
-
+import type { SurveySubmissionEntry, SyncSystemSurveyResponse, UserPhysicalDataResponse } from '@intake24/common/types/http';
 import type { UserPhysicalData } from '@intake24/ui/feedback';
-import http from './http.service';
-import { sqliteQuery } from './sync.service';
+import { useUser } from '../stores/user';
+import { sqliteQuery } from './sw.service';
 import { tsRestClient } from './ts-rest.service';
 
 export default {
   fetchPhysicalData: async (): Promise<UserPhysicalData> => {
-    const { data } = await http.get<UserPhysicalDataResponse>(`user/physical-data`);
-
-    return (
-      data ?? {
-        birthdate: null,
-        sex: null,
-        weightKg: null,
-        heightCm: null,
-        physicalActivityLevelId: null,
-        weightTarget: null,
+    try {
+      const { status, body } = await tsRestClient.user.profile.getPhysicalData();
+      if (status === 200) {
+        return body!;
       }
-    );
+    }
+
+    // eslint-disable-next-line unused-imports/no-unused-vars
+    catch (_err) {
+      // When API-call is unsuccessful, fallback to SQLite
+      return undefined as any;
+    }
+
+    return undefined as any;
   },
 
   savePhysicalData: async (
     survey: string,
     input: UserPhysicalData,
   ): Promise<UserPhysicalDataResponse> => {
-    const { data } = await http.post<UserPhysicalDataResponse>(`user/physical-data`, input, {
-      params: { survey },
-    });
-    return data;
+    try {
+      const { status, body } = await tsRestClient.user.profile.setPhysicalData({
+        body: input,
+        query: { survey },
+      });
+
+      if (status === 200) {
+        return body!;
+      }
+    }
+    // eslint-disable-next-line unused-imports/no-unused-vars
+    catch (_err) {
+      // When API-call is unsuccessful, fallback to SQLite
+      return undefined as any;
+    }
+
+    return undefined as any;
   },
 
   submissions: async (survey: string | string[]): Promise<SurveySubmissionEntry[]> => {
+    const profile = useUser()?.profile;
+
     try {
       const { status, body } = await tsRestClient.user.profile.submissions({
         query: { survey },
@@ -45,115 +61,57 @@ export default {
     // eslint-disable-next-line unused-imports/no-unused-vars
     catch (_err) {
       // When API-call is unsuccessful, fallback to SQLite
+      try {
+        const [_survey] = await sqliteQuery<SyncSystemSurveyResponse>(
+          `select s.* from system_surveys s where s.slug = ?`,
+          [survey.toString()],
+        );
 
-      const [_survey] = await sqliteQuery<SyncSystemSurveyResponse>(
-        `select s.* from system_surveys s where s.slug = ?`,
-        [survey.toString()],
-      );
+        const submissions = await sqliteQuery<SurveySubmissionEntry>(
+          `SELECT "SurveySubmission"."id", "SurveySubmission"."survey_id" AS "surveyId", "SurveySubmission"."user_id" AS "userId",
+            "SurveySubmission"."start_time" AS "startTime", "SurveySubmission"."end_time" AS "endTime",
+            "SurveySubmission"."submission_time" AS "submissionTime", "SurveySubmission"."recall_date" AS "recallDate",
+            "SurveySubmission"."log", "SurveySubmission"."session_id" AS "sessionId", "SurveySubmission"."user_agent" AS "userAgent",
+            "SurveySubmission"."version", "SurveySubmission"."updated_at" AS "updatedAt", "SurveySubmission"."created_at" AS "createdAt",
+            "user"."id" AS "user.id", "user"."name" AS "user.name", "user"."email" AS "user.email", "user"."phone" AS "user.phone",
+            "user"."simple_name" AS "user.simpleName", "user"."multi_factor_authentication" AS "user.multiFactorAuthentication",
+            "user"."email_notifications" AS "user.emailNotifications", "user"."sms_notifications" AS "user.smsNotifications",
+            "user"."verified_at" AS "user.verifiedAt", "user"."disabled_at" AS "user.disabledAt", "user"."version" AS "user.version",
+            "user"."updated_at" AS "user.updatedAt", "user"."created_at" AS "user.createdAt", "user->aliases"."id" AS "user.aliases.id",
+            "user->aliases"."user_id" AS "user.aliases.userId", "user->aliases"."survey_id" AS "user.aliases.surveyId",
+            "user->aliases"."username" AS "user.aliases.username", "user->aliases"."url_auth_token" AS "user.aliases.urlAuthToken",
+            "user->aliases"."version" AS "user.aliases.version", "user->aliases"."updated_at" AS "user.aliases.updatedAt",
+            "user->aliases"."created_at" AS "user.aliases.createdAt", "user->customFields"."id" AS "user.customFields.id",
+            "user->customFields"."user_id" AS "user.customFields.userId", "user->customFields"."name" AS "user.customFields.name",
+            "user->customFields"."value" AS "user.customFields.value", "user->customFields"."public" AS "user.customFields.public",
+            "user->customFields"."version" AS "user.customFields.version", "user->customFields"."updated_at" AS "user.customFields.updatedAt",
+            "customFields"."id" AS "customFields.id", "customFields"."survey_submission_id" AS "customFields.surveySubmissionId",
+            "customFields"."name" AS "customFields.name", "customFields"."value" AS "customFields.value", "customFields"."version" AS "customFields.version",
+            "customFields"."updated_at" AS "customFields.updatedAt", "meals"."id" AS "meals.id", "meals"."survey_submission_id" AS "meals.surveySubmissionId",
+            "meals"."hours" AS "meals.hours", "meals"."minutes" AS "meals.minutes", "meals"."name" AS "meals.name", "meals"."duration" AS "meals.duration",
+            "meals"."version" AS "meals.version", "meals"."updated_at" AS "meals.updatedAt", "meals->customFields"."id" AS "meals.customFields.id",
+            "meals->customFields"."meal_id" AS "meals.customFields.mealId", "meals->customFields"."name" AS "meals.customFields.name",
+            "meals->customFields"."value" AS "meals.customFields.value", "meals->customFields"."version" AS "meals.customFields.version",
+            "meals->customFields"."updated_at" AS "meals.customFields.updatedAt", "survey"."id" AS "survey.id", "survey"."slug" AS "survey.slug"
+          FROM "system_survey_submissions" AS "SurveySubmission"
+          LEFT OUTER JOIN "system_users" AS "user" ON "SurveySubmission"."user_id" = "user"."id"
+          LEFT OUTER JOIN "system_user_survey_aliases" AS "user->aliases" ON "user"."id" = "user->aliases"."user_id" AND "user->aliases"."survey_id" = ? AND "user->aliases"."user_id" = ?
+          LEFT OUTER JOIN "system_user_custom_fields" AS "user->customFields" ON "user"."id" = "user->customFields"."user_id"
+          LEFT OUTER JOIN "system_survey_submission_custom_fields" AS "customFields" ON "SurveySubmission"."id" = "customFields"."survey_submission_id"
+          LEFT OUTER JOIN "system_survey_submission_meals" AS "meals" ON "SurveySubmission"."id" = "meals"."survey_submission_id"
+          LEFT OUTER JOIN "system_survey_submission_meal_custom_fields" AS "meals->customFields" ON "meals"."id" = "meals->customFields"."meal_id"
+          LEFT OUTER JOIN "system_surveys" AS "survey" ON "SurveySubmission"."survey_id" = "survey"."id"
+          WHERE "SurveySubmission"."survey_id" = ? AND "SurveySubmission"."user_id" = ?
+          ORDER BY "submissionTime" ASC, "meals"."hours" ASC, "meals"."minutes" ASC;`,
+          [_survey.id, profile?.userId, _survey.id, profile?.userId],
+        );
 
-      const submissions = await sqliteQuery<SyncSystemSurveySubmissionResponse>(
-        `select ss.* from system_survey_submissions ss where ss.survey_id = ?`,
-        [_survey.id],
-      );
-
-      const submissionCustomFields = await sqliteQuery<SyncSystemSurveySubmissionCustomFieldResponse>(
-        `select sscf.* from system_survey_submission_custom_fields sscf where sscf.survey_submission_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissions.map(s => s.id))],
-      );
-
-      const users = await sqliteQuery<SyncSystemUserResponse>(
-        `select u.* from system_users u where u.id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissions.map(s => s.userId))],
-      );
-
-      const userSurveyAliases = await sqliteQuery<SyncSystemUserSurveyAliasResponse>(
-        `SELECT t.* FROM system_user_survey_aliases AS t
-                  JOIN json_each(?) AS j ON (
-                    json_extract(j.value, '$.userId') = t.user_id AND
-                    json_extract(j.value, '$.surveyId') = t.survey_id
-                  )`,
-        [JSON.stringify(users.map(s => ({ userId: s.id, surveyId: _survey.id })))],
-      );
-
-      const submissionMeals = await sqliteQuery<SyncSystemSurveySubmissionMealResponse>(
-        `select ssm.* from system_survey_submission_meals ssm where ssm.survey_submission_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissions.map(s => s.id))],
-      );
-
-      const submissionMealCustomFields = await sqliteQuery<SyncSystemSurveySubmissionMealCustomFieldResponse>(
-        `select ssmcf.* from system_survey_submission_meal_custom_fields ssmcf where ssmcf.meal_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissionMeals.map(m => m.id))],
-      );
-
-      const submissionFoods = await sqliteQuery<SyncSystemSurveySubmissionFoodResponse>(
-        `select ssmf.* from system_survey_submission_foods ssmf where ssmf.meal_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissionMeals.map(m => m.id))],
-      );
-
-      const submissionFoodCustomFields = await sqliteQuery<SyncSystemSurveySubmissionFoodCustomFieldResponse>(
-        `select ssmf.* from system_survey_submission_food_custom_fields ssmf where ssmf.food_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissionFoods.map(f => f.id))],
-      );
-
-      const submissionMissingFoods = await sqliteQuery<SyncSystemSurveySubmissionMissingFoodResponse>(
-        `select ssmf.* from system_survey_submission_missing_foods ssmf where ssmf.meal_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissionMeals.map(m => m.id))],
-      );
-
-      const submissionNutrients = await sqliteQuery<SyncSystemSurveySubmissionNutrientResponse>(
-        `select ssmf.* from system_survey_submission_nutrients ssmf where ssmf.food_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissionFoods.map(m => m.id))],
-      );
-
-      const nutrientTypes = await sqliteQuery<SyncSystemNutrientTypeResponse>(
-        `select ssmf.* from system_nutrient_types ssmf where ssmf.id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissionNutrients.map(m => m.nutrientTypeId))],
-      );
-
-      const submissionPortionSizes = await sqliteQuery<SyncSystemSurveySubmissionPortionSizeFieldResponse>(
-        `select ssmf.* from system_survey_submission_portion_size_fields ssmf where ssmf.food_id in (SELECT value FROM json_each(?))`,
-        [JSON.stringify(submissionFoods.map(m => m.id))],
-      );
-
-      const submissionEntries = submissions.map(s => ({
-        createdAt: _survey.createdAt,
-        endTime: s.endTime,
-        id: s.id,
-        log: s.log,
-        recallDate: s.recallDate as any,
-        sessionId: s.sessionId,
-        startTime: s.startTime,
-        submissionTime: s.submissionTime,
-        surveyId: s.surveyId,
-        updatedAt: s.updatedAt,
-        userAgent: s.userAgent,
-        userId: s.userId,
-        deletedAt: s.deletedAt,
-        version: s.version,
-        customFields: submissionCustomFields.filter(f => f.surveySubmissionId === s.id),
-        user: {
-          ...users.find(u => u.id === s.userId),
-          aliases: userSurveyAliases.filter(usa => usa.userId === s.userId && usa.surveyId === _survey.id),
-        },
-        meals: submissionMeals.filter(m => m.surveySubmissionId === s.id).map(meal => ({
-          ...meal,
-          submission: { ...s, recallDate: s.recallDate?.toISOString() },
-          customFields: submissionMealCustomFields.filter(cf => cf.mealId === meal.id),
-          foods: submissionFoods.filter(f => f.mealId === meal.id).map(f => ({
-            ...f,
-            meal,
-            customFields: submissionFoodCustomFields.filter(cf => cf.foodId === f.id),
-            nutrients: submissionNutrients.filter(n => n.foodId === f.id).map(n => ({
-              ...n,
-              nutrientType: nutrientTypes.find(nt => nt.id === n.nutrientTypeId),
-            })),
-            portionSizes: submissionPortionSizes.filter(ps => ps.foodId === f.id),
-          })),
-          missingFoods: submissionMissingFoods.filter(mf => mf.mealId === meal.id),
-        })),
-      } as SurveySubmissionEntry));
-
-      return submissionEntries;
+        return submissions;
+      }
+      catch (err) {
+        console.error('Error fetching survey submissions:', err);
+        throw err;
+      }
     }
 
     return [] as SurveySubmissionEntry[];

@@ -32,16 +32,13 @@
         </v-expansion-panel-title>
         <v-expansion-panel-text>
           <image-map-selector
-            v-if="imageMapData"
-            v-bind="{
+            v-if="imageMapData" v-bind="{
               config: prompt.imageMap,
               imageMapData,
               id: state.portionSize.containerId,
               index: state.portionSize.containerIndex,
               labels,
-            }"
-            @confirm="confirmObject"
-            @select="selectObject"
+            }" @confirm="confirmObject" @select="selectObject"
           />
         </v-expansion-panel-text>
       </v-expansion-panel>
@@ -55,26 +52,18 @@
           <template #actions>
             <expansion-panel-actions :valid="volumeValid">
               <quantity-badge
-                v-if="prompt.badges"
-                :amount="
-                  state.portionSize.servingWeight
-                    ? state.portionSize.servingWeight / state.portionSize.quantity
-                    : undefined
-                "
-                unit="ml"
-                :valid="volumeValid"
+                v-if="prompt.badges" :amount="state.portionSize.servingWeight
+                  ? state.portionSize.servingWeight / state.portionSize.quantity
+                  : undefined
+                " unit="ml" :valid="volumeValid"
               />
             </expansion-panel-actions>
           </template>
         </v-expansion-panel-title>
         <v-expansion-panel-text>
           <component
-            :is="scale.version === 1 ? 'drink-scale-panel' : 'drink-scale-v2-panel'"
-            v-if="scale"
-            v-model="state.portionSize.fillLevel"
-            :open="state.panel === 1"
-            :scale="scale"
-            @confirm="confirmVolume"
+            :is="scale.version === 1 ? 'drink-scale-panel' : 'drink-scale-v2-panel'" v-if="scale"
+            v-model="state.portionSize.fillLevel" :open="state.panel === 1" :scale="scale" @confirm="confirmVolume"
             @update:model-value="updateVolume"
           />
         </v-expansion-panel-text>
@@ -89,14 +78,10 @@
           <template #actions>
             <expansion-panel-actions :valid="state.leftoversPrompt === false || state.leftoversConfirmed">
               <quantity-badge
-                v-if="prompt.badges"
-                :amount="
-                  state.portionSize.leftoversWeight
-                    ? state.portionSize.leftoversWeight / state.portionSize.quantity
-                    : undefined
-                "
-                unit="ml"
-                :valid="state.leftoversConfirmed"
+                v-if="prompt.badges" :amount="state.portionSize.leftoversWeight
+                  ? state.portionSize.leftoversWeight / state.portionSize.quantity
+                  : undefined
+                " unit="ml" :valid="state.leftoversConfirmed"
               />
             </expansion-panel-actions>
           </template>
@@ -110,14 +95,9 @@
               </template>
             </i18n-t>
             <component
-              :is="scale.version === 1 ? 'drink-scale-panel' : 'drink-scale-v2-panel'"
-              v-if="scale"
-              v-model="state.portionSize.leftoversLevel"
-              :max-fill-level="state.portionSize.fillLevel"
-              :open="state.panel === 2"
-              :scale="scale"
-              type="leftovers"
-              @confirm="confirmLeftovers"
+              :is="scale.version === 1 ? 'drink-scale-panel' : 'drink-scale-v2-panel'" v-if="scale"
+              v-model="state.portionSize.leftoversLevel" :max-fill-level="state.portionSize.fillLevel"
+              :open="state.panel === 2" :scale="scale" type="leftovers" @confirm="confirmLeftovers"
               @update:model-value="updateLeftovers"
             />
           </template>
@@ -133,9 +113,7 @@
           <template #actions>
             <expansion-panel-actions :valid="quantityValid">
               <quantity-badge
-                v-if="prompt.badges"
-                :amount="state.portionSize.quantity ?? undefined"
-                unit=""
+                v-if="prompt.badges" :amount="state.portionSize.quantity ?? undefined" unit=""
                 :valid="quantityValid"
               />
             </expansion-panel-actions>
@@ -143,12 +121,8 @@
         </v-expansion-panel-title>
         <v-expansion-panel-text>
           <component
-            :is="prompt.multiple.type"
-            v-if="prompt.multiple"
-            v-model="state.portionSize.quantity"
-            v-model:confirmed="state.quantityConfirmed"
-            v-bind="multipleProps"
-            @update:confirmed="confirmQuantity"
+            :is="prompt.multiple.type" v-if="prompt.multiple" v-model="state.portionSize.quantity"
+            v-model:confirmed="state.quantityConfirmed" v-bind="multipleProps" @update:confirmed="confirmQuantity"
             @update:model-value="updateQuantity"
           />
         </v-expansion-panel-text>
@@ -164,12 +138,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import type { DrinkwareScaleEntry } from '@intake24/common/types/http/admin';
 import type { DrinkwareScaleV2Response, DrinkwareSetResponse, ImageMapResponse } from '@intake24/common/types/http/foods';
 import { copy } from '@intake24/common/util';
 import { ExpansionPanelActions, YesNoToggle } from '@intake24/survey/components/elements';
 import { useFoodUtils, usePromptUtils } from '@intake24/survey/composables';
+import portionSizesService from '@intake24/survey/services/portion-sizes.service';
 import { BaseLayout } from '../layouts';
 import {
   calculateVolume as calculateVolumeLUT,
@@ -182,7 +157,6 @@ import {
   QuantityBadge,
   QuantityCard,
   QuantitySlider,
-  useFetchImageData,
   useLabels,
   useMultiple,
   usePanel,
@@ -238,10 +212,12 @@ state.value.portionSize.skipFillLevel = parameters.value.skipFillLevel;
 if (!state.value.portionSize.fillLevel)
   state.value.portionSize.fillLevel = state.value.portionSize.initialFillLevel;
 
-const drinkwareSetUrl = computed(() => `portion-sizes/drinkware-sets/${parameters.value.drinkwareId}`);
-const { imageData: drinkwareSetData } = useFetchImageData<DrinkwareSetResponse>({ url: drinkwareSetUrl });
-const imageMapUrl = computed(() => drinkwareSetData.value ? `portion-sizes/image-maps/${drinkwareSetData.value.imageMapId}` : undefined);
-const { imageData: imageMapData } = useFetchImageData<ImageMapResponse>({ url: imageMapUrl });
+const drinkwareSetData = ref<DrinkwareSetResponse | null>(null);
+const imageMapData = ref<ImageMapResponse | null>(null);
+onMounted(async () => {
+  drinkwareSetData.value = await portionSizesService.getDrinkwareSet(parameters.value.drinkwareId);
+  imageMapData.value = await portionSizesService.getImageMap(drinkwareSetData.value?.imageMapId || '');
+});
 
 const labelData = computed(() => ({ drinkwareSet: drinkwareSetData.value, imageMap: imageMapData.value }));
 const { labels } = useLabels(props, { type: 'drinkScale', data: labelData });
@@ -375,9 +351,9 @@ function confirmQuantity() {
 function update() {
   if (scale.value) {
     state.value.portionSize.servingWeight
-          = calculateVolume(scale.value, state.value.portionSize.fillLevel) * state.value.portionSize.quantity;
+      = calculateVolume(scale.value, state.value.portionSize.fillLevel) * state.value.portionSize.quantity;
     state.value.portionSize.leftoversWeight
-          = calculateVolume(scale.value, state.value.portionSize.leftoversLevel) * state.value.portionSize.quantity;
+      = calculateVolume(scale.value, state.value.portionSize.leftoversLevel) * state.value.portionSize.quantity;
   }
 
   emit('update:modelValue', state.value);

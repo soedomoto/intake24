@@ -1,11 +1,19 @@
 <template>
-  <base-layout v-bind="{ food, meal, prompt, section, isValid }" @action="action">
-    <v-expansion-panels v-model="state.panel" :tile="$vuetify.display.mobile">
+  <base-layout
+    v-bind="{ food, meal, prompt, section, isValid }"
+    @action="action"
+  >
+    <v-expansion-panels
+      v-model="state.panel"
+      :tile="$vuetify.display.mobile"
+    >
       <v-expansion-panel :readonly="portionSizeMethods.length === 1">
         <v-expansion-panel-title>
           <i18n-t :keypath="`prompts.${type}.method`" tag="span">
             <template #food>
-              <span class="font-weight-medium">{{ foodName }}</span>
+              <span class="font-weight-medium">{{
+                foodName
+              }}</span>
             </template>
           </i18n-t>
           <template #actions>
@@ -14,7 +22,11 @@
         </v-expansion-panel-title>
         <v-expansion-panel-text>
           <portion-size-methods
-            v-bind="{ foodName, modelValue: food.portionSizeMethodIndex, portionSizeMethods }"
+            v-bind="{
+              foodName,
+              modelValue: food.portionSizeMethodIndex,
+              portionSizeMethods,
+            }"
             @update:model-value="action('changeMethod', $event)"
           />
         </v-expansion-panel-text>
@@ -23,7 +35,9 @@
         <v-expansion-panel-title>
           {{ $t(`prompts.${type}.typeLabel`) }}
           <template #actions>
-            <expansion-panel-actions :valid="state.confirmed.type" />
+            <expansion-panel-actions
+              :valid="state.confirmed.type"
+            />
           </template>
         </v-expansion-panel-title>
         <v-expansion-panel-text>
@@ -45,7 +59,9 @@
         <v-expansion-panel-title>
           {{ $t(`prompts.${type}.thicknessLabel`) }}
           <template #actions>
-            <expansion-panel-actions :valid="state.confirmed.thickness" />
+            <expansion-panel-actions
+              :valid="state.confirmed.thickness"
+            />
           </template>
         </v-expansion-panel-title>
         <v-expansion-panel-text>
@@ -67,7 +83,9 @@
         <v-expansion-panel-title>
           {{ $t(`prompts.${type}.sizeLabel`) }}
           <template #actions>
-            <expansion-panel-actions :valid="state.confirmed.slice" />
+            <expansion-panel-actions
+              :valid="state.confirmed.slice"
+            />
           </template>
         </v-expansion-panel-title>
         <v-expansion-panel-text>
@@ -75,10 +93,13 @@
             v-if="imageMaps.slice"
             v-bind="{
               config: prompt.imageMap,
-              disabled: state.portionSize.slice.index === undefined,
+              disabled:
+                state.portionSize.slice.index === undefined,
               imageMapData: imageMaps.slice,
               id: state.portionSize.slice.id,
-              index: state.portionSize.slice.index ? state.portionSize.slice.index - 1 : undefined,
+              index: state.portionSize.slice.index
+                ? state.portionSize.slice.index - 1
+                : undefined,
               labels: imageMapLabels.slice,
             }"
             @confirm="confirmType('slice')"
@@ -100,9 +121,15 @@
       </v-expansion-panel>
       <v-expansion-panel :disabled="!state.confirmed.slice">
         <v-expansion-panel-title>
-          {{ $t(`prompts.${type}.${isWholeSelected ? 'whole' : 'slices'}.label`) }}
+          {{
+            $t(
+              `prompts.${type}.${isWholeSelected ? "whole" : "slices"}.label`,
+            )
+          }}
           <template #actions>
-            <expansion-panel-actions :valid="state.confirmed.quantity" />
+            <expansion-panel-actions
+              :valid="state.confirmed.quantity"
+            />
           </template>
         </v-expansion-panel-title>
         <v-expansion-panel-text>
@@ -132,9 +159,16 @@ import { copy } from '@intake24/common/util';
 import { useI18n } from '@intake24/i18n/index';
 import { ExpansionPanelActions } from '@intake24/survey/components/elements';
 import { useFoodUtils, usePromptUtils } from '@intake24/survey/composables';
-import { useHttp } from '@intake24/survey/services';
+import { tsRestClient } from '@intake24/survey/services';
 import { BaseLayout } from '../layouts';
-import { ImageMapSelector, Next, NextMobile, QuantityCard, usePanel, usePortionSizeMethod } from '../partials';
+import {
+  ImageMapSelector,
+  Next,
+  NextMobile,
+  QuantityCard,
+  usePanel,
+  usePortionSizeMethod,
+} from '../partials';
 import { createPortionPromptProps } from '../prompt-props';
 import { PortionSizeMethods } from './methods';
 
@@ -142,7 +176,6 @@ const props = defineProps(createPortionPromptProps<'pizza-prompt'>());
 
 const emit = defineEmits(['action', 'update:modelValue']);
 
-const http = useHttp();
 const { mobile } = useDisplay();
 const { translate } = useI18n();
 const { action, type } = usePromptUtils(props, { emit });
@@ -201,7 +234,9 @@ const imageMapIds = computed(() => ({
   slice: sliceImageMapId.value,
 }));
 
-const labelsEnabled = computed(() => props.prompt.imageMap.labels && !!parameters.value.labels);
+const labelsEnabled = computed(
+  () => props.prompt.imageMap.labels && !!parameters.value.labels,
+);
 const imageMapLabels = computed(() => {
   if (!labelsEnabled.value) {
     return {
@@ -211,13 +246,18 @@ const imageMapLabels = computed(() => {
     };
   }
 
-  return Object.keys(imageMapIds.value).reduce<Record<PizzaImageMap, { image: string; objects: string[] }>>(
+  return Object.keys(imageMapIds.value).reduce<
+        Record<PizzaImageMap, { image: string; objects: string[] }>
+    >(
     (acc, key) => {
       const pizzaType = key as PizzaImageMap;
 
       acc[pizzaType] = {
         image: translate(imageMaps.value[pizzaType]?.label) ?? '',
-        objects: imageMaps.value[pizzaType]?.objects.map(({ label }) => translate(label)) ?? [],
+        objects:
+                    imageMaps.value[pizzaType]?.objects.map(({ label }) =>
+                      translate(label),
+                    ) ?? [],
       };
       return acc;
     },
@@ -225,26 +265,39 @@ const imageMapLabels = computed(() => {
   );
 });
 
-const isWholeSelected = computed(() => state.value.portionSize.slice.index === 0);
+const isWholeSelected = computed(
+  () => state.value.portionSize.slice.index === 0,
+);
 
-const typeValid = computed(() => (
-  state.value.portionSize.type.id !== undefined
-  && state.value.portionSize.type.index !== undefined
-  && state.value.confirmed.type
-));
-const thicknessValid = computed(() => (
-  state.value.portionSize.thickness.id !== undefined
-  && state.value.portionSize.thickness.index !== undefined
-  && state.value.confirmed.thickness
-));
-const sliceValid = computed(() => (
-  state.value.portionSize.slice.id !== undefined
-  && state.value.portionSize.slice.index !== undefined
-  && state.value.confirmed.slice
-));
+const typeValid = computed(
+  () =>
+    state.value.portionSize.type.id !== undefined &&
+    state.value.portionSize.type.index !== undefined &&
+    state.value.confirmed.type,
+);
+const thicknessValid = computed(
+  () =>
+    state.value.portionSize.thickness.id !== undefined &&
+    state.value.portionSize.thickness.index !== undefined &&
+    state.value.confirmed.thickness,
+);
+const sliceValid = computed(
+  () =>
+    state.value.portionSize.slice.id !== undefined &&
+    state.value.portionSize.slice.index !== undefined &&
+    state.value.confirmed.slice,
+);
 const quantityValid = computed(() => state.value.confirmed.quantity);
-const validConditions = computed(() => [psmValid.value, typeValid.value, thicknessValid.value, sliceValid.value, quantityValid.value]);
-const isValid = computed(() => validConditions.value.every(condition => condition));
+const validConditions = computed(() => [
+  psmValid.value,
+  typeValid.value,
+  thicknessValid.value,
+  sliceValid.value,
+  quantityValid.value,
+]);
+const isValid = computed(() =>
+  validConditions.value.every(condition => condition),
+);
 
 const { updatePanel } = usePanel(state, validConditions);
 
@@ -253,11 +306,28 @@ async function fetchPizzaImageMap(type: PizzaImageMap) {
   if (!imageMapId)
     return;
 
-  const { data } = await http.get<ImageMapResponse>(`portion-sizes/image-maps/${imageMapId}`);
+  let data: ImageMapResponse | undefined;
 
-  imageMaps.value[type] = { ...data };
-  state.value.portionSize[type].image = data.baseImageUrl;
-};
+  try {
+    const { status, body } = await tsRestClient.portionSize.imageMap({
+      params: { id: imageMapId },
+    });
+
+    if (status === 200) {
+      data = body;
+    }
+  }
+  catch (_err) {
+    void _err;
+    // When API-call is unsuccessful, fallback to SQLite
+    data = undefined as any;
+  }
+
+  if (data) {
+    imageMaps.value[type] = { ...data };
+    state.value.portionSize[type].image = data.baseImageUrl;
+  }
+}
 
 function clearType(type: PizzaImageMap) {
   state.value.portionSize[type].id = undefined;
@@ -265,7 +335,7 @@ function clearType(type: PizzaImageMap) {
   state.value.confirmed[type] = false;
   updatePanel();
   update();
-};
+}
 
 function selectType(type: PizzaImageMap, idx: number, id: string) {
   state.value.portionSize[type].index = idx;
@@ -284,41 +354,43 @@ function selectType(type: PizzaImageMap, idx: number, id: string) {
     if (!mobile.value)
       confirmType(type);
   }
-};
+}
 
 function selectQuantity() {
   update();
-};
+}
 
 function confirmType(type: PizzaImageMap | 'quantity', value = true) {
   state.value.confirmed[type] = value;
   updatePanel();
   update();
-};
+}
 
 function sliceWeight(type?: number, slice?: number, thickness?: number) {
   if (type === undefined || slice === undefined || thickness === undefined)
     return 0;
 
   return sliceWeights[type][slice] * thicknessFactors[type][thickness];
-};
+}
 
 function update() {
   const { portionSize } = state.value;
 
-  state.value.portionSize.servingWeight
-        = sliceWeight(
-      Number(portionSize.type.id) - 1,
-      Number(portionSize.slice.id),
-      Number(portionSize.thickness.id) - 1,
-    ) * portionSize.slice.quantity;
+  state.value.portionSize.servingWeight =
+        sliceWeight(
+          Number(portionSize.type.id) - 1,
+          Number(portionSize.slice.id),
+          Number(portionSize.thickness.id) - 1,
+        ) * portionSize.slice.quantity;
 
   emit('update:modelValue', state.value);
-};
+}
 
 onMounted(async () => {
   await Promise.all(
-    Object.keys(imageMapIds.value).map(key => fetchPizzaImageMap(key as PizzaImageMap)),
+    Object.keys(imageMapIds.value).map(key =>
+      fetchPizzaImageMap(key as PizzaImageMap),
+    ),
   );
 });
 

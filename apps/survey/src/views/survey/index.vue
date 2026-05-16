@@ -4,7 +4,9 @@
     <Transition name="slide-fade">
       <div v-if="syncProgress.visible" class="sync-progress-float">
         <v-card class="sync-progress-float-card" elevation="8">
-          <v-card-text class="pa-4 d-flex align-center justify-center">
+          <v-card-text
+            class="pa-4 d-flex align-center justify-center"
+          >
             <v-progress-circular
               color="primary"
               :size="64"
@@ -40,10 +42,13 @@ const props = defineProps({
 
 const syncProgress = useSyncProgress();
 
-onMounted(() => {
-  syncMaster?.({ surveySlug: props.surveyId }, async (progress) => {
-    syncProgress.setProgress(progress);
-  });
+onMounted(async () => {
+  await syncMaster?.(
+    { surveySlug: props.surveyId, force: true },
+    async (progress) => {
+      syncProgress.setProgress(progress);
+    },
+  );
 });
 </script>
 
